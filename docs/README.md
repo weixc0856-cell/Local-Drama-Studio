@@ -5,7 +5,7 @@
 
 ---
 
-## 1. 核心生产与架构文档（18 份）
+## 1. 核心生产与架构文档（24 份）
 
 | 文档 | 内容与定位 | 状态 |
 | :--- | :--- | :---: |
@@ -17,6 +17,9 @@
 | [Z_IMAGE_TURBO_DEPLOYMENT.md](Z_IMAGE_TURBO_DEPLOYMENT.md) | **阿里 Z-Image Turbo 部署与运行手册**（Qwen3-4B CPU 卸载，8步蒸馏） | `PASS_VERIFIED` |
 | [Z_IMAGE_TURBO_STYLE_ATLAS.md](Z_IMAGE_TURBO_STYLE_ATLAS.md) | **Z-Image 视觉风格图谱**（38 套配方 / 7 维度词典 / 零负面提示词 / 实测工作台，自动生成） | `DECISION` |
 | [Z_IMAGE_STYLE_FINDINGS.md](Z_IMAGE_STYLE_FINDINGS.md) | **Z-Image 风格实测结论**（58 张实拍、五维评分、5 类失败模式与已验证修法、吞吐基线） | `PASS_VERIFIED` |
+| [Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md](Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md) | **2K/4K 静帧放大实测结论**（五条路线对照、真细节 vs 空放大、8 组多风格扫描、XPU 禁用 SDE 采样器、分块 VAE 契约、提示词 JSON 转义） | `PASS_VERIFIED` |
+| [HEALING_STYLE_LANES_FINDINGS.md](HEALING_STYLE_LANES_FINDINGS.md) | **治愈系三车道风格实测**（写实 / 2D / 2.5D 同内容对照、seed 稳定性、服装与背影提示词缺陷） | `PENDING_REVIEW` |
+| [HEALING_AUDIO_FINDINGS.md](HEALING_AUDIO_FINDINGS.md) | **治愈系配乐/人声/环境声实测**（纯 CPU fp32、ACE-Step 显式 bpm/调性、带宽与电平测量；听感待人工） | `PENDING_REVIEW` |
 | [CONTENT_SPEC.md](CONTENT_SPEC.md) | 视觉/人物/声音/视频/字幕规范；内容包边界 | `DECISION` |
 | [PRODUCTION_GUIDE.md](PRODUCTION_GUIDE.md) | 14 步流程、Script-to-Film 链路、配置与参数、失败降级 | `DECISION` |
 | [FILM_PRODUCTION_GUIDE.md](FILM_PRODUCTION_GUIDE.md) | Script-to-Film 方法（分镜规划、连续性、剪辑时间轴） | `DECISION` |
@@ -27,7 +30,7 @@
 | [QUALITY_AND_METRICS.md](QUALITY_AND_METRICS.md) | 质量门、成本、平台指标、失败模式 | `DECISION` |
 | [PLATFORM_PUBLISHING.md](PLATFORM_PUBLISHING.md) | 抖音/小红书母版、双画幅适配、发布清单 | `DECISION` |
 | [ROADMAP.md](ROADMAP.md) | 冻结范围、已完成、能力边界 | `DECISION` |
-| [DECISIONS.md](DECISIONS.md) | ADR-001…032（含产出物理隔离、双引擎路由、Wan 14B 封板、Token Economy 跨工具移植） | 记录 |
+| [DECISIONS.md](DECISIONS.md) | ADR-001…033（含产出物理隔离、双引擎路由、Wan 14B 封板、Token Economy 跨工具移植、静帧高清封顶 2K） | 记录 |
 | [TOKEN_ECONOMY_PORT.md](TOKEN_ECONOMY_PORT.md) | **Token Economy 跨工具交接规格**（Codex / Antigravity 配置面、守卫可移植性、分期方案、计费口径） | `DECISION` |
 | [GUIDE.md](GUIDE.md) | 启动/关闭、统一 CLI (`src/produce.py`)、开发测试排障 | `DECISION` |
 

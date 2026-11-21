@@ -78,6 +78,28 @@ OTF 二进制（约 58 MiB）不进 Git，由 `scripts/fetch_fonts.py` 从 Adobe
 - `narrator_self` 是唯一 `APPROVED` 生产音色（参考音 `assets/audio/prompts/my_voice_clean_v2.wav`，用户 2026-11-07 确认）。孙道临、雅坤等第三方录像参考音 `BLOCKED`，只能试听研究，不得入成片。
 - 旧 CosyVoice SFT 预置音色已退役，仅作历史证据。
 
+### 5.1 纯 CPU 音频生成必须用 float32，不能用 bfloat16（2026-11-21 实测）
+
+本机（24 逻辑核，torch 16 线程）1024³ matmul 实测：
+
+| dtype | 单次 matmul |
+|---|---|
+| `torch.bfloat16` | **1262.33 ms** |
+| `torch.float32` | **3.05 ms** |
+
+**bf16 比 fp32 慢约 414 倍**——CPU 上 bf16 掉出了 oneDNN 快路径。
+
+后果：`AceStepPipeline.from_pretrained(..., torch_dtype=torch.bfloat16).to("cpu")`
+跑 42s 乐曲，**2 小时 15 分钟、171 CPU 分钟没有任何输出**，
+平均只占 1.3 核（不是多线程饱和，是单核算子在爬）。该次运行已终止。
+
+规则：**纯 CPU 的音频 diffusion 一律 `torch_dtype=torch.float32`**。
+bf16 只在 XPU/GPU 上有意义。Stable Audio 路径本来就是 fp32，未受影响。
+显存/内存代价：5B 权重 fp32 约 20GB，本机 64GB 可容纳。
+
+排查提示：CPU 音频任务"活着但不出货"时，先看 **dtype** 与 **平均核数**，
+不要先怀疑步数或时长。
+
 ## 6. 许可门禁（正式构建路径）
 
 | 编号 | 规则 | 拒绝条件 |

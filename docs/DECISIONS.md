@@ -551,3 +551,31 @@
 - 非阻塞 CLI 入口成为阶段 B 的前置依赖。
 - Codex 的 `cache_creation_tokens` 恒为 0，1.25x 缓存重写成本模型在其上不适用。
 - **实际节省尚未量化**，需改动前后的对照审计才可声称。
+
+---
+
+## ADR-033 静帧高清统一走 ESRGAN + refine（默认封顶 2K），禁用 XPU 上的 SDE 采样器
+
+**背景**：
+2026-11-21 用一张 768×1360 人像锚图对五条高清路线做了对照实测（证据：输出根 `experiments/image_2k_4k/20261121_133802/`）。结论推翻了两个此前的默认认知：
+
+1. **"Lanczos 2K/4K" 是空放大**：对比板的原生 1:1 像素口径证明，Lanczos 4K 与锚图信息量完全一致，只是像素摊大；同像素下 ESRGAN+refine 有真实的眉毛/睫毛/皮肤结构，Lanczos 是糊的。把插值产物标称"高清"是不成立的。
+2. **提高原生画布不等于放大**：同提示词同 seed 改画布到 1152×2048，构图整个改变（主体退成中景全身、脸更小、面部细节反而更少）。它是重拍，不是同一张照片的高清版。
+
+同时踩中两个与显存无关的运行时缺陷：官方 2K 放大模板的 `dpmpp_2m_sde` 在 Intel XPU 上于 `BatchedBrownianTree.sort` 触发 access violation，**打死整个 ComfyUI 进程**；本版 `VAEEncodeTiled/VAEDecodeTiled` 必填 `temporal_size`/`temporal_overlap`，漏给则提交即 HTTP 400。运行前"4K 大概率 OOM"的预判两次均被证伪——8GB 顺利完成 2304×4096 refine，瓶颈从来不是 VRAM。
+
+**决策**：
+
+1. **静帧高清唯一路线为 ESRGAN x4 → ImageScale(lanczos) → VAEEncode → KSampler refine → VAEDecode**，refine 用非 SDE 的 `dpmpp_2m` + `beta`、8 步、CFG 1.0、denoise 0.33、同 seed。
+2. **默认封顶 2K**（约 5 min/张）。真 4K 已验证可行但按需启用：35.6 min/张，7.2 倍时间换 4 倍像素，且 2K→4K 的增益明显小于锚图→2K。
+3. **本机禁用一切 `*_sde` 采样器**，直至取得反证。生产 euler/simple 不经过该代码路径，不得因为"生产一直没事"就认为 SDE 安全。
+4. **分块 VAE 节点必须显式传 `temporal_size=64` / `temporal_overlap=8`**（`/object_info` 核实的官方默认值，对图像 VAE 惰性但 schema 必填）。
+5. **Lanczos 产物不得对外标称 2K/4K 高清**；需要"同一张图更高清"时不得改原生画布重摇。
+6. 长流水线在每个 GPU 任务前检查服务存活；`submit_workflow` 必须透出 HTTP 400 的 `node_errors` 明细，不得只报 `Bad Request`。
+
+**后果**：
+
+- 高清交付有了真实分辨率依据，不再以文件体积或像素尺寸冒充细节量。
+- 排障顺序改变：先看崩溃栈与 400 明细，不再先假设 OOM；一次 segfault 会伪装成"超时 + 超时 + 连接被拒"三种失败，存活闸门避免对死进程空耗整轮超时。
+- 官方 ComfyUI 放大模板不能在本机原样套用，采样器与节点契约都要改。
+- **画面质量尚未人工复核**：4K 皮肤微观质感疑似合成斑驳，属单张样本观感；本轮只测一个人像锚图，其他风格与画幅下的 refine 行为未测量，不得外推。
