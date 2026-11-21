@@ -33,7 +33,17 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Optional
 from PIL import Image, ImageDraw, ImageFont
+
+from drama_studio.application.operations.cli_task import (
+    cancel_task_by_id,
+    get_task_status,
+    list_recent_tasks,
+    read_task_log,
+    record_task_completion,
+    submit_async_cli,
+)
 
 # Root directory of this repository
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -96,9 +106,14 @@ def submit_workflow(workflow_dict: dict) -> str:
         data=payload,
         headers={"Content-Type": "application/json"}
     )
-    with OPENER.open(req, timeout=30) as resp:
-        res = json.loads(resp.read().decode("utf-8"))
-        return res["prompt_id"]
+    try:
+        with OPENER.open(req, timeout=30) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+            return res["prompt_id"]
+    except urllib.error.HTTPError as exc:
+        # ComfyUI names the failing node and reason only in the 400 body.
+        detail = exc.read().decode("utf-8", "replace")
+        raise RuntimeError(f"ComfyUI rejected workflow: {detail}") from exc
 
 
 def wait_for_completion(prompt_id: str, timeout: int = 1800, poll_interval: float = 3.0) -> dict:
@@ -152,6 +167,16 @@ def retrieve_output_images(history_data: dict) -> list[Path]:
 # ==============================================================================
 # 1. Image Production Module
 # ==============================================================================
+def _json_escape(value: str) -> str:
+    """Escape a substitution value for a JSON string literal in a workflow template.
+
+    Prompts legitimately contain double quotes (the atlas convention puts on-screen
+    text in quotes), plus backslashes and newlines. Substituting them raw produces
+    invalid JSON. Numeric and enum placeholders pass through unchanged.
+    """
+    return json.dumps(value, ensure_ascii=False)[1:-1]
+
+
 def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefix: str) -> Path:
     """Generate image via Z-Image Turbo 6B distilled native workflow."""
     wf_template = REPO_ROOT / "workflows" / "z_image_turbo_api.json"
@@ -171,7 +196,7 @@ def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefi
         "{{filename_prefix}}": prefix,
     }
     for k, v in subs.items():
-        raw_str = raw_str.replace(k, v)
+        raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
     pid = submit_workflow(wf)
@@ -201,7 +226,7 @@ def produce_flux3_klein(prompt: str, width: int, height: int, seed: int, prefix:
         "{{filename_prefix}}": prefix,
     }
     for k, v in subs.items():
-        raw_str = raw_str.replace(k, v)
+        raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
     pid = submit_workflow(wf)
@@ -250,6 +275,35 @@ def create_sbs_comparison_board(left_img_path: Path, right_img_path: Path, out_p
 
 def handle_image_production(args):
     """Execute image production routing."""
+    task_id = getattr(args, "task_id", None)
+    if getattr(args, "is_async", False):
+        meta = submit_async_cli(sys.argv[1:], task_type="image", project_id=args.project)
+        print("=" * 70)
+        print(" Local Drama Studio · Task Submitted Asynchronously (Phase B)")
+        print("=" * 70)
+        print(f"  Task ID:    {meta['task_id']}")
+        print(f"  Type:       {meta['task_type']}")
+        print(f"  Project:    {meta['project_id']}")
+        print(f"  PID:        {meta['pid']}")
+        print(f"  Status:     {meta['status']}")
+        print(f"  Log File:   {meta['log_path']}")
+        print("-" * 70)
+        print(f"  Check Status: python src/produce.py task status {meta['task_id']}")
+        print(f"  Tail Logs:    python src/produce.py task log {meta['task_id']}")
+        print("=" * 70)
+        return
+
+    try:
+        _run_image_production(args, task_id)
+        if task_id:
+            record_task_completion(task_id, success=True)
+    except Exception as e:
+        if task_id:
+            record_task_completion(task_id, success=False, error=str(e), return_code=1)
+        raise
+
+
+def _run_image_production(args, task_id: Optional[str] = None):
     project_id = args.project
     task_type = args.type.lower()
     prompt = args.prompt
@@ -366,6 +420,35 @@ def handle_image_production(args):
 # ==============================================================================
 def handle_video_production(args):
     """Execute video production with Wan 14B and widescreen protection."""
+    task_id = getattr(args, "task_id", None)
+    if getattr(args, "is_async", False):
+        meta = submit_async_cli(sys.argv[1:], task_type="video", project_id=args.project)
+        print("=" * 70)
+        print(" Local Drama Studio · Video Task Submitted Asynchronously (Phase B)")
+        print("=" * 70)
+        print(f"  Task ID:    {meta['task_id']}")
+        print(f"  Type:       {meta['task_type']}")
+        print(f"  Project:    {meta['project_id']}")
+        print(f"  PID:        {meta['pid']}")
+        print(f"  Status:     {meta['status']}")
+        print(f"  Log File:   {meta['log_path']}")
+        print("-" * 70)
+        print(f"  Check Status: python src/produce.py task status {meta['task_id']}")
+        print(f"  Tail Logs:    python src/produce.py task log {meta['task_id']}")
+        print("=" * 70)
+        return
+
+    try:
+        _run_video_production(args, task_id)
+        if task_id:
+            record_task_completion(task_id, success=True)
+    except Exception as e:
+        if task_id:
+            record_task_completion(task_id, success=False, error=str(e), return_code=1)
+        raise
+
+
+def _run_video_production(args, task_id: Optional[str] = None):
     project_id = args.project
     anchor_image_path = Path(args.image)
     aspect = args.aspect.strip()
@@ -427,7 +510,7 @@ def handle_video_production(args):
         "{{filename_prefix}}": f"{project_id}_wan14b",
     }
     for k, v in subs.items():
-        raw_str = raw_str.replace(k, v)
+        raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
     pid = submit_workflow(wf)
@@ -529,6 +612,65 @@ def handle_status():
     print("=" * 70)
 
 
+def handle_task(args):
+    """Manage background production tasks."""
+    action = args.task_action
+    if action == "list":
+        tasks = list_recent_tasks(limit=args.limit)
+        print("\n" + "=" * 85)
+        print(f" Local Drama Studio · Asynchronous Tasks (Recent {len(tasks)})")
+        print("=" * 85)
+        if not tasks:
+            print("  No tasks found.")
+        else:
+            fmt = "{:<32} | {:<7} | {:<12} | {:<10} | {:<19}"
+            print(fmt.format("Task ID", "Type", "Project", "Status", "Submitted At"))
+            print("-" * 85)
+            for t in tasks:
+                sub_at = (t.get("submitted_at") or "")[:19].replace("T", " ")
+                print(fmt.format(
+                    t.get("task_id", "-"),
+                    t.get("task_type", "-"),
+                    t.get("project_id", "-"),
+                    t.get("status", "-"),
+                    sub_at
+                ))
+        print("=" * 85 + "\n")
+
+    elif action == "status":
+        meta = get_task_status(args.task_id)
+        if not meta:
+            print(f"[!] Task '{args.task_id}' not found.")
+            sys.exit(1)
+        print("\n" + "=" * 70)
+        print(f" Task Status: {meta.get('task_id')}")
+        print("=" * 70)
+        print(f"  Type:         {meta.get('task_type')}")
+        print(f"  Project:      {meta.get('project_id')}")
+        print(f"  Status:       {meta.get('status')}")
+        print(f"  PID:          {meta.get('pid')}")
+        print(f"  Submitted At: {meta.get('submitted_at')}")
+        print(f"  Finished At:  {meta.get('finished_at')}")
+        print(f"  Return Code:  {meta.get('return_code')}")
+        if meta.get("error"):
+            print(f"  Error:        {meta.get('error')}")
+        print(f"  Log File:     {meta.get('log_path')}")
+        print("=" * 70 + "\n")
+
+    elif action == "log":
+        content = read_task_log(args.task_id, tail_lines=args.tail)
+        print(f"\n--- Log for {args.task_id} (Tail {args.tail} lines) ---")
+        print(content)
+        print("--- End of Log ---\n")
+
+    elif action == "cancel":
+        success = cancel_task_by_id(args.task_id)
+        if success:
+            print(f"[+] Task '{args.task_id}' has been cancelled.")
+        else:
+            print(f"[!] Unable to cancel task '{args.task_id}' (it may have already finished).")
+
+
 def handle_atlas(extra_args: list[str]) -> None:
     """Delegate to the Z-Image Visual Style Atlas testbench (single CLI entry point)."""
     script = REPO_ROOT / "scripts" / "run_z_image_style_atlas.py"
@@ -559,6 +701,8 @@ def main():
     p_img.add_argument("--height", type=int, default=1360, help="Image height (default 1360)")
     p_img.add_argument("--seed", type=int, default=None, help="Random seed")
     p_img.add_argument("--dry-run", action="store_true", help="Validate workflow payload and routing without submitting to ComfyUI")
+    p_img.add_argument("--async", "-a", dest="is_async", action="store_true", help="Submit task asynchronously in background and return immediately (Phase B)")
+    p_img.add_argument("--task-id", default=None, help=argparse.SUPPRESS)
 
     # Subcommand: atlas (Z-Image Visual Style Atlas testbench)
     p_atlas = subparsers.add_parser(
@@ -574,6 +718,25 @@ def main():
     p_vid.add_argument("--aspect", required=True, choices=["9:16", "16:9"], help="Video aspect ratio")
     p_vid.add_argument("--prompt", default="", help="Optional video motion prompt")
     p_vid.add_argument("--bgm", default="", help="Optional background music file")
+    p_vid.add_argument("--async", "-a", dest="is_async", action="store_true", help="Submit video task asynchronously in background and return immediately (Phase B)")
+    p_vid.add_argument("--task-id", default=None, help=argparse.SUPPRESS)
+
+    # Subcommand: task
+    p_task = subparsers.add_parser("task", help="Manage asynchronous background production tasks (Phase B)")
+    task_subs = p_task.add_subparsers(dest="task_action", required=True)
+
+    t_list = task_subs.add_parser("list", help="List recent background tasks")
+    t_list.add_argument("--limit", type=int, default=20, help="Maximum tasks to show (default 20)")
+
+    t_status = task_subs.add_parser("status", help="Get status of a specific task")
+    t_status.add_argument("task_id", help="Task ID (e.g. task_image_20261121_...)")
+
+    t_log = task_subs.add_parser("log", help="View logs of a specific task")
+    t_log.add_argument("task_id", help="Task ID")
+    t_log.add_argument("--tail", type=int, default=30, help="Number of trailing lines to view (default 30)")
+
+    t_cancel = task_subs.add_parser("cancel", help="Cancel a running background task")
+    t_cancel.add_argument("task_id", help="Task ID")
 
     args = parser.parse_args()
 
@@ -585,6 +748,8 @@ def main():
         handle_video_production(args)
     elif args.command == "atlas":
         handle_atlas(args.atlas_args)
+    elif args.command == "task":
+        handle_task(args)
 
 
 if __name__ == "__main__":

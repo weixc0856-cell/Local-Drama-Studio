@@ -10,6 +10,8 @@
 
 # Any local output root placed inside the checkout by mistake
 outputs/
+# cli_task.py falls back here when the output root is not writable
+build/
 # Tracked: development workflow (code, config, docs, tests,
 # scripts, workflows, font manifest/licenses).
 # Local only: generated evidence, real project cases, media,

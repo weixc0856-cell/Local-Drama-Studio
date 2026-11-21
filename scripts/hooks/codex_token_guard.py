@@ -251,8 +251,24 @@ def decide(payload: dict) -> dict | None:
                         "of interest to a file with 'crop' in its name and view "
                         "that, or view the board first."
                     )
-        # Guard 1 intentionally OFF in Phase A (port doc §0/§3); the shell
-        # handler still delivers queued guard-3 nudges.
+        # Guard 1 active in Phase B: enforce --async on generation commands
+        if tool in SHELL_TOOLS:
+            command = tool_input.get("command", "") if isinstance(tool_input, dict) else str(tool_input)
+            # unified_exec sends argv as a list; is_foreground_generation calls
+            # .split() on it. Without this join the guard raises and main()
+            # swallows it, so enforcement silently fails open on Codex's own
+            # shell format.
+            if isinstance(command, (list, tuple)):
+                command = " ".join(str(part) for part in command)
+            if claude_guard.is_foreground_generation({"command": command}):
+                return claude_guard.deny(
+                    "Token Economy rule (AGENTS.md): No foreground generation jobs. "
+                    "produce.py image/video and live benchmarks must be submitted with "
+                    "--async (e.g. `python src/produce.py image ... --async`) so they "
+                    "return immediately without blocking context, or use "
+                    "`# token-guard: allow-foreground` if interactive foreground execution is required."
+                )
+
         return take_pending_nudge(payload)
 
     if event == "PostModelRequest":

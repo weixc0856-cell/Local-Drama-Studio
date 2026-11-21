@@ -19,16 +19,18 @@ Deliverables live on disk; context is only working memory. Keep it small:
    and is re-billed on every later call.
 3. **Bounded reads over shell peeking.** Prefer dedicated file read/search tools to
    `cat`/`sed`/`head` pipelines.
-4. **No foreground waits on long jobs.** Claude: `run_in_background`. Codex/Antigravity:
-   the submit-and-return CLI entry does not exist yet (port doc Phase B), so guard 1 is
-   intentionally OFF — do not sleep/tail-poll; end the turn and resume on results.
+4. **No foreground waits on long jobs.** All clients (Claude/Codex/Antigravity): pass
+   `--async` to `produce.py image` or `produce.py video` for non-blocking submit-and-return.
+   Guard 1 is FULLY ACTIVE across Claude and Codex (blocking foreground runs without `--async`).
+   Antigravity rules enforce `--async` on generation commands. Check status via
+   `python src/produce.py task status <id>` and logs via `python src/produce.py task log <id>`.
 5. **Audit spend from the billing DB** (authoritative; covers all three clients):
    `python scripts/token_audit.py --app claude|codex|agy --days 7`.
    Compare per-phase equivalents before/after a change; never claim savings without
    a baseline.
 
 ## Enforcement status
-- Claude: `.claude/settings.json` PreToolUse guard, all three guards.
-- Codex: `.codex/hooks.json` → `scripts/hooks/codex_token_guard.py`, guards 2+3 only.
+- Claude: `.claude/settings.json` PreToolUse guard, all three guards (guard 1 accepts `--async` or `run_in_background`).
+- Codex: `.codex/hooks.json` → `scripts/hooks/codex_token_guard.py`, all three guards active (guard 1 enforces `--async`).
   Hooks must be trusted via `/hooks` after any script change, or they silently fail open.
-- Antigravity: no script hooks; rules only (port doc §5).
+- Antigravity: no script hooks; rules enforce `--async` submit-and-return and board-first review (port doc §3 & §5).

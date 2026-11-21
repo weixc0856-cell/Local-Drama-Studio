@@ -64,22 +64,24 @@ cache create + 180K output，约 500 次调用。根因是上下文 46K → 366K
 | ② 有 boards 时不许读单图 | 拦 `Read` | 可做（`view_image`） | **做不到** |
 | ③ 150K 阶段提醒 | transcript JSONL | 可做（`PostModelRequest`） | **做不到** |
 
-### 阶段 A —— 立刻可做，零风险
+### 阶段 A —— 立刻可做，零风险（已完成）
 共享 `AGENTS.md` + Codex 压缩阈值 + Codex 守卫②③ + Antigravity 规则文件。
 这些都不会阻断生产。
 
-### 阶段 B —— 有前置依赖，别提前开
-守卫①。**前置条件：先给 `produce.py image/video` 加一条「提交即返回」的非阻塞入口。**
+### 阶段 B —— 产线 CLI 非阻塞异步入口（已完成）
+守卫①已全量激活。已为 `produce.py image/video` 实现「提交即返回」的非阻塞入口（`--async` / `-a`），并提供 `produce.py task list|status|log|cancel` 完整生命周期管理。
 
-理由：现在的「后台跑」是 Claude 特有能力。要让任何 agent 都堵不住前台等待，正确做法是把非阻塞
-做进 CLI 本身——提交任务后立刻返回 job id + 日志路径，agent 想等也没得等。
-
-**不用自建**：`src/drama_studio/application/operations/tasks.py`（约 2370 行起）已有完整异步任务
-运行器——任务存储、日志落盘、状态机、取消、进程树清理，目前只接了 Web 端。复用它接一个 CLI 入口即可。
-
-在阶段 B 完成前：
-- Codex：**不要**启用守卫①。
-- Antigravity：把生成命令放进 **`ask`** 而不是 `deny`——留一道人工确认，但不至于彻底不能出图。
+- **CLI 语法**：
+  ```bash
+  python src/produce.py image --project <id> --type portrait --prompt "..." --async
+  python src/produce.py video --project <id> --image <path> --aspect 16:9 --async
+  python src/produce.py task status <task_id>
+  python src/produce.py task log <task_id> [--tail 50]
+  ```
+- **守卫联动**：
+  - Codex：`codex_token_guard.py` 正式激活守卫①，强制所有前台生成调用必须带 `--async`（或 `# token-guard: allow-foreground`），否则直接 `deny`。
+  - Claude：`token_guard.py` 同步支持 `--async`（与 `run_in_background` 并行放行）。
+  - Antigravity：通过 `AGENTS.md` 规则强制执行 `--async` 提交。
 
 ---
 
@@ -271,7 +273,7 @@ python scripts/token_audit.py --app agy    --days 7
 
 ## 8. 给接手工具的执行边界
 
-1. **只做阶段 A**，阶段 B 等 CLI 非阻塞入口就位再说。
+1. **阶段 A & 阶段 B 均已实施完毕**，生产调用统一使用 `--async` 非阻塞提交。
 2. 改 `~/.codex/config.toml` 时**只增改指定键**，不要重写文件，不要打印其中的密钥。
 3. 每写一处配置，**用一次真实调用验证它确实生效**——Codex 未信任 hook 和 Antigravity 非法
    frontmatter 都是**静默失效**，不验证就等于没装。

@@ -56,12 +56,25 @@ def make_run(tmp_path, board_suffix=".jpg", with_boards=True):
     return image
 
 
-# ---------------------------------------------------- guard 1 stays OFF (Phase A)
-def test_phase_a_foreground_generation_not_blocked():
+# ------------------------------------------------- guard 1 ON since Phase B
+def test_phase_b_foreground_generation_denied():
     for tool in ("Bash", "shell", "unified_exec"):
         for command in (
             "python src/produce.py image --project p --type portrait --prompt x",
             ["python", "src/produce.py", "video", "--project", "p", "--image", "a.png"],
+        ):
+            result = guard.decide(pre(tool, {"command": command}))
+            assert result is not None, f"{tool} / {command!r} was not blocked"
+            assert result["hookSpecificOutput"]["permissionDecision"] == "deny"
+            assert "--async" in result["hookSpecificOutput"]["permissionDecisionReason"]
+
+
+def test_phase_b_async_and_escape_hatch_allowed():
+    for tool in ("Bash", "shell", "unified_exec"):
+        for command in (
+            "python src/produce.py image --project p --type portrait --prompt x --async",
+            ["python", "src/produce.py", "video", "--project", "p", "--image", "a.png", "--async"],
+            "python src/produce.py image --project p --prompt x  # token-guard: allow-foreground",
         ):
             assert guard.decide(pre(tool, {"command": command})) is None
 

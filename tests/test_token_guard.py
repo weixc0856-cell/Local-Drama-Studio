@@ -16,6 +16,7 @@ def load_module(name, relpath):
 
 
 guard = load_module("token_guard", "scripts/hooks/token_guard.py")
+codex_guard = load_module("codex_token_guard", "scripts/hooks/codex_token_guard.py")
 audit = load_module("token_audit", "scripts/token_audit.py")
 
 
@@ -26,6 +27,35 @@ def test_foreground_image_generation_denied():
         "tool_input": {"command": "python src/produce.py image --project p --type portrait --prompt x"},
     })
     assert result["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_async_image_generation_allowed():
+    assert guard.decide({
+        "tool_name": "Bash",
+        "tool_input": {"command": "python src/produce.py image --project p --type portrait --prompt x --async"},
+    }) is None
+    assert guard.decide({
+        "tool_name": "PowerShell",
+        "tool_input": {"command": "python src/produce.py video --project p --image a.png --async"},
+    }) is None
+
+
+def test_codex_guard1_denies_foreground_allows_async():
+    # In Phase B, Codex activates guard 1: foreground jobs denied, --async allowed
+    denied = codex_guard.decide({
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "python src/produce.py image --project p --type portrait --prompt x"},
+    })
+    assert denied["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert "--async" in denied["hookSpecificOutput"]["permissionDecisionReason"]
+
+    allowed = codex_guard.decide({
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": "python src/produce.py image --project p --type portrait --prompt x --async"},
+    })
+    assert allowed is None
 
 
 def test_foreground_video_generation_denied():

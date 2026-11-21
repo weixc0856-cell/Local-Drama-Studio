@@ -37,6 +37,11 @@ def is_foreground_generation(tool_input: dict) -> bool:
     command = tool_input.get("command", "") or ""
     if tool_input.get("run_in_background"):
         return False
+    cmd_tokens = set(command.split())
+    if "--async" in cmd_tokens or "-a" in cmd_tokens:
+        return False
+    if "--dry-run" in cmd_tokens:
+        return False
     if "token-guard: allow-foreground" in command:
         return False
     for pattern in GENERATION_PATTERNS:

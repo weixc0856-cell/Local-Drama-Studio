@@ -30,15 +30,20 @@ python src/produce.py status
 uv sync --python 3.12
 .venv\Scripts\python.exe -m pytest
 
-# Image Production (Auto-routed)
+# Image Production (Auto-routed, add --async for non-blocking submit-and-return)
 # Portrait/Cinematic -> Z-Image Turbo native
-python src/produce.py image --project <id> --type portrait --prompt "..."
+python src/produce.py image --project <id> --type portrait --prompt "..." --async
 # Industrial/Typography -> Dual-engine AB Compare -> Deliver SBS board
-python src/produce.py image --project <id> --type industrial --prompt "..."
+python src/produce.py image --project <id> --type industrial --prompt "..." --async
 
 # Video Production (Wan 14B + Widescreen Guard + 2K 32fps + Audio Mux)
-python src/produce.py video --project <id> --image studio_data/deliver/<id>/anchor.png --aspect 9:16
-python src/produce.py video --project <id> --image studio_data/deliver/<id>/anchor.png --aspect 16:9
+python src/produce.py video --project <id> --image studio_data/deliver/<id>/anchor.png --aspect 9:16 --async
+python src/produce.py video --project <id> --image studio_data/deliver/<id>/anchor.png --aspect 16:9 --async
+
+# Task Inspection & Management (Phase B)
+python src/produce.py task list
+python src/produce.py task status <task_id>
+python src/produce.py task log <task_id> [--tail 50]
 
 # Z-Image Visual Style Atlas (38 recipes + 7-dimension vocabulary + live testbench)
 python src/produce.py atlas list -c C                     # browse styles by category
