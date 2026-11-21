@@ -122,8 +122,9 @@ curl.exe -s -m 3 http://127.0.0.1:50000/health
 | ComfyUI 直接崩退（无 Python 异常） | 查采样器：`*_sde` 在 Intel XPU 上触发 `BatchedBrownianTree.sort` 段错误；改 `dpmpp_2m` + `beta`（ADR-033） |
 | 放大报 VAE 参数错 | 分块 VAE 即使是图像 VAE 也要 `temporal_size=64` / `temporal_overlap=8` |
 | 音频任务长时间零输出 | 查 dtype：纯 CPU 必须 `torch.float32`，bf16 掉出 oneDNN 快路径慢约 414 倍（见 [AUDIO_AND_LICENSING.md](AUDIO_AND_LICENSING.md) §5.1） |
-| OOM | 一次只跑一个 GPU 任务；Wan 用 73 帧 / `safe8g`；不要 121 帧 |
-| Wan 彩虹伪影 | 必须 20 步 |
+| OOM | 一次只跑一个 GPU 任务；Wan 用 49 帧 / `safe8g`；不要 121 帧 |
+| Wan 画面灰暗 / 重影 / 运动模糊 | **步数过高**：挂 LightX2V LoRA 时必须 6 步，20 步会过火（见 [ENVIRONMENT.md](ENVIRONMENT.md) §8）。调高采样步数不是画质旋钮 |
+| Wan 彩虹伪影 | 旧症候，属**不挂 LoRA** 的裸模时代；现役链路挂 LightX2V 6 步，不要照搬"改 20 步"的旧处方 |
 | Wan 主体位移错 / 建筑变形 | Wan 不适合；改静帧运镜或 2.5D 分层 |
 | FLUX 空图 / 黑图 | 重摇；不带入成片；检查 job 日志 |
 | 负向提示词无效 | CFG 1.0 + `ConditioningZeroOut` 是设计；用正向约束 |

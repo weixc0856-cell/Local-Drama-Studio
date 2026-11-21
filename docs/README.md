@@ -5,7 +5,7 @@
 
 ---
 
-## 1. 核心生产与架构文档（27 份）
+## 1. 核心生产与架构文档（28 份）
 
 | 文档 | 内容与定位 | 状态 |
 | :--- | :--- | :---: |
@@ -21,6 +21,7 @@
 | [Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md](Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md) | **2K/4K 静帧放大实测结论**（五条路线对照、真细节 vs 空放大、8 组多风格扫描、XPU 禁用 SDE 采样器、分块 VAE 契约、提示词 JSON 转义） | `PASS_VERIFIED` |
 | [HEALING_STYLE_LANES_FINDINGS.md](HEALING_STYLE_LANES_FINDINGS.md) | **治愈系三车道风格实测**（写实 / 2D / 2.5D 同内容对照、seed 稳定性、服装与背影提示词缺陷） | `PENDING_REVIEW` |
 | [HEALING_AUDIO_FINDINGS.md](HEALING_AUDIO_FINDINGS.md) | **治愈系配乐/人声/环境声实测**（纯 CPU fp32、ACE-Step 显式 bpm/调性、带宽与电平测量；听感待人工） | `PENDING_REVIEW` |
+| [GOTHIC_AGING_TEST_FINDINGS.md](GOTHIC_AGING_TEST_FINDINGS.md) | **哥特奇幻"真人化"单镜头可行性测试**（参考片 BV1FFyhzSE6y 逐镜头分析、photoreal+简化魔法微动效关键帧与视频实测、粒子呼吸幅度发现） | `PENDING_REVIEW` |
 | [CONTENT_SPEC.md](CONTENT_SPEC.md) | 视觉/人物/声音/视频/字幕规范；内容包边界 | `DECISION` |
 | [PRODUCTION_GUIDE.md](PRODUCTION_GUIDE.md) | 14 步流程、Script-to-Film 链路、配置与参数、失败降级 | `DECISION` |
 | [FILM_PRODUCTION_GUIDE.md](FILM_PRODUCTION_GUIDE.md) | Script-to-Film 方法（分镜规划、连续性、剪辑时间轴） | `DECISION` |
