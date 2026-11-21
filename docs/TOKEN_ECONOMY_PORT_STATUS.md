@@ -1,7 +1,7 @@
-# Token Economy 移植 — Codex 侧实施状态（阶段 A，已完成并实测）
+# Token Economy 移植 — Codex 侧实施状态（阶段 A + 阶段 B，已完成并实测）
 
-**日期**：2026-11-21。**执行者**：Codex（codex-cli 0.171.0）。
-**范围**：仅 Codex 侧（交接文档 §4），阶段 A；Antigravity 侧（§5）按用户指示未动。
+**日期**：2026-11-21。**执行者**：Codex（codex-cli 0.171.0）阶段 A；阶段 B 由 Codex 落地、Claude 复核补洞。
+**范围**：仅 Codex 侧（交接文档 §4）；Antigravity 侧（§5）按用户指示未动。
 **规格**：`docs/TOKEN_ECONOMY_PORT.md`（ADR-032）。本文记录落地项、真实调用验证证据、剩余人工步骤。
 
 ## 1. 已落地项（每项均经真实调用验证）
@@ -12,16 +12,16 @@
 | 共享指令文件 | 仓库根 `AGENTS.md`（约 2.1KB，平铺无 frontmatter，Antigravity 亦可直接读） | `codex debug prompt-input`：token 规则全部出现在模型可见输入 | ✅ |
 | 守卫② board-first | `.codex/hooks.json` PreToolUse `^view_image$` → `scripts/hooks/codex_token_guard.py` | 真实 exec 会话三次（末次不带绕过标志）：单图 view_image 被 deny，模型逐字收到理由且未重试 | ✅ |
 | 守卫③ 150K 阶段提醒 | 同文件 PostModelRequest `.*`（检测）+ PreToolUse `^(Bash\|shell\|unified_exec)$`（注入） | 真实 exec 会话（`DRAMA_TOKEN_NUDGE_TOKENS=5000` 临时降阈）：模型逐字复述 `[token-guard]` 提醒 | ✅ |
-| 守卫① 长任务不许前台 | **未启用**（阶段 B 前置未满足，交接文档 §0/§3） | 单元测试显式断言前台 `produce.py image/video` 放行 | ✅（按设计） |
+| 守卫① 长任务不许前台 | **已启用（阶段 B）**：shell handler 拒绝前台 `produce.py image/video`，理由指向 `--async` | 单元测试覆盖 `Bash`/`shell`/`unified_exec` × command 字符串/argv 数组共 6 种组合，全部 deny；`--async` 与 `# token-guard: allow-foreground` 放行 | ✅ |
 
-测试：`tests/test_codex_token_guard.py` 18 项 + 原 `tests/test_token_guard.py` 18 项 = **36 项全过**。
+测试：`tests/test_codex_token_guard.py` 19 项 + `tests/test_token_guard.py` 20 项 + `tests/test_workflow_prompt_escaping.py` 10 项 = **49 项全过**。
 守卫脚本 fail-open：任何内部异常退出 0 无输出，绝不阻塞生产。
 
 ## 2. 交接文档 §7 UNVERIFIED 项 — Codex 侧已全部实测定死
 
 | 项 | 实测结论（探针 dump + 二进制内嵌 JSON Schema） |
 |---|---|
-| `tool_input.command` 字符串/数组 | **字符串**；shell 在 hook 边界 tool_name = `Bash`（三选正则正确且必要） |
+| `tool_input.command` 字符串/数组 | **两种都有**：`Bash`/`shell` 送字符串，`unified_exec` 送 argv **数组**；shell 在 hook 边界 tool_name = `Bash`（三选正则正确且必要） |
 | `view_image` 路径字段 | **`path`**，可能相对 `payload.cwd`（脚本已按 cwd 解析为绝对路径） |
 | `Bash` 别名跨版本稳定性 | 0.171.0 实测 `Bash`；保留三选正则防漂移 |
 | AGENTS.md 符号链接 | 未用软链，直接建真实文件 |
@@ -32,6 +32,7 @@
 2. PreToolUse 输出 `permissionDecision` 合法值 `allow|deny|ask`（二进制内嵌 schema 确认）→ Claude `deny()` 同形复用**成立**。
 3. handler 字段实测可用：`command`/`timeout`/`statusMessage`（另有 `commandWindows`/`async`/`additionalContextLimit`）；matcher 组结构 `{matcher, hooks}`；PostModelRequest 配 `.*` 正常触发。
 4. **boards 实际是 `.jpg`**——Claude 守卫 `find_boards` 只 glob `*.png`，对现有 atlas run 的 board-first 守卫实际不会触发（盲点）。Codex 版认 png/jpg/jpeg/webp。Claude 侧不在本次范围，未改，留待后续。
+5. **fail-open 会掩盖守卫自身的 bug（阶段 B 复核时发现的真实漏洞）**：守卫①开启后，`unified_exec` 的 argv 数组被直接传给 `is_foreground_generation`，后者对数组调 `.split()` 抛 `AttributeError`，被 `main()` 的兜底 `except` 吞掉 → **在 Codex 自己的 shell 格式上静默放行**。修法是在调用前把 argv `join` 成字符串，并把两种形态都写进测试。教训：fail-open 的守卫必须有"守卫真的拦住了"的正向断言，不能只测"不崩"。
 
 ## 3. Hook 信任（已持久化，无需人工步骤）
 
@@ -54,6 +55,10 @@
 - 本次 5 个最小验证会话合计 **88,258 equiv**（约为基线的 0.07%），其中第 5 次不带绕过标志、验证持久化信任。
 - **节省尚未量化**。信任生效后跑一段可比工作，用 `python scripts/token_audit.py --app codex --days N` 按**每阶段 equiv** 对比；没有对照就不声称省了多少。
 
-## 5. 阶段 B（未开工，别提前开守卫①）
+## 5. 阶段 B（已落地）
 
-前置：给 `produce.py image/video` 加「提交即返回」非阻塞入口（复用 `src/drama_studio/application/operations/tasks.py` 的异步任务运行器，返回 job id + 日志路径）。就位后再在 shell handler 启用守卫①（拒前台生成、指向新入口），并同步更新本文与测试。
+前置已满足：`produce.py image/video` 新增 `--async` / `-a`「提交即返回」入口，返回 `task_id`；配套 `task list|status|log|cancel` 查询，台账在 `<DRAMA_OUTPUT_ROOT>/tasks/`（不可写时回落仓库 `build/tasks/`，已 Git 忽略），实现在 `src/drama_studio/application/operations/cli_task.py`。守卫①随之在 shell handler 启用。
+
+**尚未量化节省**：同 §4，需要一段可比工作用 `scripts/token_audit.py --app codex --days N` 做每阶段 equiv 对照，没有对照不声称省了多少。
+
+**已知盲点（未修，留待后续）**：Claude 侧 `find_boards` 只认 `*.png`，见 §2 第 4 条。

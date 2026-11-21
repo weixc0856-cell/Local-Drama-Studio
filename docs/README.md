@@ -5,7 +5,7 @@
 
 ---
 
-## 1. 核心生产与架构文档（24 份）
+## 1. 核心生产与架构文档（27 份）
 
 | 文档 | 内容与定位 | 状态 |
 | :--- | :--- | :---: |
@@ -14,6 +14,7 @@
 | [REPO_LAYOUT.md](REPO_LAYOUT.md) | 仓库 vs 产出根物理隔离、Junction 联接、DDD 分层、依赖规则 | `DECISION` |
 | [WIDESCREEN_VIDEO_GENERATION_GUIDELINES.md](WIDESCREEN_VIDEO_GENERATION_GUIDELINES.md) | **16:9 横屏视频防糊工程规范**（潜空间 Token 载荷、景别控制、景深虚化） | `PASS_VERIFIED` |
 | [PORTRAIT_PRODUCTION_SOP.md](PORTRAIT_PRODUCTION_SOP.md) | **人像全流程生产 SOP 标准**（Z-Image Turbo 裸跑原生肤质控制） | `PASS_VERIFIED` |
+| [PORTRAIT_QA_CHECKLIST.md](PORTRAIT_QA_CHECKLIST.md) | 人像出图逐项验收清单 | `DECISION` |
 | [Z_IMAGE_TURBO_DEPLOYMENT.md](Z_IMAGE_TURBO_DEPLOYMENT.md) | **阿里 Z-Image Turbo 部署与运行手册**（Qwen3-4B CPU 卸载，8步蒸馏） | `PASS_VERIFIED` |
 | [Z_IMAGE_TURBO_STYLE_ATLAS.md](Z_IMAGE_TURBO_STYLE_ATLAS.md) | **Z-Image 视觉风格图谱**（38 套配方 / 7 维度词典 / 零负面提示词 / 实测工作台，自动生成） | `DECISION` |
 | [Z_IMAGE_STYLE_FINDINGS.md](Z_IMAGE_STYLE_FINDINGS.md) | **Z-Image 风格实测结论**（58 张实拍、五维评分、5 类失败模式与已验证修法、吞吐基线） | `PASS_VERIFIED` |
@@ -32,6 +33,8 @@
 | [ROADMAP.md](ROADMAP.md) | 冻结范围、已完成、能力边界 | `DECISION` |
 | [DECISIONS.md](DECISIONS.md) | ADR-001…033（含产出物理隔离、双引擎路由、Wan 14B 封板、Token Economy 跨工具移植、静帧高清封顶 2K） | 记录 |
 | [TOKEN_ECONOMY_PORT.md](TOKEN_ECONOMY_PORT.md) | **Token Economy 跨工具交接规格**（Codex / Antigravity 配置面、守卫可移植性、分期方案、计费口径） | `DECISION` |
+| [TOKEN_ECONOMY_PORT_STATUS.md](TOKEN_ECONOMY_PORT_STATUS.md) | Codex 侧实施状态（阶段 A + B 均已落地，真实调用证据、hook 信任机制、fail-open 盲点） | `PASS_VERIFIED` |
+| [PATREON_RETROSPECTIVE_UPGRADE_PLAN.md](PATREON_RETROSPECTIVE_UPGRADE_PLAN.md) | 往期资产画质升档三波排期（废弃 576×1024 旧基底） | `DECISION` |
 | [GUIDE.md](GUIDE.md) | 启动/关闭、统一 CLI (`src/produce.py`)、开发测试排障 | `DECISION` |
 
 ---
@@ -43,6 +46,8 @@
    - 电影级人像直出：PORTRAIT_PRODUCTION_SOP $\rightarrow$ Z_IMAGE_TURBO_DEPLOYMENT
    - 16:9 横屏电影级短片：WIDESCREEN_VIDEO_GENERATION_GUIDELINES
    - 工业/机械/海报双引擎比拼：`src/produce.py image --type industrial`
+   - 静帧高清放大（封顶 2K）：Z_IMAGE_2K_4K_UPSCALE_FINDINGS $\rightarrow$ DECISIONS ADR-033
+   - 长任务提交与查询：GUIDE §3（`--async` + `task list|status|log|cancel`）
 3. **商业化发布与版权安全**：AUDIO_AND_LICENSING $\rightarrow$ PLATFORM_PUBLISHING
 
 ---

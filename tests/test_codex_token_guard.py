@@ -1,7 +1,9 @@
-"""Tests for the Codex Phase-A token-economy hook (ADR-032 port).
+"""Tests for the Codex token-economy hooks (ADR-032 port, phases A + B).
 
-Companion to tests/test_token_guard.py (Claude side). Phase A deliberately
-does NOT block foreground generation (guard 1) — see docs/TOKEN_ECONOMY_PORT.md.
+Companion to tests/test_token_guard.py (Claude side). Guard 1 is ON since
+Phase B: foreground generation is denied, --async is the way through. Both
+command shapes are covered (Bash/shell send a string, unified_exec an argv
+list) because the list form used to crash the guard into failing open.
 Guard 3 is two-stage: PostModelRequest detects overflow and queues a nudge;
 the next PreToolUse delivers it as additionalContext (PostModelRequest
 additionalContext is silently dropped by codex-cli 0.171.0, verified).

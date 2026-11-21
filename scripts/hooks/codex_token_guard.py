@@ -1,11 +1,11 @@
-"""Codex hooks enforcing Phase A of the Token Economy port (ADR-032).
+"""Codex hooks enforcing the Token Economy port (ADR-032, phases A + B).
 
 Wired by ``.codex/hooks.json`` (see docs/TOKEN_ECONOMY_PORT.md §4):
 
-- PreToolUse ``^(Bash|shell|unified_exec)$`` -> guard 1 (no foreground
-  generation) stays OFF until ``produce.py`` gains a submit-and-return
-  entry point (Phase B); Codex has no run_in_background. This handler
-  also delivers queued guard-3 nudges (see below).
+- PreToolUse ``^(Bash|shell|unified_exec)$`` -> guard 1: foreground
+  ``produce.py image/video`` and live benchmarks are denied; submit with
+  ``--async`` instead (Phase B). This handler also delivers queued guard-3
+  nudges (see below).
 - PreToolUse ``^view_image$`` -> guard 2: board-first image review.
 - PostModelRequest -> guard 3 detection: when context passes 150K tokens,
   queue a one-time phase-boundary nudge for the session.
@@ -18,7 +18,8 @@ PostModelRequest (the only event carrying token_usage) and delivery happens
 on the next PreToolUse of any matched tool.
 
 Field shapes verified from real calls on 2026-11-21 (codex-cli 0.171.0):
-shell calls arrive as tool_name "Bash" with tool_input.command a STRING;
+shell calls arrive as tool_name "Bash" with tool_input.command a STRING,
+while unified_exec sends argv as a LIST;
 view_image uses tool_input.path (may be RELATIVE to payload.cwd);
 PostModelRequest carries a flat token_usage {input_tokens (already
 includes cached), output_tokens, total_tokens, ...} plus status/kind.

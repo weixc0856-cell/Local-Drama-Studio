@@ -212,7 +212,7 @@ Rules / Skills / Subagents / Workflows / Plugins / MCP tools / Checkpoint buffer
 ask: command(python src/produce.py image)
 ask: command(python src/produce.py video)
 ```
-阶段 B 完成后再考虑改 `deny`。
+阶段 B 已完成（`--async` 入口就位），可直接用 `deny` 并在规则文本里指向 `--async`；若担心误伤交互调试，保留 `ask` 也成立。
 
 守卫②③在 Antigravity **无法实现**，只能写进规则靠自觉。不要假装能拦。
 

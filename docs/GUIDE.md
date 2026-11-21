@@ -57,6 +57,11 @@ config.py        设置加载
 
 | 命令 | 作用 |
 |---|---|
+| `python src\produce.py status` | 双根路径 / 联接 / ComfyUI / 模型状态自检 |
+| `python src\produce.py image --project <id> --type <类别> [--style <配方>] [--async]` | 生图（自动路由；`industrial/aero/typography/poster` 走双引擎 SBS） |
+| `python src\produce.py video --project <id> --image <锚图> --aspect <9:16\|16:9> [--async]` | Wan 14B 端到端（横屏守卫 + 2K 超分 + 32fps 插帧 + 混流） |
+| `python src\produce.py task list\|status\|log\|cancel` | 异步任务台账（`--async` 提交后查询） |
+| `python src\produce.py atlas list\|compile\|vocab\|mix\|benchmark\|score` | Z-Image 风格图谱工作台 |
 | `drama doctor` | 环境诊断（`PASS_VERIFIED / PASS_LIMITED / FAIL / NOT_RUN`） |
 | `drama serve` | 工作台（8765） |
 | `drama film ...` | Script-to-Film 全链路（见 [PRODUCTION_GUIDE.md](PRODUCTION_GUIDE.md)） |
@@ -71,6 +76,8 @@ config.py        设置加载
 | `scripts\static_quality.py` / `aesthetic_plan.py` / `aesthetic_compare.py` | 静态门与美学 A/B |
 | `scripts\tts_qa.py` | ASR 代理（VoxCPM venv） |
 | `scripts\check_repo_hygiene.py` | 仓库卫生守门（CI） |
+
+`produce.py` 的生成任务默认前台阻塞（单图约 200s）。`--async` / `-a` 立即返回 `task_id`，台账写在 `<DRAMA_OUTPUT_ROOT>/tasks/`，产出根不可写时回落到仓库 `build/tasks/`（已 Git 忽略）。`scripts/hooks/token_guard.py`（Claude）与 `codex_token_guard.py`（Codex）会拒绝前台的 `image`/`video` 与 `atlas benchmark --live`，逃生口是 `# token-guard: allow-foreground`。
 
 工作台 API（节选）：`/api/health`、`/api/overview`、`/api/projects`、`/api/episodes/{id}/workflow`、`/api/styles`、`/api/tasks`、`/api/tasks/kinds`、`/api/tasks/{id}/log`、`/api/media/{path}`、`/api/thumb/{path}`、`/api/env`、`/api/assets`。写入只走任务注册表，没有任意 shell / 任意路径。
 
@@ -112,6 +119,9 @@ curl.exe -s -m 3 http://127.0.0.1:50000/health
 |---|---|
 | ComfyUI 起不来 | 看 `logs\comfyui.err.log`；确认 `runtime\ComfyUI\.venv`；不要重复启动；`stop.ps1` 只杀本项目进程树 |
 | XPU 不可用 | `runtime\ComfyUI\.venv\Scripts\python.exe -c "import torch; print(torch.xpu.is_available())"`；不要装 CUDA 版 |
+| ComfyUI 直接崩退（无 Python 异常） | 查采样器：`*_sde` 在 Intel XPU 上触发 `BatchedBrownianTree.sort` 段错误；改 `dpmpp_2m` + `beta`（ADR-033） |
+| 放大报 VAE 参数错 | 分块 VAE 即使是图像 VAE 也要 `temporal_size=64` / `temporal_overlap=8` |
+| 音频任务长时间零输出 | 查 dtype：纯 CPU 必须 `torch.float32`，bf16 掉出 oneDNN 快路径慢约 414 倍（见 [AUDIO_AND_LICENSING.md](AUDIO_AND_LICENSING.md) §5.1） |
 | OOM | 一次只跑一个 GPU 任务；Wan 用 73 帧 / `safe8g`；不要 121 帧 |
 | Wan 彩虹伪影 | 必须 20 步 |
 | Wan 主体位移错 / 建筑变形 | Wan 不适合；改静帧运镜或 2.5D 分层 |
