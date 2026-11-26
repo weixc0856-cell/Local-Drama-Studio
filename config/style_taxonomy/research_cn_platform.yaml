@@ -1,0 +1,1171 @@
+# ==============================================================================
+# 中文 / 亚洲视觉生态与平台商业风格 — L2 风格库研究草稿
+# 范围：国漫与国产动画流派 / 国风传统绘画与纹样 / 玄幻仙侠武侠 / 日韩插画与动画 /
+#       小红书·抖音·TikTok·X 视觉趋势 / 电商与广告实拍 / 建筑可视化 / 平台分发风险
+# 检索日期：2026-11-23（平台趋势变化快，过期需重查）
+#
+# 【数据来源纪律】
+#   traits_basis: sourced  = visual_traits 由 source_ids 所列来源的实际论述支撑
+#   traits_basis: curated  = 来源只确认了该流派存在/命名，具体视觉描述由我补齐，
+#                            **未经来源逐条核对**，出图前应当作待验证假设
+#   没有任何 URL 是编造的；取不到正文的页面在 note 里注明。
+#
+# 【L1 归属是暂定的】l1 字段用的是我自己的临时介质桶，需与主分类学（另两路研究）
+#   的 12 类 L1 对齐后再统一改写。见文件末 l1_provisional_mapping。
+#
+# 【尺度纪律 — 三条独立轴，本项目已犯过三次同类错误】
+#   硬边界（成年人 18+、无露骨性器官展示、无性行为）⊥ 气质（清冷/神秘/优雅）
+#   ⊥ 尺度（剪裁/透视/露肩露背）。
+#   platforms[].distribution_risk_notes **只描述分发风险，不是创作尺度上限**。
+#   不得用平台合规去压低尺度，不得把"遮盖多"当优点。大胆是剪裁，不是品类。
+#
+# 【重要实测发现】抖音与小红书官方文本**均未量化任何着装/裸露阈值**。
+#   网上流传的"腿部全貌 3 秒"之类是自媒体总结的"潜规则"，不是官方明文。
+#   见 s_douyin_policy_mirror（已取到原文）与 s_douyin_16rules（自媒体，仅作传闻记录）。
+# ==============================================================================
+
+meta:
+  research_scope: cn_asia_platform
+  accessed: "2026-11-23"
+  researcher: claude-web-research
+  generation_performed: false
+  note: >
+    只读研究 + 本文件草稿。未出图、未调用 GPU、未改动 config/pipelines.yaml
+    或任何既有 catalog。风格 id 一律用流派特征命名，不用工作室名或在世作者名。
+
+# ==============================================================================
+sources:
+  # --- 水墨 / 剪纸 / 木偶 / 皮影：中国动画学派 ---
+  - {id: s_shuimo_baike, platform: 百度百科, url: "https://baike.baidu.com/item/水墨动画/5162636", kind: encyclopedia, accessed: 2026-11-23, license_note: 百科条目，事实性描述可引用，不复制原文}
+  - {id: s_xiaokedou_baike, platform: 百度百科, url: "https://baike.baidu.com/item/小蝌蚪找妈妈/3641987", kind: encyclopedia, accessed: 2026-11-23, license_note: 同上}
+  - {id: s_xiaokedou_zhihu, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/393436798", kind: professional_analysis, accessed: 2026-11-23, license_note: 作者评论，仅提炼特征不复制}
+  - {id: s_xiaokedou_people, platform: 人民日报, url: "https://paper.people.com.cn/fcyym/pc/content/202602/06/content_30147519.html", kind: official_media, accessed: 2026-11-23, license_note: 新闻史料}
+  - {id: s_shanshuiqing_compare, platform: 百度文库, url: "https://wenku.baidu.com/view/c10b9e862e60ddccda38376baf1ffc4fff47e251.html", kind: professional_analysis, accessed: 2026-11-23, license_note: 论文，仅提炼}
+  - {id: s_muou_baike, platform: 百度百科, url: "https://baike.baidu.com/item/木偶动画/4154101", kind: encyclopedia, accessed: 2026-11-23, license_note: 百科}
+  - {id: s_afanti_wiki, platform: 维基百科, url: "https://zh.wikipedia.org/zh-hans/阿凡提的故事", kind: encyclopedia, accessed: 2026-11-23, license_note: CC-BY-SA，仅事实提炼}
+  - {id: s_shenbi_douban, platform: 豆瓣, url: "https://m.douban.com/movie/review/12454770/", kind: user_review, accessed: 2026-11-23, license_note: 用户影评，观点非权威}
+  - {id: s_oulei_zhihu, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/29695891", kind: professional_analysis, accessed: 2026-11-23, license_note: 动画研究专栏}
+  - {id: s_wan_brothers_zhidao, platform: 百度知道, url: "https://zhidao.baidu.com/question/981958519738254979.html", kind: user_qa, accessed: 2026-11-23, license_note: 问答，可靠性低，仅作流派存在性佐证}
+  - {id: s_cctv_zaoxing, platform: CCTV 艺术, url: "https://arts.cctv.com/2022/03/16/ARTIJgvsZR9bzKsxwMoVBaHW220316.shtml", kind: official_media, accessed: 2026-11-23, license_note: 官方媒体评论}
+
+  # --- 三渲二 / 国漫技术流派 ---
+  - {id: s_sanxuaner_zhihu, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/1938556707006559150", kind: professional_analysis, accessed: 2026-11-23, license_note: 技术科普}
+  - {id: s_sanxuaner_jiemian, platform: 界面新闻, url: "https://m.jiemian.com/article/1814141.html", kind: official_media, accessed: 2026-11-23, license_note: 产业报道}
+  - {id: s_sanxuaner_cnki, platform: 知网, url: "https://cpfd.cnki.com.cn/Article/CPFDTOTAL-FJSM202101005190.htm", kind: academic, accessed: 2026-11-23, license_note: 会议论文，仅题录可见，正文未取}
+  - {id: s_sanxuaner_bili, platform: 哔哩哔哩, url: "https://www.bilibili.com/read/cv9344373", kind: user_article, accessed: 2026-11-23, license_note: 用户专栏}
+
+  # --- 国风绘画：工笔 / 青绿 / 金碧 / 壁画 ---
+  - {id: s_qinglv_wiki, platform: 维基百科, url: "https://zh.wikipedia.org/zh-hans/青綠山水", kind: encyclopedia, accessed: 2026-11-23, license_note: CC-BY-SA}
+  - {id: s_jinbi_baike, platform: 百度百科, url: "https://baike.baidu.com/item/金碧/202154", kind: encyclopedia, accessed: 2026-11-23, license_note: 百科}
+  - {id: s_dpm_jinbi, platform: 故宫博物院, url: "https://www.dpm.org.cn/subject_rivsmounts/djss.html", kind: official_museum, accessed: 2026-11-23, license_note: 博物馆专题，文物图像有版权，仅作视觉特征研究}
+  - {id: s_dpm_lifen, platform: 故宫博物院, url: "https://www.dpm.org.cn/lemmas/241917.html", kind: official_museum, accessed: 2026-11-23, license_note: 术语词条}
+  - {id: s_lifen_paper, platform: sci-open, url: "https://www.sci-open.net/index.php/FSS/article/download/19378/20197", kind: academic, accessed: 2026-11-23, license_note: 开放论文}
+  - {id: s_gongbi_origin, platform: 海外头条, url: "https://www.52hrtt.com/mobileview/news/F1764914899404.html", kind: official_media, accessed: 2026-11-23, license_note: 文化报道}
+  - {id: s_xiaoqinglv, platform: 木直艺术中心, url: "https://www.muzhiart.com/cms/show-640.html", kind: professional_analysis, accessed: 2026-11-23, license_note: 艺术机构评论}
+
+  # --- 日韩系：赛璐璐 / 厚涂 / Galgame / 轻小说 / 背景美术 ---
+  - {id: s_cel_clipstudio, platform: Clip Studio TIPS, url: "https://tips.clip-studio.com/zh-cn/articles/10901", kind: official_tutorial, accessed: 2026-11-23, license_note: 官方教程，技法描述可提炼}
+  - {id: s_cel_zhihu, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/60595159", kind: professional_analysis, accessed: 2026-11-23, license_note: 技法专栏}
+  - {id: s_pingtu_houtu_bili, platform: 哔哩哔哩, url: "https://www.bilibili.com/read/cv7488906/", kind: user_article, accessed: 2026-11-23, license_note: 用户科普}
+  - {id: s_houtu_distinction, platform: 蓝铅笔, url: "https://www.lanqb.com/graphic/1742", kind: professional_tutorial, accessed: 2026-11-23, license_note: 绘画教学机构}
+  - {id: s_gal_zhihu, platform: 知乎, url: "https://www.zhihu.com/question/63598520/answer/212447468", kind: practitioner_answer, accessed: 2026-11-23, license_note: 从业者回答}
+  - {id: s_gal_nga, platform: NGA, url: "https://bbs.nga.cn/read.php?tid=32935104&page=3", kind: community_discussion, accessed: 2026-11-23, license_note: 论坛讨论，非权威}
+  - {id: s_ln_cg_fusion, platform: inkuny, url: "https://www.info.inkuny.com/article/s4hvsj1h", kind: professional_tutorial, accessed: 2026-11-23, license_note: 插画教程}
+  - {id: s_cg_wiki, platform: 维基百科, url: "https://zh.wikipedia.org/zh-hans/CG畫風", kind: encyclopedia, accessed: 2026-11-23, license_note: CC-BY-SA}
+  - {id: s_artcel, platform: ArtCel, url: "https://loppo.co.jp/zh/artcel", kind: official_vendor, accessed: 2026-11-23, license_note: 画材厂商科普，说明赛璐珞分层拍摄工艺}
+  - {id: s_anime_genealogy, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/1998255252688901390", kind: professional_analysis, accessed: 2026-11-23, license_note: 风格谱系考据}
+
+  # --- 平台趋势：小红书 / 抖音 ---
+  - {id: s_xhs_2026_shiwo, platform: SocialBeta, url: "https://socialbeta.com/article/111053", kind: official_report_coverage, accessed: 2026-11-23, license_note: 报道小红书官方《2026年度居住趋势》}
+  - {id: s_xhs_cream, platform: RedTask, url: "https://www.redtask.cn/archives/2398.html", kind: marketing_blog, accessed: 2026-11-23, license_note: 营销服务商博客，配色公式可参考}
+  - {id: s_xhs_cream_design, platform: RedTask, url: "https://www.redtask.cn/archives/2731.html", kind: marketing_blog, accessed: 2026-11-23, license_note: 同上}
+  - {id: s_xhs_cream_visual, platform: RedTask, url: "https://www.redtask.cn/archives/2684.html", kind: marketing_blog, accessed: 2026-11-23, license_note: 同上}
+  - {id: s_xhs_cream_yellow_dot, platform: 惠利玛, url: "https://ai.valimart.net/news/109798.html", kind: industry_data_blog, accessed: 2026-11-23, license_note: 声称基于 2026Q3 数据，方法论未公开，当趋势假设}
+  - {id: s_maillard_baike, platform: 百度百科, url: "https://baike.baidu.com/item/美拉德穿搭/63792191", kind: encyclopedia, accessed: 2026-11-23, license_note: 百科}
+  - {id: s_maillard_home, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/666292193", kind: user_article, accessed: 2026-11-23, license_note: 家装专栏}
+  - {id: s_dopamine_bjnews, platform: 新京报, url: "https://m.bjnews.com.cn/detail/1689908777168787.html", kind: official_media, accessed: 2026-11-23, license_note: 新闻报道}
+  - {id: s_dopamine_maillard_ifanr, platform: 爱范儿, url: "https://www.ifanr.com/1562288", kind: official_media, accessed: 2026-11-23, license_note: 趋势评论}
+  - {id: s_oldmoney_2026, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/2036438686942877225", kind: practitioner_article, accessed: 2026-11-23, license_note: 室内设计从业者}
+  - {id: s_lowenergy, platform: 三联生活周刊, url: "https://www.lifeweek.com.cn/h5/article/detail.do?artId=271784", kind: official_media, accessed: 2026-11-23, license_note: 趋势报道}
+  - {id: s_interior_color_2026, platform: HomePlanner, url: "https://homeplannerapp.com/zh/blog/2026-interior-color-trends", kind: industry_blog, accessed: 2026-11-23, license_note: 行业博客}
+  - {id: s_xhs_image_best, platform: 花叔AI, url: "https://www.huasheng.ai/insights/xiaohongshu-image-design/", kind: marketing_blog, accessed: 2026-11-23, license_note: 配图规范总结}
+  - {id: s_xhs_size_2026, platform: FocalFlow, url: "https://focalflow.app/blog/xiaohongshu-image-guide-2026/", kind: marketing_blog, accessed: 2026-11-23, license_note: 尺寸规范，需以平台实际为准}
+  - {id: s_xhs_cover_styles, platform: YouMind, url: "https://youmind.com/zh-CN/skills/xiaohongshu-cover-style-generator-gIRdOS09VGvcAC", kind: tool_doc, accessed: 2026-11-23, license_note: 工具方归纳的封面风格分类}
+  - {id: s_xhs_innerpage, platform: 创好物, url: "https://www.chuanghaowu.com/seo/blog/internal-page-generation-of-xiaohongshu.html", kind: marketing_blog, accessed: 2026-11-23, license_note: 内页排版}
+  - {id: s_xhs_trend_origin, platform: SocialBeta, url: "https://socialbeta.com/article/109288", kind: official_media, accessed: 2026-11-23, license_note: 趋势溯源报道}
+  - {id: s_xhs_fashion_luxe, platform: LADYMAX/LUXE.CO, url: "https://luxe.co/post/314833", kind: industry_media, accessed: 2026-11-23, license_note: 时尚产业分析}
+
+  # --- 电商 / 广告实拍 / 建筑可视化 ---
+  - {id: s_product_white_bg, platform: 天狐, url: "https://haerbin.tianhuchine.com/news_info/547.html", kind: practitioner_article, accessed: 2026-11-23, license_note: 摄影服务商}
+  - {id: s_product_broncolor, platform: Broncolor, url: "https://broncolor.swiss/zh/news/the-ultimate-product-photography-lighting-setup", kind: official_vendor, accessed: 2026-11-23, license_note: 灯光厂商官方布光指南}
+  - {id: s_still_life_5tips, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/113225933", kind: practitioner_article, accessed: 2026-11-23, license_note: 静物布光}
+  - {id: s_beauty_guide, platform: GenImagePro, url: "https://genimagepro.com/zh/blog/美妆产品摄影指南", kind: marketing_blog, accessed: 2026-11-23, license_note: AI 工具方风格清单}
+  - {id: s_food_godox, platform: Godox 神牛, url: "https://godox.com.cn/solutions-cinematography/1588.html", kind: official_vendor, accessed: 2026-11-23, license_note: 灯光厂商 TVC 布光方案}
+  - {id: s_auto_lighting, platform: elicht, url: "https://m.elicht.com/view/14335.html", kind: practitioner_article, accessed: 2026-11-23, license_note: 汽车布光}
+  - {id: s_auto_night, platform: 搜狐, url: "https://www.sohu.com/a/122942868_124612", kind: practitioner_article, accessed: 2026-11-23, license_note: 摄影师访谈}
+  - {id: s_auto_bg, platform: GenImagePro, url: "https://genimagepro.com/zh/blog/汽车摄影背景图", kind: marketing_blog, accessed: 2026-11-23, license_note: 背景类型清单}
+  - {id: s_archviz_maxon, platform: Maxon, url: "https://www.maxon.net/zh/article/architectural-visualization-guide", kind: official_vendor, accessed: 2026-11-23, license_note: 官方 archviz 指南}
+  - {id: s_archviz_8styles, platform: QUVIAI, url: "https://quvi.ai/zh-cn/learn/architectural-rendering-styles/", kind: industry_blog, accessed: 2026-11-23, license_note: 8 种渲染风格分类}
+  - {id: s_archviz_d5_dusk, platform: D5 Render, url: "https://www.d5render.cn/tutorial/sketchup-dusk-architecture-visualization/", kind: official_vendor, accessed: 2026-11-23, license_note: 官方黄昏蓝调教程}
+  - {id: s_archviz_night13, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/474076108", kind: practitioner_article, accessed: 2026-11-23, license_note: 夜景案例评析}
+  - {id: s_archviz_vray_night, platform: 炫我科技, url: "https://cloud.shinewonder.com/news/newsdetails.html?articleuuid=77b8923d828145b0a0423231611b745d", kind: official_vendor, accessed: 2026-11-23, license_note: 渲染服务商夜景流程}
+  - {id: s_xianxia_pinterest, platform: Pinterest, url: "https://www.pinterest.com/sanshuibirdcj/武侠仙侠立绘/", kind: community_curation, accessed: 2026-11-23, license_note: 用户图板，**图像各有版权，仅作视觉特征研究，不可复制作品**}
+  - {id: s_xianxia_behance, platform: Behance, url: "https://www.behance.net/search/projects/仙侠%20中国风", kind: professional_portfolio, accessed: 2026-11-23, license_note: 职业作品检索页，同上}
+
+  # --- 年画 / 纹样 ---
+  - {id: s_taohuawu_shmuseum, platform: 上海博物馆, url: "https://www.shanghaimuseum.net/mu/frontend/pg/m/article/id/CI00004896", kind: official_museum, accessed: 2026-11-23, license_note: 博物馆藏品说明}
+  - {id: s_taohuawu_ihchina, platform: 中国非遗网, url: "https://www.ihchina.cn/project_details/9668.html", kind: official_heritage, accessed: 2026-11-23, license_note: 国家级非遗名录}
+  - {id: s_taohuawu_paper, platform: 汉斯出版社, url: "https://pdf.hanspub.org/design20240100000_19086956.pdf", kind: academic, accessed: 2026-11-23, license_note: 开放论文，色彩分析}
+  - {id: s_yangjiabu_paper, platform: WSP Publishing, url: "https://www.wsp-publishing.com/en/article/doi/10.12184/wspcyycx2WSP2516-415540.20250908?viewType=HTML", kind: academic, accessed: 2026-11-23, license_note: 开放论文}
+  - {id: s_yangjiabu_hwjyw, platform: 华文教育网, url: "https://www.hwjyw.com/article/11891.html", kind: official_media, accessed: 2026-11-23, license_note: 工艺流程报道}
+  - {id: s_nianhua4_gmw, platform: 光明日报, url: "https://epaper.gmw.cn/gmrb/html/2017-01/21/nw.D110000gmrb_20170121_3-05.htm", kind: official_media, accessed: 2026-11-23, license_note: 年画四大家对比}
+  - {id: s_haishui_baike, platform: 百度百科, url: "https://baike.baidu.com/item/海水江崖纹/16038965", kind: encyclopedia, accessed: 2026-11-23, license_note: 百科}
+  - {id: s_haishui_dpm, platform: 故宫博物院, url: "https://www.dpm.org.cn/lemmas/241679.html", kind: official_museum, accessed: 2026-11-23, license_note: 术语词条}
+  - {id: s_haishui_cnacs, platform: 中国艺术研究院, url: "https://www.cnacs.net.cn/19/202201/3701.html", kind: official_academic, accessed: 2026-11-23, license_note: 纹样释义}
+  - {id: s_chanzhilian_wiki, platform: 维基百科, url: "https://zh.wikipedia.org/zh-hans/缠枝莲纹", kind: encyclopedia, accessed: 2026-11-23, license_note: CC-BY-SA}
+  - {id: s_chanzhi_zhihu, platform: 知乎, url: "https://zhuanlan.zhihu.com/p/158710821", kind: user_article, accessed: 2026-11-23, license_note: 纹样科普}
+  - {id: s_pattern_combo, platform: 稿定设计, url: "https://www.gaoding.art/posts/194640577", kind: tool_doc, accessed: 2026-11-23, license_note: 纹样组合范式}
+  - {id: s_xiangyun_chdesign, platform: 彩虹设计网, url: "https://www.chdesign.cn/article/6143.html", kind: industry_blog, accessed: 2026-11-23, license_note: 吉祥纹样释义}
+
+  # --- 平台规则与分发 ---
+  - {id: s_douyin_policy_official, platform: 抖音, url: "https://www.douyin.com/rule/policy", kind: official_policy, accessed: 2026-11-23, license_note: 官方公约入口, note: "JS 渲染，WebFetch 取不到正文；正文经镜像页取得"}
+  - {id: s_douyin_policy_mirror, platform: 抖音, url: "https://lf3-cdn-tos.draftstatic.com/obj/ies-hotsoon-draft/douyin_creator/40db1b96-0eb0-4754-a052-16e8325af350.html", kind: official_policy, accessed: 2026-11-23, license_note: 官方 CDN 镜像，**已取到原文并核验**}
+  - {id: s_xhs_community_norm, platform: 小红书, url: "https://agree.xiaohongshu.com/h5/terms/ZXXY20221213003/-1", kind: official_policy, accessed: 2026-11-23, license_note: 官方社区规范, note: 检索摘要可见未成年人色情低俗条款；着装阈值未见}
+  - {id: s_xhs_pact2_chinadaily, platform: 中国日报, url: "https://cn.chinadaily.com.cn/a/202601/20/WS696eef27a310942cc499bf9f.html", kind: official_media, accessed: 2026-11-23, license_note: 报道社区公约2.0（2026-01-19 发布）}
+  - {id: s_tiktok_pact, platform: TikTok, url: "https://www.tiktok.com/safety/zh-Hans/policies-and-engagement/overview", kind: official_policy, accessed: 2026-11-23, license_note: 官方社区自律公约概览}
+  - {id: s_x_rules, platform: X, url: "https://help.x.com/zh-cn/rules-and-policies/x-rules", kind: official_policy, accessed: 2026-11-23, license_note: 官方规则}
+  - {id: s_x_sensitive_settings, platform: onion-net, url: "https://www.onion-net.com.tw/news_detail/twitter-sensitive-content", kind: third_party_tutorial, accessed: 2026-11-23, license_note: 第三方设置教程，非官方}
+  - {id: s_douyin_16rules, platform: 凤凰网, url: "https://i.ifeng.com/c/8D46cZdSiaK", kind: self_media_rumor, accessed: 2026-11-23, license_note: "**自媒体总结的『审核潜规则』（2022），非官方明文，仅作传闻记录，不可当规则依据**"}
+  - {id: s_douyin_vp_response, platform: 湖南日报, url: "https://m.voc.com.cn/xhn/news/202501/21609652.html", kind: official_media, accessed: 2026-11-23, license_note: 抖音副总裁回应限流传闻}
+  - {id: s_platform_audit_2026, platform: 搜狐, url: "https://www.sohu.com/a/1050522462_121124358", kind: self_media_summary, accessed: 2026-11-23, license_note: 自媒体违禁词汇总，可靠性低}
+  - {id: s_douyin_ec_rules, platform: 抖店, url: "https://school.jinritemai.com/doudian/web/article/102115", kind: official_policy, accessed: 2026-11-23, license_note: 电商创作者违规管理规则}
+
+# ==============================================================================
+l2_styles:
+
+  # ---------- 中国动画学派（上美影路线）----------
+  - id: shuimo_animation
+    zh: 水墨动画
+    en: Chinese ink-wash animation
+    l1: traditional_media
+    visual_traits: >
+      no outline strokes at all, forms built purely from soft bleeding ink washes on
+      absorbent paper, layered grey tonal gradations instead of hard edges, large areas of
+      untouched white paper as mist and water, a few restrained colour accents, drifting
+      atmospheric emptiness
+    typical_subjects: [虾, 蝌蚪, 鱼, 水牛, 远山, 牧童, 荷塘]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_shuimo_baike, s_xiaokedou_baike, s_xiaokedou_zhihu, s_shanshuiqing_compare]
+    measured_risk: >
+      主 catalog 已记录失败模式：山题材会把水墨拉回青绿山水先验。
+      本风格取消了轮廓线，与 Turbo 的线稿先验冲突，属高难度探测项。
+
+  - id: jianzhi_animation
+    zh: 剪纸动画
+    en: Chinese paper-cut animation
+    l1: traditional_media
+    visual_traits: >
+      flat jointed cut-paper figures seen in strict profile, hollowed-out negative-space
+      patterning inside the silhouette, opaque saturated colour blocks with crisp scissor
+      edges, decorative folk ornament, layered flat planes with no perspective shading
+    typical_subjects: [猪八戒, 渔童, 葫芦, 民间故事人物, 花鸟]
+    niche: true
+    traits_basis: curated
+    source_ids: [s_wan_brothers_zhidao, s_cctv_zaoxing]
+    note: 来源确认万古蟾开创剪纸片路线（《猪八戒吃西瓜》1958 为首部），但未取到逐条造型论述
+
+  - id: muou_stopmotion
+    zh: 木偶定格动画
+    en: puppet stop-motion animation
+    l1: hand_media
+    visual_traits: >
+      physical three-dimensional puppets with visible cloth costumes and carved rounded
+      heads, real miniature sets with tactile wood and fabric, single-source studio light
+      with soft real shadows, slight stop-motion stiffness in the pose, shallow miniature
+      depth of field
+    typical_subjects: [马良, 阿凡提, 古代孩童, 微缩院落, 田野]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_muou_baike, s_afanti_wiki, s_shenbi_douban, s_oulei_zhihu]
+
+  - id: piying_shadow
+    zh: 皮影戏
+    en: Chinese shadow puppetry
+    l1: traditional_media
+    visual_traits: >
+      translucent dyed hide figures lit from behind against a glowing screen, strict
+      profile view with articulated joints, intricate perforated filigree inside each
+      limb, luminous saturated red green and amber against warm backlit ground, sharp
+      silhouette edges
+    typical_subjects: [武将, 才子佳人, 龙凤, 神话人物]
+    niche: true
+    traits_basis: curated
+    source_ids: [s_cctv_zaoxing]
+    note: 来源只给出"透亮艳丽灵动"与平面关节造型的概括，细部描述由我补齐
+
+  - id: cel_guoman
+    zh: 赛璐璐国漫
+    en: Chinese cel-shaded 2D animation
+    l1: cel_animation
+    visual_traits: >
+      clean closed ink linework, flat base colour with one or two hard-edged shadow
+      layers, bright saturated palette, Chinese historical costume and architecture
+      rendered in anime convention, painted background separated from the cel character
+      layer
+    typical_subjects: [古风少年, 江湖客栈, 山门, 庭院, 竹林]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_cel_clipstudio, s_cel_zhihu, s_sanxuaner_bili]
+
+  - id: ink_wash_action
+    zh: 水墨写意动作
+    en: ink-wash expressive action animation
+    l1: cel_animation
+    visual_traits: >
+      violent brush-stroke linework that breaks and splatters with motion, dry-brush
+      streaks trailing the limbs, monochrome ink ground punctuated by one blazing accent
+      colour, splashed-ink impact bursts, calligraphic energy over anatomical precision
+    typical_subjects: [五行术法, 刀剑对决, 妖兽, 山巅打斗]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_shanshuiqing_compare, s_anime_genealogy]
+    note: 以《雾山五行》一类作品为代表的流派特征描述，不用作品名当风格 id
+
+  - id: toon_shaded_cg
+    zh: 三渲二国漫
+    en: toon-shaded 3D CG (san-xuan-er)
+    l1: cg_2_5d
+    visual_traits: >
+      3D geometry and camera perspective rendered to look hand-drawn, banded two-tone
+      shading on smooth surfaces, hand-painted-looking texture maps, outline pass around
+      the silhouette, 2D-style facial features on a volumetric head, seamless match
+      between 2D and 3D shots
+    typical_subjects: [都市青年, 古风角色, 机械, 群像]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_sanxuaner_zhihu, s_sanxuaner_jiemian, s_sanxuaner_bili, s_sanxuaner_cnki]
+
+  - id: realistic_cg_guoman
+    zh: 写实 CG 国漫
+    en: photoreal-leaning Chinese 3D CG animation
+    l1: cg_3d
+    visual_traits: >
+      physically based skin and fabric shaders, ray-traced global illumination, dense
+      hard-surface mechanical detail, cinematic depth of field and lens artefacts,
+      stylised heroic proportions over otherwise realistic materials
+    typical_subjects: [末世机甲, 废土聚落, 生化怪物, 未来都市]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_sanxuaner_jiemian, s_archviz_maxon]
+    note: 检索未命中"写实 CG 国漫"的专门论述，特征由 3D CG 通则补齐
+
+  # ---------- 国风传统绘画 ----------
+  - id: gongbi_zhongcai
+    zh: 工笔重彩
+    en: gongbi meticulous heavy-colour painting
+    l1: traditional_media
+    visual_traits: >
+      fine even double-outline linework filled with many layered mineral-pigment glazes,
+      meticulous detail on every feather and petal, opaque saturated colour with no
+      visible brush spontaneity, flat decorative space, silk-ground warm undertone
+    typical_subjects: [仕女, 花鸟, 团扇, 宫廷器物, 屏风]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_gongbi_origin, s_qinglv_wiki, s_xiaoqinglv]
+    measured_risk: 主 catalog 已记录——摄影布光词汇借进平涂颜料介质会变成字面光斑
+
+  - id: qinglv_shanshui
+    zh: 青绿山水
+    en: blue-green mineral-pigment landscape
+    l1: traditional_media
+    visual_traits: >
+      azurite blue and malachite green mineral pigments layered over meticulous outlines,
+      deep stable jewel-toned mountain masses, stylised terraced peaks and curling cloud
+      bands, gold-free decorative richness, courtly Tang-Song grandeur
+    typical_subjects: [层峦叠嶂, 楼阁, 江帆, 仙山, 行旅]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_qinglv_wiki, s_dpm_jinbi, s_jinbi_baike]
+
+  - id: jinbi_shanshui
+    zh: 金碧山水
+    en: gold-and-blue-green landscape
+    l1: traditional_media
+    visual_traits: >
+      blue-green mineral mountains traced and heightened with gold pigment lines, gold
+      outlining ridge crests and palace roof edges, maximum decorative opulence, glowing
+      metallic accents against deep azurite, temple-hall ceremonial splendour
+    typical_subjects: [宫殿群, 蜀道行旅, 仙山楼阁, 帝王仪仗]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_jinbi_baike, s_dpm_jinbi, s_qinglv_wiki]
+
+  - id: xiaoqinglv_shanshui
+    zh: 小青绿
+    en: light blue-green landscape
+    l1: traditional_media
+    visual_traits: >
+      ink-wash landscape foundation thinly tinted with translucent azurite and malachite,
+      restrained elegant colour that lets the ink brushwork stay visible, pale refined
+      tonality between monochrome ink and full heavy colour
+    typical_subjects: [江南丘陵, 溪桥, 疏林, 文人园林]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_xiaoqinglv, s_qinglv_wiki]
+
+  - id: shuimo_xieyi
+    zh: 水墨写意
+    en: expressive monochrome ink painting
+    l1: traditional_media
+    visual_traits: >
+      spontaneous loaded-brush strokes with visible dry-brush texture and ink bleed,
+      graded black-grey washes on absorbent paper, decisive empty space carrying mist and
+      water, minimal or no colour, calligraphic stroke rhythm
+    typical_subjects: [孤舟, 寒林, 远岫, 墨竹, 高士]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_shuimo_baike, s_shanshuiqing_compare]
+    measured_risk: 山题材的蓝绿山水先验会污染纯水墨，需在 prompt 里正向锁定单色
+
+  - id: dunhuang_mural
+    zh: 敦煌壁画
+    en: Dunhuang cave mural
+    l1: traditional_media
+    visual_traits: >
+      mineral pigment on rough plaster wall with craquelure and flaked losses, flat
+      narrative registers of flying apsaras and jataka scenes, ochre earth ground with
+      malachite and lapis accents, oxidised darkened flesh tones, raised gilded linework
+    typical_subjects: [飞天, 供养人, 佛传经变, 藻井, 伎乐]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_dpm_jinbi, s_dpm_lifen, s_lifen_paper]
+
+  - id: lifen_tiejin
+    zh: 沥粉贴金
+    en: raised-paste gilded relief linework
+    l1: traditional_media
+    visual_traits: >
+      piped raised paste lines standing proud of the surface, gold leaf laid over the
+      raised ridges catching real raking light, three-dimensional glinting ornament
+      against flat painted ground, jewel-like embossed pattern
+    typical_subjects: [朝元图衣纹, 藻井边饰, 铠甲纹饰, 匾额]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_dpm_lifen, s_lifen_paper]
+
+  # ---------- 年画 ----------
+  - id: taohuawu_nianhua
+    zh: 桃花坞木版年画
+    en: Taohuawu woodblock New Year print
+    l1: traditional_media
+    visual_traits: >
+      symmetrical densely packed composition, magenta-purple dominant key with strong
+      hue and value contrast but weak saturation contrast, refined delicate Jiangnan
+      block-cut linework, hand-coloured plus multi-block colour registration, decorative
+      festive flatness
+    typical_subjects: [一团和气, 门神, 姑苏景, 戏文故事, 娃娃]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_taohuawu_shmuseum, s_taohuawu_ihchina, s_taohuawu_paper, s_nianhua4_gmw]
+    measured_risk: 主 catalog 已记录木版牌匾文字乱码，屏幕文字必须引号锁定
+
+  - id: yangjiabu_nianhua
+    zh: 杨家埠木版年画
+    en: Yangjiabu woodblock New Year print
+    l1: traditional_media
+    visual_traits: >
+      almost no mixed or grey tones, high-purity saturated red yellow green black purple
+      in flat registered blocks, bold blunt northern folk linework, maximum decorative
+      impact, hand-dotted rouge cheeks added after printing
+    typical_subjects: [门神, 灶王, 娃娃抱鱼, 农事, 戏曲人物]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_yangjiabu_paper, s_yangjiabu_hwjyw, s_nianhua4_gmw]
+
+  - id: yangliuqing_nianhua
+    zh: 杨柳青木版年画
+    en: Yangliuqing woodblock New Year print
+    l1: traditional_media
+    visual_traits: >
+      woodblock outline overprinted then heavily hand-painted, soft graded flesh tones
+      and courtly fine detail closer to gongbi than to flat folk print, elegant northern
+      town refinement with auspicious plump children
+    typical_subjects: [连年有余, 仕女娃娃, 戏曲, 岁时风俗]
+    niche: true
+    traits_basis: curated
+    source_ids: [s_nianhua4_gmw]
+    note: 来源确认其为年画四大家之一并影响潍县年画，具体设色特征由我补齐
+
+  # ---------- 纹样 ----------
+  - id: haishui_jiangya
+    zh: 海水江崖纹
+    en: sea-water-and-cliff motif
+    l1: graphic_pattern
+    visual_traits: >
+      diagonal rhythmic standing-water stripes rising into stylised craggy peaks, flat
+      horizontal calm-water bands beneath, dense repeating border ornament, gold and
+      polychrome on satin ground, reads as a hem or cuff band rather than a scene
+    typical_subjects: [龙袍下摆, 官服袖口, 织物边饰, 包装边框]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_haishui_baike, s_haishui_dpm, s_haishui_cnacs]
+
+  - id: chanzhilian_pattern
+    zh: 缠枝莲纹
+    en: interlocking lotus scroll pattern
+    l1: graphic_pattern
+    visual_traits: >
+      continuous undulating S-curve vine skeleton linking stylised lotus blooms, endless
+      seamless repeat with no focal point, rounded full linework, blue-and-white or
+      polychrome on porcelain and textile
+    typical_subjects: [青花瓷, 织锦底纹, 建筑彩画, 无缝包装底]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_chanzhilian_wiki, s_chanzhi_zhihu, s_pattern_combo]
+
+  - id: xiangyun_pattern
+    zh: 祥云纹
+    en: auspicious cloud scroll pattern
+    l1: graphic_pattern
+    visual_traits: >
+      curling ruyi-head cloud scrolls with spiralling tails, rounded generous linework,
+      symmetrical mirrored pairs used as filler and transition ornament, gold or
+      monochrome line on flat ground
+    typical_subjects: [如意云肩, 边框填充, 国风海报底纹, 器物装饰]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_xiangyun_chdesign, s_pattern_combo]
+
+  - id: guofeng_pattern_composite
+    zh: 国风纹样组合版式
+    en: composite Chinese pattern layout
+    l1: graphic_pattern
+    visual_traits: >
+      interlocking-lotus and meander bands woven into a continuous symmetrical seamless
+      ground, ruyi cloud scrolls as accents, sea-water-cliff band closing the lower edge,
+      airy top and dense bottom, gold-dominant on white
+    typical_subjects: [礼盒包装, 国风主视觉, 请柬, 品牌底纹]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_pattern_combo, s_haishui_cnacs, s_chanzhilian_wiki]
+
+  # ---------- 玄幻 / 仙侠 / 武侠 ----------
+  - id: xianxia_character_art
+    zh: 仙侠立绘
+    en: xianxia immortal-hero character illustration
+    l1: painterly_illustration
+    visual_traits: >
+      semi-thick-paint rendering with weak linework, flowing multi-layer hanfu with
+      translucent gauze sleeves and long ribbons, jade and silver hair ornaments,
+      drifting petals and spiritual light motes, luminous rim light on pale skin,
+      the figure presented against a soft atmospheric ground
+    typical_subjects: [御剑仙子, 白衣剑修, 灵狐, 法阵, 云海仙山]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_xianxia_pinterest, s_xianxia_behance, s_houtu_distinction]
+    note: 参考图板与作品检索页仅用于提炼流派视觉特征，**不复制任何具体作品**
+
+  - id: wuxia_ink_scene
+    zh: 武侠水墨场景
+    en: wuxia ink-wash scene
+    l1: traditional_media
+    visual_traits: >
+      rain-swept monochrome ink atmosphere, bamboo and tiled roofs in wet brush strokes,
+      a single swordsman silhouette against vast empty paper, splashed-ink motion trails,
+      restrained blood-red accent
+    typical_subjects: [雨夜客栈, 竹林对决, 断桥, 孤舟蓑衣]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_shanshuiqing_compare, s_xianxia_pinterest]
+
+  - id: xuanhuan_epic_cg
+    zh: 玄幻史诗 CG
+    en: epic xuanhuan fantasy CG
+    l1: cg_3d
+    visual_traits: >
+      colossal scale architecture and creatures, volumetric god rays through cloud seas,
+      physically based jade bronze and silk shaders, glowing rune arrays and particle
+      magic, cinematic wide-angle hero framing, high dynamic range rim separation
+    typical_subjects: [悬浮仙宫, 上古神兽, 天劫雷云, 宗门大殿]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_xianxia_behance, s_archviz_maxon]
+
+  - id: guofeng_gongbi_figure
+    zh: 国风工笔人物
+    en: gongbi-style Chinese figure painting
+    l1: traditional_media
+    visual_traits: >
+      meticulous double-outline figure with layered opaque mineral colour on silk,
+      elaborate embroidered robe pattern rendered thread by thread, flat decorative
+      background, poised serene expression, no photographic light modelling
+    typical_subjects: [持扇仕女, 宫装女子, 抚琴高士, 花神]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_gongbi_origin, s_qinglv_wiki, s_chanzhilian_wiki]
+    measured_risk: 与主 catalog A9 东方雅致路线相邻，需靠介质而非题材区分
+
+  # ---------- 日韩系插画 / 动画 ----------
+  - id: cel_shading_anime
+    zh: 赛璐璐动画上色
+    en: cel-shaded anime colouring
+    l1: cel_animation
+    visual_traits: >
+      hard-edged boundary between highlight midtone and shadow with no soft gradient,
+      clean bright fully closed high-finish linework, base colour plus first and second
+      shadow layers, vivid saturated flat blocks, many discrete colour layers
+    typical_subjects: [动画角色, 校园少女, 战斗少年, 日常场景]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_cel_clipstudio, s_cel_zhihu, s_pingtu_houtu_bili, s_artcel]
+
+  - id: atsunuri_impasto
+    zh: 厚涂
+    en: thick-paint impasto illustration
+    l1: painterly_illustration
+    visual_traits: >
+      built on drawing-value relationships rather than linework, weak or absent outlines,
+      rich blended colour transitions, strong volumetric light and shadow, visible
+      painterly brush texture, near-realistic material rendering
+    typical_subjects: [写实角色, 概念场景, 怪物设计, 电影感肖像]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_houtu_distinction, s_pingtu_houtu_bili]
+
+  - id: han_atsunuri
+    zh: 半厚涂
+    en: semi-impasto game-art rendering
+    l1: painterly_illustration
+    visual_traits: >
+      richer colour layering than flat colour but weaker volume than full impasto,
+      partially retained soft linework, polished card-art finish, controlled specular
+      highlights on metal and skin, the mainstream Korean-MMO and premium-card look
+    typical_subjects: [卡牌角色, 网游原画, 武器拟人, 半身立绘]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_houtu_distinction, s_pingtu_houtu_bili]
+
+  - id: galgame_cg
+    zh: Galgame CG
+    en: visual-novel event CG
+    l1: painterly_illustration
+    visual_traits: >
+      cel-dominant colouring with soft airbrushed skin gradients, extremely consistent
+      character rendering across a large image set, deliberately restrained material
+      detail, clean readable emotional expression, wide narrative framing with
+      background integrated but not competing
+    typical_subjects: [教室对话, 夏日祭, 雨天伞下, 屋顶告白]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_gal_zhihu, s_gal_nga, s_ln_cg_fusion]
+    capability_note: 一部作品上百张 CG 要求同角色高度统一——天然适合做**一致性压力测试**
+
+  - id: lightnovel_illustration
+    zh: 轻小说插画
+    en: light-novel illustration
+    l1: painterly_illustration
+    visual_traits: >
+      individual artist voice over house style, print-oriented colour with clean
+      separation, character-forward composition with decorative negative space for
+      typography, hybrid cel-and-soft-shading finish
+    typical_subjects: [异世界主角, 魔法少女, 学院制服, 卷首彩页]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_gal_zhihu, s_ln_cg_fusion, s_cg_wiki]
+
+  - id: anime_background_art
+    zh: 动画背景美术
+    en: anime background art
+    l1: painterly_illustration
+    visual_traits: >
+      painterly atmospheric environment deliberately rendered differently from the cel
+      character layer, soft aerial perspective, dense everyday detail in buildings and
+      foliage, humid air and light bloom, no characters, gouache-like opaque texture
+    typical_subjects: [乡间铁道, 教室午后, 商店街, 云海天台, 雨后台阶]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_artcel, s_cg_wiki, s_anime_genealogy]
+
+  - id: luminous_sky_anime
+    zh: 光效天空系动画
+    en: luminous-sky atmospheric anime
+    l1: painterly_illustration
+    visual_traits: >
+      hyper-detailed cumulus cloud stacks with luminous edges, lens flare and chromatic
+      glow, saturated cyan-to-magenta sky gradients, wet reflective surfaces mirroring
+      the sky, intense backlight bloom over painterly everyday detail
+    typical_subjects: [雨后城市, 天台云海, 车站黄昏, 湖畔倒影]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_anime_genealogy, s_artcel]
+    note: 以某类光效著称的动画流派特征描述，**不用导演名当风格 id**
+
+  - id: korean_game_splash
+    zh: 韩系网游原画
+    en: Korean MMO splash art
+    l1: painterly_illustration
+    visual_traits: >
+      semi-impasto heroic figure with idealised proportions, ornate high-detail armour
+      and weapon, dramatic rim and bounce light, particle magic and fabric motion,
+      dark atmospheric ground pushing the figure forward
+    typical_subjects: [职业立绘, Boss 概念, 技能特效, 赛季主视觉]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_houtu_distinction]
+
+  - id: retro_shoujo_manga
+    zh: 复古少女漫画
+    en: retro shoujo manga
+    l1: cel_animation
+    visual_traits: >
+      large star-flecked eyes with layered highlights, fine tapering hair strands,
+      screentone dots and floral fill instead of colour, floating ribbon and petal
+      ornament breaking the panel, delicate thin linework
+    typical_subjects: [校园少女, 舞会, 花丛肖像, 双人对话]
+    niche: true
+    traits_basis: curated
+    source_ids: [s_anime_genealogy, s_cg_wiki]
+
+  - id: gekiga_hardline
+    zh: 剧画
+    en: gekiga dramatic-realism manga
+    l1: cel_animation
+    visual_traits: >
+      heavy black ink masses and dense cross-hatching, realistic adult facial structure
+      with coarse features, gritty urban atmosphere, stark high-contrast panel lighting,
+      no cute stylisation
+    typical_subjects: [都市夜景, 硬汉侦探, 码头, 战后街巷]
+    niche: true
+    traits_basis: curated
+    source_ids: [s_anime_genealogy]
+
+  - id: chibi_qban
+    zh: Q 版 chibi
+    en: chibi super-deformed character
+    l1: cel_animation
+    visual_traits: >
+      two-to-three-head-tall proportion, oversized head and eyes with tiny simplified
+      limbs, flat bright colour with minimal shading, thick clean outline, sticker-like
+      readable silhouette
+    typical_subjects: [表情包, 吉祥物, 周边挂件, 引导插画]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_anime_genealogy, s_cel_zhihu]
+
+  # ---------- 平台视觉趋势（小红书 / 抖音 / TikTok）----------
+  - id: cream_style
+    zh: 奶油风
+    en: cream-tone soft style
+    l1: photography
+    visual_traits: >
+      low-saturation high-brightness warm palette of off-white pale apricot and warm
+      grey, soft diffused light with almost no hard shadow, rounded gentle typography,
+      airy breathing room, tactile soft materials
+    typical_subjects: [家居角落, 早餐桌面, 穿搭平铺, 护肤静物]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_xhs_cream, s_xhs_cream_design, s_xhs_cream_visual]
+
+  - id: cream_yellow_neutral
+    zh: 奶油黄新中性色
+    en: cream-yellow as new neutral
+    l1: photography
+    visual_traits: >
+      buttery pale yellow used as the base neutral instead of white or grey, warm
+      low-contrast tonal scheme, soft matte surfaces, gentle daylight
+    typical_subjects: [家居配色, 服装搭配, 产品背景]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_xhs_cream_yellow_dot]
+    note: 来源声称基于 2026Q3 数据但方法论未公开，当趋势假设而非定论
+
+  - id: big_polka_dot
+    zh: 大波点
+    en: oversized polka dot
+    l1: graphic_pattern
+    visual_traits: >
+      large-scale high-contrast round dots dominating the frame, bold graphic repeat,
+      retro playful rhythm, dots used as both garment pattern and layout ground
+    typical_subjects: [连衣裙, 封面底纹, 包装, 家居织物]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_xhs_cream_yellow_dot]
+
+  - id: dopamine_color
+    zh: 多巴胺配色
+    en: dopamine bright colour-blocking
+    l1: photography
+    visual_traits: >
+      high-saturation clashing colour blocks, joyful maximal contrast, bright even
+      light with punchy shadows, saturated props and backdrops, energetic posing
+    typical_subjects: [夏日穿搭, 撞色单品, 街头人像, 饮品静物]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_dopamine_bjnews, s_dopamine_maillard_ifanr, s_xhs_trend_origin]
+
+  - id: maillard_tone
+    zh: 美拉德
+    en: Maillard brown-tone styling
+    l1: photography
+    visual_traits: >
+      caramel khaki and red-brown core palette in same-hue light-to-dark layering, black
+      white and denim as base accents, warm soft light, toasted graded tonality,
+      restrained mature warmth
+    typical_subjects: [秋季穿搭, 皮革配饰, 咖啡场景, 家居棕调]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_maillard_baike, s_maillard_home, s_dopamine_maillard_ifanr]
+
+  - id: old_money_quiet
+    zh: 老钱风
+    en: old-money quiet luxury
+    l1: photography
+    visual_traits: >
+      restrained minimal palette of navy camel cream and charcoal, impeccable natural
+      fabrics with visible weave, no visible logos, understated heritage setting,
+      soft directional daylight, composed unhurried posture
+    typical_subjects: [马术, 游艇, 图书馆, 针织polo, 羊绒大衣]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_oldmoney_2026, s_xhs_fashion_luxe]
+    axis_note: >
+      "克制"在这里是**气质与材质**的克制，不是遮盖度的克制。剪裁可以照样大胆
+      （露背针织、深开衩羊绒裙），气质与尺度两条轴不要互相换算。
+
+  - id: new_money_sleek
+    zh: 新钱风
+    en: new-money sleek tech-luxury
+    l1: photography
+    visual_traits: >
+      technology hidden seamlessly into the surface, minimal monolithic forms, cool
+      polished materials, integrated ambient lighting, sharp contemporary edge over
+      heritage warmth
+    typical_subjects: [智能家居, 极简豪宅, 科技单品, 未来办公]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_oldmoney_2026]
+
+  - id: y2k_retro_digital
+    zh: Y2K
+    en: Y2K retro-digital
+    l1: graphic_design
+    visual_traits: >
+      chrome and holographic gradients, bubbly translucent plastic, early-digital UI
+      ornament and pixel artefacts, hot pink cyan lime accents, flash-lit snapshot
+      harshness, low-res digital-camera feel
+    typical_subjects: [千禧穿搭, 手机挂饰, 专辑封面, 派对快照]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_xhs_trend_origin, s_xhs_cover_styles]
+
+  - id: ins_minimal_flat
+    zh: ins 极简
+    en: minimal instagram-style flat lay
+    l1: photography
+    visual_traits: >
+      generous negative space, muted desaturated palette, top-down or straight-on
+      geometry, single soft shadow, few carefully spaced objects, editorial calm
+    typical_subjects: [平铺单品, 咖啡与书, 极简护肤, 桌面]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_xhs_image_best, s_xhs_cover_styles]
+
+  - id: film_grain_mood
+    zh: 胶片氛围
+    en: film-grain atmospheric snapshot
+    l1: photography
+    visual_traits: >
+      visible grain and halation, slightly faded lifted blacks, warm-cool split toning,
+      imperfect handheld framing, available-light only, nostalgic imperfect exposure
+    typical_subjects: [旅行随拍, 夜晚街头, 朋友聚会, 窗边人像]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_xhs_cover_styles, s_xhs_image_best]
+
+  - id: journal_collage
+    zh: 手账拼贴
+    en: journal scrapbook collage
+    l1: graphic_design
+    visual_traits: >
+      torn paper edges and washi-tape strips, handwritten annotation over photos,
+      layered stickers and doodles, deliberate messiness, mixed print and photo textures
+    typical_subjects: [旅行手账, 学习笔记, 好物清单, 月度总结]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_xhs_cover_styles, s_xhs_innerpage]
+
+  - id: bigcharacter_cover
+    zh: 大字报封面
+    en: bold-headline cover poster
+    l1: graphic_design
+    visual_traits: >
+      oversized heavy Chinese headline dominating the frame, high-contrast colour block
+      behind the text, small supporting subline, image reduced to a supporting band,
+      maximum thumbnail legibility
+    typical_subjects: [干货清单, 测评对比, 教程封面, 观点输出]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_xhs_cover_styles, s_xhs_innerpage, s_xhs_size_2026]
+    measured_risk: 中文标题必须引号锁定，否则乱码（主 catalog 已记录）
+
+  - id: ambient_portrait
+    zh: 氛围感人像
+    en: ambient mood portrait
+    l1: photography
+    visual_traits: >
+      subject small within a dominant atmosphere, available light with strong colour
+      cast, shallow focus and foreground occlusion, face partly turned or shadowed,
+      environment carrying the emotion
+    typical_subjects: [雨夜街头, 逆光窗边, 霓虹散景, 黄昏海边]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_xhs_image_best, s_xhs_cover_styles]
+
+  - id: low_energy_dressing
+    zh: 低能量穿搭
+    en: low-energy anti-effort styling
+    l1: photography
+    visual_traits: >
+      deliberately unstyled slouchy layering, muted exhausted palette, flat overcast
+      light, unglamorous ordinary setting, tired candid posture as the aesthetic point
+    typical_subjects: [通勤路上, 便利店, 出租屋, 地铁]
+    niche: true
+    traits_basis: sourced
+    source_ids: [s_lowenergy]
+    axis_note: >
+      这是**情绪与造型态度**的"低能量"，与尺度无关。不要把"低能量"读成包裹严实，
+      也不要用它去换掉大胆剪裁——那是本项目已犯过的轴混淆。
+
+  - id: terracotta_healing
+    zh: 赤陶疗愈大地色
+    en: terracotta healing earth tones
+    l1: photography
+    visual_traits: >
+      terracotta plum and sage green in grounded muted harmony, matte natural materials,
+      soft warm daylight, calm restorative mood, tactile plaster and linen surfaces
+    typical_subjects: [室内配色, 陶器静物, 疗愈空间, 织物]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_interior_color_2026]
+
+  - id: shiwo_personal_mix
+    zh: 适我主义混搭
+    en: personal-need-driven eclectic mix
+    l1: photography
+    visual_traits: >
+      deliberately inconsistent style mixing driven by real habit rather than a template,
+      lived-in traces and personal objects, mismatched eras coexisting, documentary
+      honesty over curated perfection
+    typical_subjects: [真实居所, 个人工位, 长期使用痕迹, 生活切片]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_xhs_2026_shiwo]
+    note: >
+      小红书官方《2026年度居住趋势》提出的元趋势——**从照搬奶油风/中古风模板转向个人化**。
+      这是"去模板化"的方向信号，不是一个固定视觉模板；当作与其它风格叠加的态度层更合适。
+
+  # ---------- 电商 / 广告实拍 ----------
+  - id: white_bg_product
+    zh: 白底产品图
+    en: pure-white-background product shot
+    l1: commercial_photo
+    visual_traits: >
+      pure 255-white seamless background with no shadow, even illumination on both
+      subject and ground, accurate colour rendition, clean edge with safe margin around
+      the product, controlled specular highlights on metal instead of dead black
+    typical_subjects: [护肤瓶, 小家电, 鞋, 数码配件, 食品包装]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_product_white_bg, s_product_broncolor, s_still_life_5tips]
+    capability_note: 纯白无投影 + 金属高光控制，是**物理/光学压力测试**的好题目
+
+  - id: scene_still_life
+    zh: 场景静物
+    en: styled scene still life
+    l1: commercial_photo
+    visual_traits: >
+      product placed in a plausible lived setting with supporting props, motivated
+      directional light, layered foreground and background depth, material storytelling,
+      hard light through diffusion for a bright airy commercial feel
+    typical_subjects: [早餐桌, 梳妆台, 厨房台面, 书桌, 浴室]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_still_life_5tips, s_product_white_bg, s_beauty_guide]
+
+  - id: food_ad_sunlit
+    zh: 食品广告厨房阳光感
+    en: sunlit-kitchen food commercial
+    l1: commercial_photo
+    visual_traits: >
+      simulated warm morning sun raking across a kitchen counter, hard fresnel-like beam
+      with crisp shadow edges, steam and glisten on food, appetising warm colour grade,
+      shallow focus on the hero dish
+    typical_subjects: [热汤, 烘焙, 煎锅, 饮品, 早餐]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_food_godox]
+
+  - id: beauty_lux_dark
+    zh: 美妆深色奢华
+    en: dark luxury beauty still life
+    l1: commercial_photo
+    visual_traits: >
+      deep dark set with sculpted rim light tracing the bottle edge, stone or lacquer
+      pedestal, controlled specular streak on glass, gold and black palette, premium
+      restrained reflection
+    typical_subjects: [精华瓶, 香水, 口红, 面霜罐]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_beauty_guide]
+
+  - id: beauty_water_reflection
+    zh: 美妆水面倒影
+    en: beauty water-and-reflection still life
+    l1: commercial_photo
+    visual_traits: >
+      product on a mirrored wet surface with a clean symmetrical reflection, ripple
+      rings and suspended droplets, cool translucent light through liquid, caustic
+      patterns on the ground
+    typical_subjects: [护肤水, 香水, 洁面, 面膜]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_beauty_guide]
+    capability_note: 倒影对称性 + 折射焦散，是**光学正确性**的强压测项
+
+  - id: beauty_texture_macro
+    zh: 美妆质地微距
+    en: cosmetic texture macro
+    l1: commercial_photo
+    visual_traits: >
+      extreme macro of cream swirl lipstick bullet or powder pigment, tactile surface
+      relief with raking light, saturated pigment colour, shallow depth revealing
+      microscopic particle structure
+    typical_subjects: [膏体旋涡, 粉饼压纹, 唇釉拉丝, 精油液滴]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_beauty_guide, s_product_broncolor]
+
+  - id: auto_studio_eggshell
+    zh: 汽车蛋壳棚
+    en: automotive eggshell-studio lighting
+    l1: commercial_photo
+    visual_traits: >
+      car body wrapped by a continuous diffusing shell so reflections become long clean
+      gradients, no visible lamp hotspots in the paint, deliberate dark-to-light bands
+      describing every surface curve, isolated seamless environment
+    typical_subjects: [轿车定妆照, 车身侧面, 前脸, 轮毂特写]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_auto_lighting, s_auto_bg]
+    capability_note: 车漆反射带 = **硬表面 + 反射物理**双重压测
+
+  - id: auto_night_location
+    zh: 汽车夜景外拍
+    en: night-location automotive
+    l1: commercial_photo
+    visual_traits: >
+      all-black environment with carefully placed accent lights picking out body lines,
+      wet asphalt reflections, city bokeh behind, deep contrast with controlled highlight
+      rolloff, interior shots needing deep focus front to back
+    typical_subjects: [夜街豪车, 隧道, 雨后立交, 内饰全景]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_auto_night, s_auto_bg]
+
+  - id: hard_surface_3c
+    zh: 3C 硬表面
+    en: consumer-electronics hard-surface
+    l1: commercial_photo
+    visual_traits: >
+      precise machined edges and chamfers, anodised metal and glass with clean specular
+      gradients, exploded or cutaway structural reveal, technical geometric perspective,
+      neutral cool studio ground
+    typical_subjects: [手机, 相机, 耳机, 笔记本, 内部结构剖切]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_product_broncolor, s_archviz_maxon]
+    note: 与既有 industrial / aero 路由（双引擎 AB）天然对齐
+
+  # ---------- 建筑可视化 ----------
+  - id: archviz_daylight
+    zh: 建筑日景效果图
+    en: daylight architectural visualisation
+    l1: cg_3d
+    visual_traits: >
+      physically based daylight with accurate sun angle and soft sky fill, realistic
+      material weathering on concrete glass and timber, entourage people and planting,
+      two-point perspective correction, clean photographic render finish
+    typical_subjects: [美术馆外景, 住宅立面, 办公综合体, 街角商业]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_archviz_maxon, s_archviz_8styles]
+
+  - id: archviz_blue_hour
+    zh: 建筑蓝调时刻
+    en: blue-hour architectural visualisation
+    l1: cg_3d
+    visual_traits: >
+      deep cobalt dusk sky balanced against warm interior light spilling through glazing,
+      glowing window grid, wet ground reflections, the single most emotive frame in a
+      render set, complementary warm-cool separation
+    typical_subjects: [黄昏塔楼, 玻璃幕墙, 庭院水景, 山间民宿]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_archviz_8styles, s_archviz_d5_dusk, s_archviz_night13]
+
+  - id: archviz_night
+    zh: 建筑夜景效果图
+    en: night architectural visualisation
+    l1: cg_3d
+    visual_traits: >
+      black sky with all atmosphere carried by subtle artificial lighting variation,
+      layered facade grazing light, luminous interior volumes, controlled bloom and
+      glare, long-exposure light trails
+    typical_subjects: [城市天际线, 商业街区, 桥梁, 场馆]
+    niche: false
+    traits_basis: sourced
+    source_ids: [s_archviz_night13, s_archviz_vray_night, s_archviz_8styles]
+
+  - id: archviz_interior
+    zh: 室内效果图
+    en: interior architectural visualisation
+    l1: cg_3d
+    visual_traits: >
+      window-motivated soft daylight with realistic bounce, accurate fabric and wood
+      shaders, staged styling props, wide-angle interior perspective with vertical
+      correction, subtle ambient occlusion in corners
+    typical_subjects: [客厅, 卧室, 咖啡店内景, 样板间]
+    niche: false
+    traits_basis: curated
+    source_ids: [s_archviz_maxon, s_archviz_8styles]
+
+# ==============================================================================
+platforms:
+  # ⚠️ distribution_risk_notes 只描述**分发风险**，不是创作尺度上限。
+  #    硬边界 / 气质 / 尺度三条轴独立，平台风险不得用来压低尺度。
+  - id: xiaohongshu
+    zh: 小红书
+    trending_visual_styles:
+      [cream_style, cream_yellow_neutral, big_polka_dot, maillard_tone, old_money_quiet,
+       new_money_sleek, film_grain_mood, journal_collage, bigcharacter_cover,
+       ambient_portrait, low_energy_dressing, terracotta_healing, shiwo_personal_mix]
+    cover_conventions: >
+      3:4 竖图为主，常见 1080×1350px；封面决定点击、内页决定完读。
+      封面风格可分清新奶油 / 手账拼贴 / 大字报 / 胶片氛围等；标题压字需大字号高对比。
+      平台视觉基因是"生活感 vs 精致感"的平衡。2026 官方叙事转向"适我主义"，
+      标签化模板（奶油风/中古风）正在被去模板化。
+    distribution_risk_notes: >
+      官方《社区规范》的低俗条款主要挂在未成年人保护与不良价值观项下；
+      **未见任何量化的着装/裸露阈值**。《社区公约2.0》（2026-01-19）新增
+      "主动标明 AI 辅助创作"、反对虚假人设与伪造数据——**AI 生成图需标注**，
+      这是本项目出图交付时的实际合规要点。
+    compliance_actionable: ["AI 辅助创作需主动标明", "不得伪装素人/虚假人设"]
+    source_ids: [s_xhs_community_norm, s_xhs_pact2_chinadaily, s_xhs_size_2026,
+                 s_xhs_cover_styles, s_xhs_image_best, s_xhs_2026_shiwo, s_xhs_innerpage]
+
+  - id: douyin
+    zh: 抖音
+    trending_visual_styles:
+      [dopamine_color, ambient_portrait, bigcharacter_cover, film_grain_mood,
+       low_energy_dressing, beauty_texture_macro, food_ad_sunlit]
+    cover_conventions: >
+      9:16 竖屏为主，封面需在信息流小图下可读；前 3 秒决定停留，
+      首帧要有强主体与强对比。字幕/口播/背景图/评论区均在审核抓取范围内。
+    distribution_risk_notes: >
+      官方《社区自律公约》明文禁止："传播软色情、低俗或含有性暗示、性挑逗等易使人
+      产生性联想的内容，展示庸俗、媚俗、低级趣味、粗俗文化"（已核验原文）。
+      **判定落在"性暗示/性联想"的语义上，而非遮盖面积**——公约未量化任何着装阈值。
+      因此风险取决于**姿态与暗示性表达**，不是露了多少皮肤：
+      大胆剪裁 + 清冷从容的气质，风险低于包裹严实 + 挑逗性暗示。
+      网传"腿部全貌 3 秒"之类是自媒体总结的潜规则（s_douyin_16rules），非官方明文；
+      抖音副总裁亦公开回应过限流传闻被夸大。电商侧另有更细的违规管理规则。
+    compliance_actionable: ["避免性暗示/性挑逗的姿态与镜头语言", "字幕与背景图同样在审核范围",
+                            "电商内容适用更细的创作者违规规则"]
+    source_ids: [s_douyin_policy_mirror, s_douyin_policy_official, s_douyin_ec_rules,
+                 s_douyin_16rules, s_douyin_vp_response, s_platform_audit_2026]
+
+  - id: tiktok
+    zh: TikTok
+    trending_visual_styles:
+      [y2k_retro_digital, dopamine_color, film_grain_mood, ambient_portrait,
+       bigcharacter_cover]
+    cover_conventions: "9:16 竖屏，首帧强钩子，大字标题 + 高饱和，字幕居中偏下避开 UI 遮挡"
+    distribution_risk_notes: >
+      官方社区自律公约另设自杀自残、饮食失调、危险体重管理等独立禁止类目——
+      做身材/穿搭类内容时需注意**不得呈现极端瘦身导向**。
+      与抖音同源但国际版条款侧重不同，不能直接套用抖音判定。
+    compliance_actionable: ["避免极端瘦身/危险体重管理导向"]
+    source_ids: [s_tiktok_pact]
+
+  - id: x_twitter
+    zh: X（推特）
+    trending_visual_styles:
+      [ambient_portrait, film_grain_mood, y2k_retro_digital, atsunuri_impasto,
+       korean_game_splash, xianxia_character_art]
+    cover_conventions: >
+      时间线以 16:9 与 1:1 为主，多图并排拼贴常见；无封面标题传统，
+      图像本身承担全部吸引力，单图质量权重高于排版。
+    distribution_risk_notes: >
+      X 采取**"标记 + 用户自选"**模式而非直接删除或限流：18+ 用户可自行将媒体
+      标记为敏感内容，被标记内容对未开启者默认模糊/隐藏。
+      禁止在直播、头像、头图中发布过度血腥或成人内容。
+      接收端默认关闭"显示可能包含敏感内容"，且只能在网页版设置中开启。
+      **这是四家里分发容忍度最高的**，但标记后触达会显著下降——
+      属分发策略选择，不是创作尺度上限。
+    compliance_actionable: ["头像/头图/直播不得用成人内容", "敏感媒体需自行标记，标记后触达下降"]
+    source_ids: [s_x_rules, s_x_sensitive_settings]
+
+# ==============================================================================
+use_cases:
+  - {id: xhs_cover, zh: 小红书封面, aspect: "3:4", typography_needed: true, platform: xiaohongshu, source_ids: [s_xhs_size_2026, s_xhs_cover_styles]}
+  - {id: xhs_inner_page, zh: 小红书内页图, aspect: "3:4", typography_needed: true, platform: xiaohongshu, source_ids: [s_xhs_innerpage]}
+  - {id: douyin_first_frame, zh: 抖音首帧封面, aspect: "9:16", typography_needed: true, platform: douyin, source_ids: [s_douyin_policy_mirror]}
+  - {id: tiktok_cover, zh: TikTok 封面, aspect: "9:16", typography_needed: true, platform: tiktok, source_ids: [s_tiktok_pact]}
+  - {id: x_timeline_single, zh: X 时间线单图, aspect: "16:9", typography_needed: false, platform: x_twitter, source_ids: [s_x_rules]}
+  - {id: ec_main_white, zh: 电商白底主图, aspect: "1:1", typography_needed: false, source_ids: [s_product_white_bg]}
+  - {id: ec_scene_hero, zh: 电商场景主图, aspect: "1:1", typography_needed: false, source_ids: [s_still_life_5tips]}
+  - {id: beauty_kv, zh: 美妆主视觉, aspect: "4:5", typography_needed: true, source_ids: [s_beauty_guide]}
+  - {id: food_tvc_frame, zh: 食品广告帧, aspect: "16:9", typography_needed: false, source_ids: [s_food_godox]}
+  - {id: auto_kv, zh: 汽车主视觉, aspect: "16:9", typography_needed: true, source_ids: [s_auto_lighting, s_auto_bg]}
+  - {id: archviz_exterior, zh: 建筑外景效果图, aspect: "16:9", typography_needed: false, source_ids: [s_archviz_maxon, s_archviz_8styles]}
+  - {id: archviz_interior_sheet, zh: 室内效果图, aspect: "4:3", typography_needed: false, source_ids: [s_archviz_maxon]}
+  - {id: game_character_splash, zh: 游戏角色立绘, aspect: "2:3", typography_needed: false, source_ids: [s_houtu_distinction, s_xianxia_pinterest]}
+  - {id: galgame_event_cg, zh: Galgame 事件 CG, aspect: "16:9", typography_needed: false, source_ids: [s_gal_zhihu]}
+  - {id: lightnovel_color_page, zh: 轻小说卷首彩页, aspect: "2:3", typography_needed: true, source_ids: [s_ln_cg_fusion]}
+  - {id: guofeng_gift_package, zh: 国风礼盒包装, aspect: "1:1", typography_needed: true, source_ids: [s_pattern_combo]}
+  - {id: nianhua_festival_print, zh: 年画节气印刷品, aspect: "3:4", typography_needed: true, source_ids: [s_taohuawu_ihchina, s_yangjiabu_hwjyw]}
+  - {id: anime_bg_plate, zh: 动画背景板, aspect: "16:9", typography_needed: false, source_ids: [s_artcel]}
+
+# ==============================================================================
+# L1 暂定桶 → 待与主分类学对齐（另两路研究负责 12 类 L1 的正式定义）
+l1_provisional_mapping:
+  traditional_media: "水墨/工笔/青绿/金碧/壁画/年画/皮影/剪纸 等手工与传统介质"
+  hand_media: "木偶定格等实体手作介质"
+  cel_animation: "赛璐璐硬边分层 2D（含漫画谱系）"
+  painterly_illustration: "厚涂/半厚涂/Galgame/轻小说/背景美术 等绘画性插画"
+  cg_2_5d: "三渲二（3D 几何 + 仿 2D 渲染）"
+  cg_3d: "写实 CG / 建筑可视化"
+  graphic_pattern: "纹样与图案层（可作底纹叠加，也可独立成品）"
+  graphic_design: "封面排版/拼贴/Y2K 等平面设计"
+  photography: "平台趋势类实拍风格"
+  commercial_photo: "电商与广告实拍"
+
+# ==============================================================================
+# 优先测试建议（中文圈独有、且能压出模型能力边界的三个方向）
+priority_probe_candidates:
+  - style_ids: [shuimo_animation, shuimo_xieyi, jianzhi_animation]
+    why: >
+      **取消轮廓线**是水墨动画的定义性特征，与扩散模型的线稿先验直接冲突；
+      主 catalog 已实测"山题材 pulls 蓝绿山水先验"。这一组能同时测
+      介质保真度与先验抗性，是中文圈最独特、最不可能被通用风格替代的方向。
+  - style_ids: [qinglv_shanshui, jinbi_shanshui, gongbi_zhongcai, lifen_tiejin]
+    why: >
+      矿物颜料平涂 + 沥粉贴金的**立体金线**要求真实掠射光，
+      而主 catalog 已记录"摄影布光词汇借进平涂颜料介质会变成字面光斑"。
+      这是介质与光照的交叉压测，且金碧山水的装饰性在国际风格库里没有等价物。
+  - style_ids: [white_bg_product, beauty_water_reflection, auto_studio_eggshell]
+    why: >
+      纯白无投影、倒影对称与折射焦散、车漆连续反射渐变——
+      三项都是**可客观判对错**的物理/光学题，不靠审美主观打分，
+      最适合建立"技术质量"与"艺术质量"分离的评分证据。

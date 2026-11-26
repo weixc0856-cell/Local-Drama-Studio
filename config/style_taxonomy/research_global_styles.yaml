@@ -1,0 +1,1018 @@
+# ==============================================================================
+# RESEARCH DRAFT · global art-style taxonomy (L1 medium + L2 style)
+# Scope of this file: WORLD / non-China-specific art, craft, print, photo, render,
+# graphic and internet visual styles. Chinese-native and platform-trend styles are
+# a sibling research file, not this one.
+#
+# DATA ONLY. No generation code reads style names from Python. Merging this into
+# config/style_taxonomy/taxonomy.yaml is a data operation.
+#
+# PROVENANCE RULE
+#   source_ids point at the `sources` block below. Every URL there was returned by
+#   a real web search on 2026-11-23; three were additionally fetched and read
+#   (wiki_movements, wiki_photoproc, wiki_internet).
+#   `curated` means the entry was composed from general art/technical knowledge and
+#   is NOT attributed to a fetched page. It is an honest gap marker, not a citation.
+#   fandom_aesthetics was returned by search but its page fetch failed (HTTP 402),
+#   so entries citing it are corroborated by wiki_internet where possible.
+#
+# L1 ID ALIGNMENT WITH THE CANONICAL taxonomy.yaml
+#   Kept verbatim: photoreal, traditional_media, 2d_digital, 3d_stylized, graphic_design
+#   Added here (10), each with a reason:
+#     photo_alt_process  — hand-coated/historical photo chemistry. Its signature is
+#                          paper fibre + emulsion + monochrome metal salts, and the
+#                          canonical photoreal constraint "natural realistic skin
+#                          texture with fine pores" actively fights a tintype.
+#     east_ink           — brush-and-mineral-pigment traditions on silk/paper. Kept
+#                          apart from traditional_media because pigment must stay
+#                          FLAT and UNLIT; western photographic lighting words turn
+#                          gongbi into literal light blobs (measured failure).
+#     printmaking        — ink transferred from a matrix. Plate marks, registration
+#                          offset, halftone dots and carved edge chatter are a
+#                          medium signature, not a painting style.
+#     3d_photoreal       — path-traced / PBR / product CGI. Separate from 3d_stylized
+#                          because the two want opposite shading language.
+#     pixel_voxel        — discrete grid quantisation is the whole medium.
+#     craft_object       — a PHOTOGRAPH OF A PHYSICAL HANDMADE OBJECT (felt, clay,
+#                          papercut, embroidery). Lens realism + craft material.
+#     mixed_2_5d         — deliberate medium collision / parallax planes.
+#     experimental_gen   — process-driven and abstract image-making.
+#     aesthetic_bundle   — NOT A MEDIUM. Mood/theme bundles (cottagecore, vaporwave).
+#                          Cross-medium by nature; MUST be paired with a real L1.
+#                          Kept in L2 because the brief asks for them, flagged so
+#                          the compiler cannot mistake them for a medium.
+#
+# ORTHOGONALITY NOTE
+#   L2 answers "what does the image look like it was made with / as".
+#   It does NOT encode subject (L3), use case (L4) or lighting/colour (L5).
+#   Entries whose popular name bundles a subject (e.g. "food photography") keep the
+#   subject in typical_subjects only, never in visual_traits.
+#
+# NO LIVING-ARTIST NAMES are used as style ids. School / technique / movement names
+# only; visual_traits describe observable features, never "in the style of <person>".
+# ==============================================================================
+
+sources:
+  - {id: wiki_movements, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/List_of_art_movements", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: true, license_note: "CC BY-SA 4.0 text; names only, no artwork reproduced"}
+  - {id: wiki_photoproc, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/List_of_photographic_processes", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: true, license_note: "CC BY-SA 4.0 text; names only"}
+  - {id: wiki_internet, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Internet_aesthetic", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: true, license_note: "CC BY-SA 4.0 text; names only"}
+  - {id: wiki_altproc, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Alternative_process", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_photogenre, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Category:Photography_by_genre", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_printmaking, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Printmaking", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_npr, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Non-photorealistic_rendering", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_cel, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Cel_shading", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_stopmotion, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Stop_motion", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_limitedanim, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Limited_animation", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_lowpoly, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Low_poly", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_jpainting, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Japanese_painting", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_cpainting, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/Chinese_painting", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: wiki_gdhistory, platform: Wikipedia, url: "https://en.wikipedia.org/wiki/History_of_graphic_design", kind: encyclopedia_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "CC BY-SA 4.0 text"}
+  - {id: fandom_aesthetics, platform: Aesthetics Wiki (Fandom), url: "https://aesthetics.fandom.com/wiki/List_of_Aesthetics", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, fetch_error: "HTTP 402 on fetch; listed via search only", license_note: "CC BY-SA community text; names only"}
+  - {id: behance_fields, platform: Behance, url: "https://help.behance.net/hc/en-us/articles/204483944-Guide-Creative-Fields", kind: official_platform_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "official help doc; category labels only"}
+  - {id: artstation_channels, platform: ArtStation, url: "https://www.artstation.com/", kind: official_platform_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "channel labels only; no artwork copied"}
+  - {id: deviantart_cats, platform: DeviantArt, url: "https://www.deviantart.com/tag/categories", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "category labels only"}
+  - {id: pixiv_tags, platform: pixiv, url: "https://www.pixiv.net/en/tags", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "tag labels only; no artwork copied"}
+  - {id: pixivision_color, platform: pixivision, url: "https://www.pixivision.net/en/t/82", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "editorial tag grouping"}
+  - {id: clipstudio_nuri, platform: CLIP STUDIO, url: "https://www.clipstudio.net/oekaki/archives/168849", kind: official_vendor_guide, accessed: 2026-11-23, fetched: false, license_note: "vendor tutorial defining colouring methods"}
+  - {id: pinterest_diorama, platform: Pinterest, url: "https://www.pinterest.com/ideas/stylized-diorama/957467586585/", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "auto-generated idea category; labels only"}
+  - {id: gamedev_53, platform: GameDev.net, url: "https://gamedev.net/news/53-easy-3d-art-styles-for-game-devs-r5744/", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "editorial list"}
+  - {id: cada_3d, platform: CAD-A Edu, url: "https://cada-edu.com/guides/video-game-art-styles-explained-for-3d-artists", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "educational article"}
+  - {id: 80lv_handpaint, platform: 80 Level, url: "https://80.lv/articles/001agt-wizards-cottage-working-on-stylized-hand-painted-materials", kind: professional_workflow, accessed: 2026-11-23, fetched: false, license_note: "workflow article; technique description only"}
+  - {id: dribbble_clay, platform: Dribbble, url: "https://dribbble.com/search/clay-render", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "search category label"}
+  - {id: sagalino_kids, platform: Sagalino, url: "https://sagalino.com/en/styles", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "studio style list"}
+  - {id: illustrators_com, platform: Illustrators.com, url: "https://illustrators.com/illustration-styles/", kind: industry_directory, accessed: 2026-11-23, fetched: false, license_note: "directory categories"}
+  - {id: gnsi_scratch, platform: GNSI, url: "https://www.gnsi.org/scratchboard-illustration-techniques", kind: professional_guild, accessed: 2026-11-23, fetched: false, license_note: "guild technique page"}
+  - {id: graphicmama, platform: GraphicMama, url: "https://graphicmama.com/blog/types-of-illustration/", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "vendor blog"}
+  - {id: nounproject, platform: Noun Project, url: "https://blog.thenounproject.com/types-of-illustration-techniques/", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "vendor blog"}
+  - {id: vam_photoaz, platform: "V&A Museum", url: "https://www.vam.ac.uk/articles/photographic-processes", kind: museum_reference, accessed: 2026-11-23, fetched: false, license_note: "museum A-Z of processes"}
+  - {id: loc_photochrono, platform: Library of Congress, url: "https://www.loc.gov/rr//print/coll/589_chronology.html", kind: museum_reference, accessed: 2026-11-23, fetched: false, license_note: "public institutional chronology"}
+  - {id: adobe_phototypes, platform: Adobe, url: "https://www.adobe.com/creativecloud/photography/type.html", kind: official_vendor_guide, accessed: 2026-11-23, fetched: false, license_note: "vendor genre list"}
+  - {id: shutterstock_gd, platform: Shutterstock, url: "https://www.shutterstock.com/blog/graphic-design-movements-throughout-history", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "vendor blog"}
+  - {id: designyourway_gd, platform: Design Your Way, url: "https://www.designyourway.net/blog/graphic-design-movements/", kind: community_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "editorial list"}
+  - {id: tutsplus_decades, platform: Envato Tuts+, url: "https://design.tutsplus.com/articles/10-decades-of-design--cms-29370", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "tutorial article"}
+  - {id: tgds_history, platform: The Graphic Design School, url: "https://www.thegraphicdesignschool.com/design-history/", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "course reference"}
+  - {id: madegood_taxonomy, platform: Made Good Designs, url: "https://madegooddesigns.com/graphic-design-styles/", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "studio taxonomy article"}
+  - {id: lafilm_anim, platform: LA Film School, url: "https://www.lafilm.edu/blog/subgenres-of-animation-explained/", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "school blog"}
+  - {id: studiobinder_anim, platform: StudioBinder, url: "https://www.studiobinder.com/blog/types-of-animation-styles/", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "vendor blog"}
+  - {id: moonb_anim, platform: Moonb, url: "https://www.moonb.io/blog/animation-styles", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "vendor blog"}
+  - {id: adobe_stopmotion, platform: Adobe, url: "https://www.adobe.com/creativecloud/animation/discover/stop-motion-animation.html", kind: official_vendor_guide, accessed: 2026-11-23, fetched: false, license_note: "vendor guide"}
+  - {id: princeton_bluegreen, platform: Princeton University Art Museum, url: "https://artmuseum.princeton.edu/art/collections/themes/blue-green-realms-chinese-painting", kind: museum_reference, accessed: 2026-11-23, fetched: false, license_note: "museum thematic essay"}
+  - {id: nelson_bluegreen, platform: Nelson-Atkins Museum, url: "https://nelson-atkins.org/art/exhibitions/picture-paradise-blue-green-chinese-landscape-paintings/", kind: museum_reference, accessed: 2026-11-23, fetched: false, license_note: "exhibition page"}
+  - {id: asianart_brush, platform: Asian Art Museum, url: "https://education.asianart.org/wp-content/uploads/sites/6/2019/09/Brushstrokes.pdf", kind: museum_reference, accessed: 2026-11-23, fetched: false, license_note: "museum education PDF"}
+  - {id: chineculture, platform: Chine-Culture, url: "https://chine-culture.com/en/chinese-painting", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "educational overview"}
+  - {id: jacksons_gongbi, platform: Jackson's Art, url: "https://www.jacksonsart.com/blog/2017/01/24/meticulous-vs-freestyle-chinese-painting/", kind: commercial_studio_taxonomy, accessed: 2026-11-23, fetched: false, license_note: "supplier blog"}
+  - {id: densho_nihonga, platform: Densho, url: "https://www.densho.art/en/topics/knowledge/Traditional-Japanese-Painting-Between-Ink-Silk-and-Quiet-Suggestion", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "gallery knowledge page"}
+  - {id: japanartjournal, platform: Japan Art Journal, url: "https://japanartjournal.com/articles/japanese-painting-traditional", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "editorial guide"}
+  - {id: artstory_jp, platform: The Art Story, url: "https://www.theartstory.org/movements/japanese/", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "movement index"}
+  - {id: met_techniques, platform: Metropolitan Museum of Art, url: "https://www.metmuseum.org/perspectives/series/materials-and-techniques", kind: museum_reference, accessed: 2026-11-23, fetched: false, license_note: "museum technique series"}
+  - {id: artsy_prints, platform: Artsy, url: "https://www.artsy.net/article/editorial-nine-types-of-printmaking-you-need-to", kind: industry_directory, accessed: 2026-11-23, fetched: false, license_note: "editorial article"}
+  - {id: paceprints, platform: Pace Prints, url: "https://paceprints.com/techniques", kind: professional_guild, accessed: 2026-11-23, fetched: false, license_note: "print publisher technique page"}
+  - {id: historyofart_print, platform: The History of Art, url: "https://www.thehistoryofart.org/topics/printmaking/", kind: educational_guide, accessed: 2026-11-23, fetched: false, license_note: "educational overview"}
+  - {id: red3d_npr, platform: red3d.com NPR bibliography, url: "https://www.red3d.com/cwr/npr/", kind: academic_reference, accessed: 2026-11-23, fetched: false, license_note: "academic bibliography"}
+  - {id: curated, platform: internal, url: null, kind: curated_knowledge, accessed: 2026-11-23, license_note: "composed from general art/technical knowledge; NOT attributed to a fetched page"}
+
+# ------------------------------------------------------------------ L1 · medium
+# `medium_style` is a natural-language clause, not a tag list.
+# `constraints` are POSITIVE assertions (Turbo takes no negative prompt).
+l1_mediums:
+  - id: photoreal
+    zh: 真实摄影
+    en: Photorealistic photography
+    definition: "Lens-formed image of real light on a real subject; contemporary capture and grading."
+    medium_style: "photorealistic photograph shot on a full-frame camera"
+    constraints: "natural realistic skin texture with fine pores, no plastic smoothing"
+  - id: photo_alt_process
+    zh: 古典与替代摄影工艺
+    en: Historical and alternative photographic processes
+    definition: "Image formed by hand-coated or historical photo chemistry; the paper and the emulsion are part of the picture."
+    medium_style: "hand-coated alternative-process photographic print on textured paper"
+    constraints: "visible paper fibre and brushed emulsion edges, monochrome chemical tonality, a flat matte print surface"
+    reason_added: "photoreal's realistic-pore constraint fights these processes; their signature is chemistry and substrate, not lens sharpness."
+  - id: traditional_media
+    zh: 传统媒介
+    en: Traditional wet and dry media
+    definition: "Pigment or graphite applied by hand to a physical surface; western painting and drawing media."
+    medium_style: "hand-made traditional artwork on physical paper"
+    constraints: "visible paper grain and pigment texture, flat unlit pigment"
+  - id: east_ink
+    zh: 东亚笔墨
+    en: East Asian brush and ink traditions
+    definition: "Brush, ink and mineral pigment on paper or silk, in the Chinese, Japanese and Korean traditions."
+    medium_style: "East Asian brush painting on sized paper or silk"
+    constraints: "flat unlit mineral pigment, visible brush hair trails and absorbent paper bleed, a clean mount without graphic overlays"
+    reason_added: "photographic lighting vocabulary turns flat gongbi pigment into literal light blobs (measured failure); this medium forbids this explicitly."
+  - id: printmaking
+    zh: 版画与印刷
+    en: Printmaking and press printing
+    definition: "Ink transferred from a carved, etched, stencilled or planographic matrix onto paper."
+    medium_style: "hand-pulled fine-art print on paper"
+    constraints: "visible ink film and paper tooth, slight registration offset between colours, a clean plate margin"
+    reason_added: "plate marks, carved edge chatter, halftone and misregistration are a medium signature no painting medium produces."
+  - id: 2d_digital
+    zh: 2D 数字绘画与动画
+    en: 2D digital illustration and animation
+    definition: "Flat drawn or painted image made digitally, including cel-animation and comic looks."
+    medium_style: "digital illustration"
+    constraints: "consistent illustrated rendering across the whole frame"
+  - id: 3d_photoreal
+    zh: 3D 写实渲染
+    en: Photoreal 3D rendering
+    definition: "Physically based CG light transport; product CGI, archviz, scanned assets."
+    medium_style: "physically based path-traced 3D render"
+    constraints: "physically plausible reflections and contact shadows, measured surface roughness, no hand-drawn outlines"
+    reason_added: "wants the opposite shading language from 3d_stylized; merging them makes the compiler pick one at random."
+  - id: 3d_stylized
+    zh: 3D 风格化渲染
+    en: Stylized 3D rendering
+    definition: "CG geometry rendered with deliberately non-physical shading or reduced geometry."
+    medium_style: "stylized 3D render with soft global illumination"
+  - id: pixel_voxel
+    zh: 像素与体素
+    en: Pixel and voxel grid art
+    definition: "Image quantised to a visible discrete grid of pixels or cubes."
+    medium_style: "grid-quantised pixel artwork"
+    constraints: "hard square pixel edges on a consistent grid, a limited indexed palette, no anti-aliased smoothing"
+    reason_added: "grid quantisation is the entire medium; anti-aliasing destroys it."
+  - id: graphic_design
+    zh: 平面设计与字体
+    en: Graphic design and typography
+    definition: "Composed flat visual communication: layout, type, marks, colour fields."
+    medium_style: "flat graphic design artwork"
+    constraints: "crisp vector edges and deliberate flat colour fields"
+  - id: craft_object
+    zh: 实物与手作媒介
+    en: Photographed handmade craft objects
+    definition: "A real handmade object — clay, felt, paper, thread, glass — photographed as itself."
+    medium_style: "macro photograph of a handmade physical craft object"
+    constraints: "real material fibre and tool marks, true macro depth of field, honest studio light on a physical set"
+    reason_added: "lens realism plus craft material is neither photoreal-of-a-person nor a 3D render; stop-motion and felt looks live here."
+  - id: mixed_2_5d
+    zh: 混合介质与 2.5D
+    en: Mixed medium and 2.5D
+    definition: "Deliberate collision of two media, or flat planes staged in depth."
+    medium_style: "mixed-medium artwork combining photographic and drawn layers"
+    constraints: "one clearly dominant medium with the second medium reading as a deliberate layered intervention"
+    reason_added: "the project's 2.5D lane needs a home; the one-primary-medium rule is relaxed here on purpose and stated."
+  - id: experimental_gen
+    zh: 实验与生成影像
+    en: Experimental and generative imagery
+    definition: "Image made by a process, system or optical experiment rather than by depicting a subject."
+    medium_style: "experimental process-driven image"
+    constraints: "the generative process stays visible as the subject of the frame"
+    reason_added: "glitch, generative and op-art work has no depicting medium at all."
+  - id: aesthetic_bundle
+    zh: 跨媒介美学包（非媒介）
+    en: Cross-medium aesthetic bundle (NOT a medium)
+    definition: "A named mood/theme cluster that spans media. Must be paired with a real L1 medium before compiling."
+    medium_style: null
+    constraints: "a single primary medium must be chosen separately; this bundle supplies mood and props only"
+    is_medium: false
+    reason_added: "the brief asks for cottagecore/vaporwave-class styles; pretending they are media would break orthogonality, so they are flagged instead."
+
+# ------------------------------------------------------------------- L2 · style
+l2_styles:
+  # ===== photoreal · contemporary lens work =====
+  - id: editorial_fashion_photo
+    zh: 时尚编辑摄影
+    en: Editorial fashion photography
+    l1: photoreal
+    visual_traits: "medium-format fashion photograph, sculpted key light with a clean rim separation, controlled fabric detail and a deliberate posed attitude"
+    typical_subjects: [portrait, fashion]
+    niche: false
+    source_ids: [adobe_phototypes, wiki_photogenre, behance_fields]
+  - id: cinematic_film_still
+    zh: 电影剧照感
+    en: Cinematic film still
+    l1: photoreal
+    visual_traits: "anamorphic motion-picture frame, motivated practical light sources, shallow focus and a restrained filmic colour grade with gentle halation"
+    typical_subjects: [portrait, street, interior]
+    niche: false
+    source_ids: [wiki_photogenre, curated]
+  - id: documentary_street
+    zh: 纪实街头摄影
+    en: Documentary street photography
+    l1: photoreal
+    visual_traits: "unposed available-light street frame, slight motion blur at the edges, honest grain and imperfect framing that reads as found rather than staged"
+    typical_subjects: [street, crowd]
+    niche: false
+    source_ids: [wiki_photogenre, adobe_phototypes]
+  - id: candid_portrait
+    zh: 抓拍人像
+    en: Candid environmental portrait
+    l1: photoreal
+    visual_traits: "available-light portrait caught between gestures, soft window falloff, real skin pores and flyaway hair, subject slightly off-axis from the lens"
+    typical_subjects: [portrait]
+    niche: false
+    source_ids: [adobe_phototypes, curated]
+  - id: studio_beauty
+    zh: 棚拍美妆
+    en: Studio beauty photography
+    l1: photoreal
+    visual_traits: "tight beauty crop with a broad soft key above the lens, crisp catchlights, immaculate but pore-visible skin and a seamless backdrop"
+    typical_subjects: [portrait, beauty]
+    niche: false
+    source_ids: [adobe_phototypes, curated]
+  - id: high_key_commercial
+    zh: 高调商业摄影
+    en: High-key commercial photography
+    l1: photoreal
+    visual_traits: "bright evenly flooded high-key frame, near-white background, minimal shadow and cheerful saturated product colour"
+    typical_subjects: [product, portrait]
+    niche: false
+    source_ids: [curated]
+  - id: low_key_noir
+    zh: 低调黑色电影
+    en: Low-key film noir lighting
+    l1: photoreal
+    visual_traits: "deep shadow occupying most of the frame, one hard raking key, specular highlight on a wet surface and dense black tonality"
+    typical_subjects: [portrait, street, interior]
+    niche: false
+    source_ids: [wiki_movements, curated]
+  - id: product_packshot
+    zh: 产品白底图
+    en: Product packshot
+    l1: photoreal
+    visual_traits: "isolated product on a seamless white sweep, twin soft strip reflections along the edges, crisp label detail and a soft contact shadow"
+    typical_subjects: [product]
+    niche: false
+    source_ids: [behance_fields, curated]
+  - id: food_editorial
+    zh: 美食摄影
+    en: Editorial food photography
+    l1: photoreal
+    visual_traits: "low raking side light across a styled dish, visible steam and crumb texture, shallow focus on the hero bite with props falling soft"
+    typical_subjects: [food]
+    niche: false
+    source_ids: [adobe_phototypes, behance_fields]
+  - id: architectural_exterior
+    zh: 建筑外观摄影
+    en: Architectural exterior photography
+    l1: photoreal
+    visual_traits: "corrected verticals on a wide lens, raking daylight that reads the facade relief, clean sky separation and precise material texture"
+    typical_subjects: [architecture]
+    niche: false
+    source_ids: [wiki_photogenre, behance_fields]
+  - id: interior_space_photo
+    zh: 室内空间摄影
+    en: Interior space photography
+    l1: photoreal
+    visual_traits: "one-point interior perspective with straight verticals, balanced window and practical exposure, soft ambient bounce and readable material grain"
+    typical_subjects: [interior]
+    niche: false
+    source_ids: [behance_fields, curated]
+  - id: goldenhour_landscape
+    zh: 黄金时刻风光
+    en: Golden-hour landscape photography
+    l1: photoreal
+    visual_traits: "low warm sun grazing layered terrain, long shadows and atmospheric haze between ridges, graduated sky and a dark foreground anchor"
+    typical_subjects: [landscape]
+    niche: false
+    source_ids: [wiki_photogenre, adobe_phototypes]
+  - id: astro_nightscape
+    zh: 星空夜景
+    en: Astrophotography nightscape
+    l1: photoreal
+    visual_traits: "long-exposure night sky with pinpoint stars and a visible galactic band above a dim silhouette landscape, faint airglow and clean deep-blue shadow"
+    typical_subjects: [landscape, night]
+    niche: false
+    source_ids: [wiki_photogenre]
+  - id: aerial_drone
+    zh: 航拍
+    en: Aerial drone photography
+    l1: photoreal
+    visual_traits: "high oblique aerial view, map-like graphic patterns of fields roads and roofs, thin atmospheric haze and a compressed sense of scale"
+    typical_subjects: [landscape, city]
+    niche: false
+    source_ids: [wiki_photogenre, adobe_phototypes]
+  - id: macro_photography
+    zh: 微距摄影
+    en: Macro photography
+    l1: photoreal
+    visual_traits: "extreme close focus with a razor-thin focal plane, magnified surface structure and dew or fibre detail, creamy near-field background melt"
+    typical_subjects: [insect, botanical, product]
+    niche: false
+    source_ids: [wiki_photogenre, adobe_phototypes]
+  - id: wildlife_telephoto
+    zh: 野生动物长焦
+    en: Wildlife telephoto photography
+    l1: photoreal
+    visual_traits: "long-lens compression isolating an animal from a fully dissolved habitat, catchlight in the eye and individual fur or feather barbs resolved"
+    typical_subjects: [animal]
+    niche: false
+    source_ids: [wiki_photogenre]
+  - id: sports_action_freeze
+    zh: 体育高速凝固
+    en: High-speed sports action
+    l1: photoreal
+    visual_traits: "fast-shutter frozen peak action, airborne droplets or turf held sharp, panned background streaks and a tight isolated athlete"
+    typical_subjects: [sport, figure]
+    niche: false
+    source_ids: [wiki_photogenre, adobe_phototypes]
+  - id: long_exposure_lighttrail
+    zh: 长曝光光轨
+    en: Long-exposure light trails
+    l1: photoreal
+    visual_traits: "multi-second exposure smearing moving lights into continuous ribbons, silk-smooth water and cloud streaks against tack-sharp static structure"
+    typical_subjects: [city, night, waterscape]
+    niche: false
+    source_ids: [wiki_photogenre, curated]
+  - id: infrared_aerochrome
+    zh: 红外彩色胶片
+    en: Colour infrared / Aerochrome look
+    l1: photoreal
+    visual_traits: "false-colour infrared rendering with foliage turned magenta and crimson, deep cyan skies and an eerie sunlit glow on skin"
+    typical_subjects: [landscape, portrait]
+    niche: true
+    source_ids: [wiki_photoproc, curated]
+  - id: polaroid_instant
+    zh: 宝丽来即时相纸
+    en: Instant film / Polaroid look
+    l1: photoreal
+    visual_traits: "instant-film square with a thick white border, milky low-contrast emulsion, cyan-shifted shadow, soft corner falloff and a faint chemical mottle"
+    typical_subjects: [portrait, everyday]
+    niche: false
+    source_ids: [wiki_photoproc, wiki_internet]
+  - id: film_35mm_grain
+    zh: 35mm 胶片颗粒
+    en: 35mm colour negative grain
+    l1: photoreal
+    visual_traits: "visible silver grain structure, gentle highlight rolloff, slightly muted greens and warm skin, faint gate weave softness at the frame edge"
+    typical_subjects: [portrait, street]
+    niche: false
+    source_ids: [wiki_photoproc, curated]
+  - id: medium_format_film
+    zh: 中画幅胶片
+    en: Medium-format film look
+    l1: photoreal
+    visual_traits: "square or 6x7 negative with unusually smooth tonal gradation, three-dimensional subject separation and a very shallow but gentle focus falloff"
+    typical_subjects: [portrait, still_life]
+    niche: false
+    source_ids: [wiki_photoproc, curated]
+  - id: large_format_view
+    zh: 大画幅技术相机
+    en: Large-format view-camera look
+    l1: photoreal
+    visual_traits: "view-camera rendition with immense micro-detail, a tilted plane of focus slicing the scene and neutral perspective correction"
+    typical_subjects: [still_life, architecture]
+    niche: true
+    source_ids: [wiki_photoproc, curated]
+  - id: tilt_shift_miniature
+    zh: 移轴微缩
+    en: Tilt-shift miniature effect
+    l1: photoreal
+    visual_traits: "extremely narrow band of focus across a high viewpoint with heavy blur above and below, boosted saturation that makes a real city read as a toy model"
+    typical_subjects: [city, crowd]
+    niche: false
+    source_ids: [pinterest_diorama, curated]
+  - id: double_exposure_photo
+    zh: 多重曝光
+    en: In-camera multiple exposure
+    l1: photoreal
+    visual_traits: "two superimposed exposures sharing one frame, a silhouette acting as a window onto a second scene, translucent overlapping midtones"
+    typical_subjects: [portrait, landscape]
+    niche: false
+    source_ids: [wiki_photoproc, curated]
+  - id: freelensing
+    zh: 自由镜头移焦
+    en: Freelensing
+    l1: photoreal
+    visual_traits: "detached-lens tilt producing a wandering wedge of focus, leaking warm flare along one edge and dreamy asymmetric blur"
+    typical_subjects: [portrait, botanical]
+    niche: true
+    source_ids: [curated]
+  - id: neon_bokeh_night
+    zh: 霓虹散景夜景
+    en: Neon bokeh night photography
+    l1: photoreal
+    visual_traits: "night frame lit by coloured signage, large round out-of-focus highlights, wet asphalt reflections and a cool ambient with warm accents"
+    typical_subjects: [portrait, street]
+    niche: false
+    source_ids: [curated]
+  - id: underwater_photography
+    zh: 水下摄影
+    en: Underwater photography
+    l1: photoreal
+    visual_traits: "submerged capture with cyan-cyan colour cast, suspended particulate catching light shafts, drifting fabric and refracted surface caustics"
+    typical_subjects: [figure, marine]
+    niche: true
+    source_ids: [wiki_photogenre]
+  - id: cross_processed
+    zh: 交叉冲洗
+    en: Cross-processed film
+    l1: photoreal
+    visual_traits: "deliberately wrong chemistry giving violent colour shifts, blocked cyan shadow, acid yellow highlights and harsh contrast"
+    typical_subjects: [portrait, fashion]
+    niche: true
+    source_ids: [wiki_photoproc, curated]
+  - id: bleach_bypass
+    zh: 漂白跳过
+    en: Bleach-bypass grade
+    l1: photoreal
+    visual_traits: "retained-silver look with crushed desaturated colour, steely highlight and heavy gritty contrast, almost monochrome with a residual tint"
+    typical_subjects: [portrait, street]
+    niche: true
+    source_ids: [curated]
+  - id: teal_orange_grade
+    zh: 青橙调色
+    en: Teal-and-orange blockbuster grade
+    l1: photoreal
+    visual_traits: "complementary commercial grade pushing skin warm orange and shadow deep teal, glossy contrast and a clean digital sheen"
+    typical_subjects: [portrait, action]
+    niche: false
+    source_ids: [curated]
+  - id: hdr_tonemapped
+    zh: HDR 色调映射
+    en: HDR tone-mapped look
+    l1: photoreal
+    visual_traits: "compressed extreme dynamic range with detail held in both sky and shadow, local contrast halos along edges and slightly unreal even illumination"
+    typical_subjects: [landscape, architecture]
+    niche: false
+    source_ids: [curated]
+  - id: bw_reportage
+    zh: 黑白报道摄影
+    en: Black-and-white reportage
+    l1: photoreal
+    visual_traits: "monochrome silver-gelatin tonality with a full grey scale, pronounced grain, graphic shadow shapes and no colour information at all"
+    typical_subjects: [street, portrait]
+    niche: false
+    source_ids: [wiki_photoproc, wiki_photogenre]
+  - id: backlit_silhouette
+    zh: 逆光剪影
+    en: Backlit silhouette photography
+    l1: photoreal
+    visual_traits: "subject reduced to a clean dark contour against a luminous field, rim flare along the outline and near-total loss of interior detail"
+    typical_subjects: [figure, landscape]
+    niche: false
+    source_ids: [curated]
+  - id: flatlay_knolling
+    zh: 平铺摆拍
+    en: Flat-lay knolling
+    l1: photoreal
+    visual_traits: "strict top-down arrangement of objects on a flat plane at right angles, even shadowless light and generous negative space between items"
+    typical_subjects: [product, everyday]
+    niche: false
+    source_ids: [behance_fields, curated]
+  - id: direct_flash_snapshot
+    zh: 直闪抓拍
+    en: Direct-flash snapshot
+    l1: photoreal
+    visual_traits: "harsh on-camera flash flattening the subject against a black falloff, hard-edged shadow behind the figure and blown specular highlights"
+    typical_subjects: [portrait, party]
+    niche: false
+    source_ids: [wiki_internet, curated]
+  - id: pinhole_camera
+    zh: 针孔摄影
+    en: Pinhole camera image
+    l1: photoreal
+    visual_traits: "infinite but uniformly soft focus with no lens sharpness anywhere, heavy corner vignetting and long-exposure motion smear"
+    typical_subjects: [landscape, interior]
+    niche: true
+    source_ids: [wiki_photoproc, curated]
+  - id: schlieren_optics
+    zh: 纹影光学摄影
+    en: Schlieren / shadowgraph imaging
+    l1: photoreal
+    visual_traits: "scientific optical imaging that makes air density visible as rainbow-edged schlieren striations and shockfronts around a subject on a dark field"
+    typical_subjects: [industrial, scientific]
+    niche: true
+    source_ids: [curated]
+  # ===== photo_alt_process · hand-coated and historical photo chemistry =====
+  - id: cyanotype
+    zh: 蓝晒印相
+    en: Cyanotype
+    l1: photo_alt_process
+    visual_traits: "monochrome Prussian-blue contact print, soft reversed silhouette edges, visible paper fibre and brush-coated emulsion borders"
+    typical_subjects: [botanical, portrait]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc, vam_photoaz]
+  - id: van_dyke_brown
+    zh: 范戴克棕印相
+    en: Van Dyke brown print
+    l1: photo_alt_process
+    visual_traits: "warm sepia-brown iron-silver print with delicate midtone separation, matte hand-coated surface and slightly uneven brushed margins"
+    typical_subjects: [portrait, botanical]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc]
+  - id: kallitype
+    zh: 卡利印相
+    en: Kallitype
+    l1: photo_alt_process
+    visual_traits: "iron-silver contact print in cool brown to purple-black tones, long smooth tonal scale and a visibly hand-sensitised paper edge"
+    typical_subjects: [landscape, still_life]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc]
+  - id: platinotype
+    zh: 铂印相
+    en: Platinum print
+    l1: photo_alt_process
+    visual_traits: "neutral grey platinum image sitting in the paper fibre rather than on it, exceptionally long gentle tonal scale and a completely matte surface"
+    typical_subjects: [portrait, landscape]
+    niche: true
+    source_ids: [wiki_photoproc, vam_photoaz, loc_photochrono]
+  - id: palladiotype
+    zh: 钯印相
+    en: Palladium print
+    l1: photo_alt_process
+    visual_traits: "warm brown-black palladium image with dense velvety shadow, matte fibre-embedded detail and a hand-coated emulsion boundary"
+    typical_subjects: [portrait, still_life]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc]
+  - id: argyrotype
+    zh: 银盐印相
+    en: Argyrotype
+    l1: photo_alt_process
+    visual_traits: "simple silver-salt contact print in warm brown, slightly granular highlight and a plainly brushed sensitised rectangle on rag paper"
+    typical_subjects: [botanical, landscape]
+    niche: true
+    source_ids: [wiki_photoproc]
+  - id: salt_print
+    zh: 盐纸印相
+    en: Salted paper print
+    l1: photo_alt_process
+    visual_traits: "early matte salted-paper image in soft reddish brown, low contrast with fibrous paper texture showing through the picture itself"
+    typical_subjects: [portrait, architecture]
+    niche: true
+    source_ids: [wiki_photoproc, loc_photochrono, vam_photoaz]
+  - id: albumen_print
+    zh: 蛋白印相
+    en: Albumen print
+    l1: photo_alt_process
+    visual_traits: "glossy egg-white surface with fine craquelure, yellowed highlight and purple-brown shadow, mounted on card with faded corners"
+    typical_subjects: [portrait, architecture]
+    niche: true
+    source_ids: [wiki_photoproc, vam_photoaz, loc_photochrono]
+  - id: ambrotype
+    zh: 安布罗玻璃湿版
+    en: Ambrotype
+    l1: photo_alt_process
+    visual_traits: "glass-plate positive over a dark backing, silvery lateral reversal at the edges, chemical streaks and a fragile vignetted oval of image"
+    typical_subjects: [portrait]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc, vam_photoaz]
+  - id: tintype_ferrotype
+    zh: 锡版湿版
+    en: Tintype / ferrotype
+    l1: photo_alt_process
+    visual_traits: "image on a black-lacquered iron plate, milky low-contrast highlight, swirling collodion pour marks, dented edges and a hard dark surround"
+    typical_subjects: [portrait]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc, vam_photoaz]
+  - id: daguerreotype
+    zh: 达盖尔银版
+    en: Daguerreotype
+    l1: photo_alt_process
+    visual_traits: "mirror-polished silver plate that flips between positive and negative, extreme lateral detail with a bluish镜面 sheen and tarnish rings at the border"
+    typical_subjects: [portrait, still_life]
+    niche: true
+    source_ids: [wiki_photoproc, loc_photochrono, vam_photoaz]
+  - id: calotype
+    zh: 卡罗式纸底片
+    en: Calotype / talbotype
+    l1: photo_alt_process
+    visual_traits: "paper-negative softness where the paper's own fibre structure blurs fine detail, broad brown masses and almost no crisp edge anywhere"
+    typical_subjects: [architecture, landscape]
+    niche: true
+    source_ids: [wiki_photoproc, loc_photochrono]
+  - id: wet_collodion
+    zh: 湿版火棉胶
+    en: Wet collodion process
+    l1: photo_alt_process
+    visual_traits: "freshly poured collodion with comet-shaped flow artefacts, uneven silver density, thumbprints at the plate edge and a shallow antique focus"
+    typical_subjects: [portrait]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc]
+  - id: gum_bichromate
+    zh: 重铬酸胶印相
+    en: Gum bichromate print
+    l1: photo_alt_process
+    visual_traits: "pigmented gum layers built by repeated hand coating, painterly loss of fine detail, visible brush strokes and arbitrary chosen pigment colour"
+    typical_subjects: [portrait, landscape]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc, vam_photoaz]
+  - id: bromoil
+    zh: 溴油印相
+    en: Bromoil process
+    l1: photo_alt_process
+    visual_traits: "ink rolled onto a swollen silver matrix, soft lithographic grain, brushable local density and a distinctly hand-worked painterly surface"
+    typical_subjects: [landscape, portrait]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc]
+  - id: oil_print
+    zh: 油印相
+    en: Oil print process
+    l1: photo_alt_process
+    visual_traits: "greasy ink accepted selectively by hardened gelatin, broad soft tonal blocks and a tactile inked texture with brushable edges"
+    typical_subjects: [landscape]
+    niche: true
+    source_ids: [wiki_photoproc]
+  - id: carbon_print
+    zh: 碳素印相
+    en: Carbon print
+    l1: photo_alt_process
+    visual_traits: "pigmented gelatin relief with a faint physical raised edge, deep matte blacks and a subtly glossy transfer surface on heavy paper"
+    typical_subjects: [portrait, landscape]
+    niche: true
+    source_ids: [wiki_photoproc, loc_photochrono]
+  - id: collotype
+    zh: 珂罗版
+    en: Collotype
+    l1: photo_alt_process
+    visual_traits: "continuous-tone planographic print with a fine reticulated gelatin grain instead of halftone dots, delicate greys and a matte ink surface"
+    typical_subjects: [portrait, reproduction]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_printmaking]
+  - id: photogravure
+    zh: 照相凹版
+    en: Photogravure
+    l1: photo_alt_process
+    visual_traits: "etched-plate photographic print with rich velvety ink blacks, a fine aquatint grain and a visible pressed plate mark around the image"
+    typical_subjects: [portrait, landscape]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_printmaking, paceprints]
+  - id: woodburytype
+    zh: 伍德伯里印相
+    en: Woodburytype
+    l1: photo_alt_process
+    visual_traits: "pigmented gelatin relief where tone is literal physical thickness, glossy raised shadow and perfectly continuous gradation without any grain"
+    typical_subjects: [portrait]
+    niche: true
+    source_ids: [wiki_photoproc, vam_photoaz]
+  - id: autochrome_lumiere
+    zh: 卢米埃尔奥托克罗姆
+    en: Autochrome Lumière
+    l1: photo_alt_process
+    visual_traits: "early additive colour plate with a visible mosaic of dyed starch grains, muted pastel colour, low sensitivity softness and a pointillist shimmer"
+    typical_subjects: [portrait, garden]
+    niche: true
+    source_ids: [wiki_photoproc, loc_photochrono]
+  - id: lippmann_plate
+    zh: 李普曼干涉彩色
+    en: Lippmann interference colour plate
+    l1: photo_alt_process
+    visual_traits: "interference-based colour that shifts with viewing angle, iridescent metallic sheen and dim but spectrally pure hues"
+    typical_subjects: [still_life]
+    niche: true
+    source_ids: [wiki_photoproc]
+  - id: anthotype
+    zh: 植物汁液印相
+    en: Anthotype
+    l1: photo_alt_process
+    visual_traits: "image printed in fugitive plant juice, pale organic pink or green stain, very low contrast and visibly bleached uneven margins"
+    typical_subjects: [botanical]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_altproc]
+  - id: photogram_rayograph
+    zh: 物影摄影
+    en: Photogram / rayograph
+    l1: photo_alt_process
+    visual_traits: "objects laid directly on sensitised paper leaving luminous white shadows on black, translucent overlaps and no lens perspective at all"
+    typical_subjects: [abstract, botanical]
+    niche: true
+    source_ids: [wiki_photoproc, vam_photoaz]
+  - id: cliche_verre
+    zh: 玻璃版画摄影
+    en: Cliché verre
+    l1: photo_alt_process
+    visual_traits: "hand-scratched drawing on a smoked glass plate printed photographically, needle-fine white lines in a sooty black field with smudged tonal wiping"
+    typical_subjects: [landscape, botanical]
+    niche: true
+    source_ids: [wiki_photoproc, wiki_printmaking]
+  - id: mordancage
+    zh: 腐蚀重塑印相
+    en: Mordançage
+    l1: photo_alt_process
+    visual_traits: "chemically lifted silver emulsion peeling off the paper in translucent veils, blistered drapery of tone and a decayed sculptural surface"
+    typical_subjects: [portrait, abstract]
+    niche: true
+    source_ids: [wiki_photoproc]
+  - id: chrysotype
+    zh: 金印相
+    en: Chrysotype
+    l1: photo_alt_process
+    visual_traits: "gold-toned contact print in violet-purple to rose hues, extremely fine matte detail and a delicate hand-coated paper edge"
+    typical_subjects: [botanical, portrait]
+    niche: true
+    source_ids: [wiki_photoproc]
+  - id: ziatype
+    zh: 齐亚印相
+    en: Ziatype
+    l1: photo_alt_process
+    visual_traits: "tunable palladium-family print with deliberately split warm-cool tonality, matte fibre detail and a controlled hand-brushed border"
+    typical_subjects: [landscape, still_life]
+    niche: true
+    source_ids: [wiki_photoproc]
+  - id: dye_transfer
+    zh: 染料转印
+    en: Dye transfer print
+    l1: photo_alt_process
+    visual_traits: "three separately registered dye matrices giving unusually saturated yet clean colour, deep neutral blacks and a smooth continuous surface"
+    typical_subjects: [product, landscape]
+    niche: true
+    source_ids: [wiki_photoproc, loc_photochrono]
+  - id: cibachrome
+    zh: 西霸彩色反转相纸
+    en: Cibachrome / Ilfochrome
+    l1: photo_alt_process
+    visual_traits: "dye-destruction print on a glossy polyester base with jewel-like saturated colour, razor detail and mirror-deep blacks"
+    typical_subjects: [landscape, product]
+    niche: true
+    source_ids: [wiki_photoproc]
+  - id: kodachrome_look
+    zh: 柯达克罗姆反转片
+    en: Kodachrome slide look
+    l1: photo_alt_process
+    visual_traits: "vintage reversal-slide palette with dense reds and cyan skies, fine tight grain, crisp contrast and a slightly nostalgic warm cast"
+    typical_subjects: [street, landscape]
+    niche: false
+    source_ids: [wiki_photoproc, curated]
+  - id: gum_over_platinum
+    zh: 胶铂叠印
+    en: Gum over platinum
+    l1: photo_alt_process
+    visual_traits: "cool platinum detail underneath warm hand-brushed gum pigment layers, dual texture of fibre and brush and a subtly colour-split tonality"
+    typical_subjects: [portrait, landscape]
+    niche: true
+    source_ids: [wiki_photoproc]
+
+  # ===== traditional_media · western wet and dry hand media =====
+  - id: oil_impasto
+    zh: 厚涂油画
+    en: Impasto oil painting
+    l1: traditional_media
+    visual_traits: "thick oil paint standing in ridges off the canvas, palette-knife facets catching raking light and visible bristle drag through the pigment"
+    typical_subjects: [portrait, landscape]
+    niche: false
+    source_ids: [wiki_movements, met_techniques]
+  - id: oil_glazing
+    zh: 古典油画罩染
+    en: Classical oil glazing
+    l1: traditional_media
+    visual_traits: "many transparent oil glazes over a monochrome underpainting, luminous depth in shadow, enamel-smooth surface and warm resinous tonality"
+    typical_subjects: [portrait, still_life]
+    niche: false
+    source_ids: [wiki_movements, met_techniques, curated]
+  - id: grisaille
+    zh: 灰调单色画
+    en: Grisaille
+    l1: traditional_media
+    visual_traits: "entirely grey monochrome modelling that imitates sculpture, cool neutral tonality and smooth blended form without any hue"
+    typical_subjects: [figure, still_life]
+    niche: true
+    source_ids: [pixiv_tags, curated]
+  - id: sfumato
+    zh: 晕涂法
+    en: Sfumato
+    l1: traditional_media
+    visual_traits: "edges dissolved into smoky gradation with no visible line anywhere, soft atmospheric veiling and imperceptible transitions between form and ground"
+    typical_subjects: [portrait]
+    niche: true
+    source_ids: [wiki_movements, curated]
+  - id: tenebrism
+    zh: 暗色调主义
+    en: Tenebrism
+    l1: traditional_media
+    visual_traits: "vast opaque darkness with a single shaft picking out flesh and fabric, abrupt light-to-black transition and theatrical painted chiaroscuro"
+    typical_subjects: [portrait, interior]
+    niche: false
+    source_ids: [wiki_movements]
+  - id: transparent_watercolour
+    zh: 透明水彩
+    en: Transparent watercolour
+    l1: traditional_media
+    visual_traits: "luminous transparent washes with paper white as the brightest value, granulating pigment pools, hard bloom edges and visible cold-press tooth"
+    typical_subjects: [landscape, botanical, portrait]
+    niche: false
+    source_ids: [graphicmama, nounproject, sagalino_kids, pixivision_color]
+  - id: wet_on_wet_bloom
+    zh: 湿画法水色扩散
+    en: Wet-on-wet watercolour bloom
+    l1: traditional_media
+    visual_traits: "pigment released into a soaked sheet so colour feathers outward in uncontrolled blooms, soft cauliflower edges and lost contours"
+    typical_subjects: [landscape, abstract]
+    niche: true
+    source_ids: [nounproject, curated]
+  - id: gouache_flat
+    zh: 不透明水粉
+    en: Flat gouache illustration
+    l1: traditional_media
+    visual_traits: "opaque matte gouache in even flat shapes, chalky velvet surface, crisp painted edges and a slightly desaturated mid-century palette"
+    typical_subjects: [children_book, everyday]
+    niche: false
+    source_ids: [graphicmama, sagalino_kids, nounproject]
+  - id: acrylic_pour
+    zh: 丙烯流体
+    en: Acrylic pour / fluid art
+    l1: traditional_media
+    visual_traits: "poured acrylic cells and lacing where pigments of different density push through each other, glossy marbled ribbons and no drawn line"
+    typical_subjects: [abstract]
+    niche: true
+    source_ids: [curated]
+  - id: tempera_hatching
+    zh: 蛋彩细密排线
+    en: Egg tempera with fine hatching
+    l1: traditional_media
+    visual_traits: "fast-drying tempera built from tiny parallel hatch strokes, dry matte luminosity, jewel colour on a gesso panel and gold-leaf accents"
+    typical_subjects: [portrait, religious]
+    niche: true
+    source_ids: [wiki_movements, met_techniques]
+  - id: fresco_mural
+    zh: 湿壁画
+    en: Fresco
+    l1: traditional_media
+    visual_traits: "pigment bound into lime plaster, chalky muted earth palette, hairline craquelure and giornate seams where each day's plaster joined"
+    typical_subjects: [figure, architecture]
+    niche: true
+    source_ids: [wiki_movements, met_techniques]
+  - id: encaustic
+    zh: 蜡画
+    en: Encaustic wax painting
+    l1: traditional_media
+    visual_traits: "pigment suspended in beeswax with a translucent milky depth, fused tool scars, scraped layers showing through and a soft satin surface"
+    typical_subjects: [abstract, portrait]
+    niche: true
+    source_ids: [met_techniques, curated]
+  - id: casein_milk_paint
+    zh: 酪素画
+    en: Casein painting
+    l1: traditional_media
+    visual_traits: "milk-protein binder giving a very matte chalky film, slightly brittle opaque strokes and muted earth colour with fast dry edges"
+    typical_subjects: [landscape, still_life]
+    niche: true
+    source_ids: [curated]
+  - id: palette_knife_landscape
+    zh: 刮刀风景
+    en: Palette-knife landscape
+    l1: traditional_media
+    visual_traits: "broad slabs of paint laid with a blade, scraped ridges and clean facets of colour describing terrain without any fine detail"
+    typical_subjects: [landscape]
+    niche: false
+    source_ids: [curated]
+  - id: alla_prima
+    zh: 一次性直接画法
+    en: Alla prima direct painting
+    l1: traditional_media
+    visual_traits: "wet-into-wet single-session brushwork, confident loaded strokes left unblended, visible under-colour dragging through and lively edge variety"
+    typical_subjects: [portrait, still_life]
+    niche: true
+    source_ids: [curated]
+  - id: graphite_realism
+    zh: 石墨写实素描
+    en: Graphite realism
+    l1: traditional_media
+    visual_traits: "smoothly blended graphite with a full silver-grey scale, burnished highlight, faint pencil sheen and paper tooth catching in the midtones"
+    typical_subjects: [portrait, product]
+    niche: false
+    source_ids: [nounproject, illustrators_com]
+  - id: charcoal_gestural
+    zh: 炭笔表现素描
+    en: Gestural charcoal drawing
+    l1: traditional_media
+    visual_traits: "soft black charcoal smudged by hand, dusty granular edges, aggressive gestural marks and lifted highlights rubbed back out of the dark"
+    typical_subjects: [figure, portrait]
+    niche: false
+    source_ids: [nounproject, illustrators_com]
+  - id: soft_pastel
+    zh: 色粉软蜡笔
+    en: Soft pastel
+    l1: traditional_media
+    visual_traits: "dry pigment dust sitting on a toothy ground, velvety blended colour, visible stick strokes and a powdery bloom at the edges"
+    typical_subjects: [portrait, landscape]
+    niche: false
+    source_ids: [nounproject, illustrators_com]
+  - id: oil_pastel
+    zh: 油画棒
+    en: Oil pastel
+    l1: traditional_media
+    visual_traits: "waxy saturated sticks pressed into thick opaque marks, scraped sgraffito lines through the colour and a buttery impasto surface"
+    typical_subjects: [landscape, everyday]
+    niche: false
+    source_ids: [curated]
+  - id: coloured_pencil_layered
+    zh: 彩铅叠色
+    en: Layered coloured pencil
+    l1: traditional_media
+    visual_traits: "many translucent pencil layers building dense saturated colour, fine directional stroke texture and paper grain still visible underneath"
+    typical_subjects: [botanical, animal, portrait]
+    niche: false
+    source_ids: [nounproject, illustrators_com]
+  - id: scratchboard
+    zh: 刮板画
+    en: Scratchboard / scraperboard
+    l1: traditional_media
+    visual_traits: "white lines cut out of a solid black clay-coated board, engraved-feeling hatching built by removal and stark reversed contrast"
+    typical_subjects: [animal, portrait]
+    niche: true
+    source_ids: [gnsi_scratch, illustrators_com]
+  - id: silverpoint
+    zh: 银尖笔素描
+    en: Silverpoint
+    l1: traditional_media
+    visual_traits: "faint grey metal stylus lines on a pale prepared ground, extremely delicate tonality that cannot be erased and a warm oxidised line colour"
+    typical_subjects: [portrait, botanical]
+    niche: true
+    source_ids: [met_techniques, curated]
+  - id: stipple_pen
+    zh: 点绘钢笔
+    en: Pen stippling
+    l1: traditional_media
+    visual_traits: "form built entirely from thousands of individual ink dots, density gradients instead of lines and a fine granular monochrome texture"
+    typical_subjects: [scientific, botanical]
+    niche: true
+    source_ids: [illustrators_com, curated]
+  - id: crosshatch_ink
+    zh: 交叉排线钢笔
+    en: Cross-hatched pen and ink
+    l1: traditional_media
+    visual_traits: "overlapping sets of parallel ink lines at changing angles building tone, crisp nib weight variation and pure black on paper white"
+    typical_subjects: [architecture, figure]
+    niche: false
+    source_ids: [illustrators_com, nounproject]
+  - id: ballpoint_sketch
+    zh: 圆珠笔速写
+    en: Ballpoint pen sketch
+    l1: traditional_media
+    visual_traits: "cheap ballpoint blue-black accumulating in oily patches, hesitant construction lines left visible and slightly blotchy stroke ends"
+    typical_subjects: [everyday, portrait]
+    niche: true
+    source_ids: [curated]
+  - id: chalk_street_pavement
+    zh: 粉笔地画
+    en: Pavement chalk art
+    l1: traditional_media
+    visual_traits: "dry chalk on rough asphalt, dusty pastel colour broken by the ground texture, anamorphic perspective and soft crumbly edges"
+    typical_subjects: [illusion, figure]
+    niche: true
+    source_ids: [curated]
+  - id: airbrush_illustration
+    zh: 喷枪插画
+    en: Airbrush illustration
+    l1: traditional_media
+    visual_traits: "sprayed gradients with no visible stroke, hard masked edges against airbrushed softness and a glossy hyper-smooth 1980s commercial finish"
+    typical_subjects: [product, portrait, vehicle]
+    niche: true
+    source_ids: [illustrators_com, curated]
+  - id: sumi_brush_western
+    zh: 西式笔刷水墨
+    en: Western brush-and-ink illustration
+    l1: traditional_media
+    visual_traits: "loaded sable brush making swelling and tapering black strokes on bristol, dry-brush texture at the tail and confident calligraphic economy"
+    typical_subjects: [figure, animal]
+    niche: false
+    source_ids: [illustrators_com, curated]
+  - id: sgraffito_surface
+    zh: 刮除法
+    en: Sgraffito
+    l1: traditional_media
+    visual_traits: "top layer scratched away to expose a contrasting colour beneath, incised linear drawing and a rough tactile scraped surface"
+    typical_subjects: [abstract, figure]
+    niche: true
+    source_ids: [met_techniques, curated]
+  - id: trompe_loeil
+    zh: 错视画
+    en: Trompe-l'œil
+    l1: traditional_media
+    visual_traits: "painted illusion indistinguishable from a real object, faked cast shadows on the picture plane and simulated tape, wood grain and peeling paper"
+    typical_subjects: [still_life, architecture]
+    niche: true
+    source_ids: [wiki_movements]
+# __APPEND__

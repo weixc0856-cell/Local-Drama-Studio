@@ -1,0 +1,630 @@
+# ==============================================================================
+# HAND-AUTHORED taxonomy additions (never overwritten by research merges)
+#
+# Merged by scripts/merge_style_research.py AFTER the research files, so any id here
+# wins over a generated entry of the same name. No `generated:` marker by design:
+# test_adding_a_style_needs_data_only and the merge rule both treat these as authored.
+#
+# Scope (2026-11-23 gap fill, user P0): pixel/voxel, experimental, crossed 2.5D,
+# aesthetic bundles, 3D stylized, craft object, printmaking, typography/editorial,
+# industrial/mechanical, game art — plus the L3 subjects those styles need.
+#
+# AUTHORING RULES
+#   * medium_style is the LEAD noun phrase: the prompt opens "A <medium_style> of …".
+#     Never put a comma clause in it.
+#   * color_texture is the material signature (rendered as a body sentence).
+#   * One primary medium per prompt. aesthetic_bundle entries carry their own medium,
+#     because the bundle is a mood, not a medium.
+#   * People subjects inherit the adult boundary from l3_subjects; do not restate it.
+# ==============================================================================
+
+l3_subjects:
+  wildlife_animal:
+    zh: 野生动物
+    en: Wild animal in habitat
+    kind: scenery
+    subject: "a wild animal standing alert in its habitat"
+    scene: "open terrain at the edge of a treeline"
+    composition: "centred telephoto framing, the animal sharp against a softly falling background"
+  botanical_specimen:
+    zh: 植物标本
+    en: Botanical specimen
+    kind: square
+    subject: "a detailed flowering branch with leaves and open blossoms"
+    scene: "on a plain pale ground"
+    composition: "single specimen centred, botanical-plate framing, full detail"
+  underwater_reef:
+    zh: 水下礁石
+    en: Underwater reef
+    kind: scenery
+    subject: "a coral reef wall with schooling fish"
+    scene: "clear blue water with shafts of sunlight"
+    composition: "wide underwater framing, depth falling into blue haze"
+  modern_interior:
+    zh: 现代室内
+    en: Modern interior
+    kind: scenery
+    subject: "a sunlit modern interior with a large window and clean surfaces"
+    scene: "a minimal room of timber, stone and glass"
+    composition: "wide interior view in one-point perspective, nothing cropped"
+  athlete_action:
+    zh: 成年运动员动作
+    en: Adult athlete in action
+    kind: people
+    subject: "an adult athlete caught mid-action, body at full extension"
+    scene: "an open training ground with a simple background"
+    composition: "dynamic low-angle frame, motion caught at its peak"
+    constraints: "an adult athlete aged eighteen or older, wearing a full athletic kit that covers the torso, no explicit genital display and no sexual acts"
+  mechanical_assembly:
+    zh: 精密机械总成
+    en: Precision mechanical assembly
+    kind: square
+    subject: "a precision mechanical assembly of machined metal parts, gears and a small turbine"
+    scene: "a seamless neutral studio backdrop"
+    composition: "three-quarter technical view with every part legible"
+  pattern_motifs:
+    zh: 平铺纹样母题
+    en: Repeating motif field
+    kind: square
+    subject: "repeating motifs covering the frame edge to edge, in a flat decorative arrangement"
+    scene: "one flat evenly lit plane with nothing behind the pattern"
+    composition: "flat orthographic view, motifs evenly distributed, no perspective"
+    constraints: "no lettering anywhere in the frame"
+  screen_mockup:
+    zh: 界面屏面
+    en: Interface screen
+    kind: square
+    subject: "a full-screen game interface with frames, stat bars and icon slots"
+    scene: "on a plain dark backdrop with the screen flat to the camera"
+    composition: "flat orthographic view of the whole interface, panels aligned to a grid"
+    constraints: "no readable body text, interface legible as layout only"
+  scientific_specimen:
+    zh: 科学样本
+    en: Scientific specimen
+    kind: square
+    subject: "a laboratory specimen under controlled imaging"
+    scene: "a clean laboratory set-up"
+    composition: "centred technical framing, measurement-friendly"
+
+l2_styles:
+  # ---------------------------------------------------------------- pixel / voxel
+  pixel_art_scene:
+    zh: 像素场景
+    en: 16-bit pixel-art scene
+    l1: pixel_voxel
+    medium_style: "16-bit pixel-art scene"
+    color_texture: "limited indexed palette, hard pixel edges, hand-placed dithering"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  voxel_world:
+    zh: 体素世界
+    en: Voxel diorama
+    l1: pixel_voxel
+    medium_style: "voxel diorama"
+    color_texture: "built from stacked cubes, cubic volumes, flat shading per face, visible grid structure"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  isometric_pixel_asset:
+    zh: 等距像素素材
+    en: Isometric pixel-art tile set
+    l1: pixel_voxel
+    medium_style: "isometric pixel-art tile set"
+    color_texture: "2:1 isometric grid, modular tiles, tight indexed palette"
+    subjects: [pattern_panel]
+    niche: false
+    source_ids: [curated]
+  pixel_character_sprite:
+    zh: 像素角色立绘
+    en: Pixel-art character sprite
+    l1: pixel_voxel
+    medium_style: "pixel-art character sprite"
+    color_texture: "readable silhouette, crisp pixel clusters, limited palette, single-pixel highlights"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  voxel_toy_render:
+    zh: 体素玩具渲染
+    en: Voxel toy render
+    l1: pixel_voxel
+    medium_style: "voxel toy render"
+    color_texture: "soft toy-scale lighting, rounded cubes, matte plastic shading, tiny scale feel"
+    subjects: [precision_camera]
+    niche: true
+    source_ids: [curated]
+  dithered_pixel_landscape:
+    zh: 抖动像素风景
+    en: Dithered pixel-art landscape
+    l1: pixel_voxel
+    medium_style: "dithered pixel-art landscape"
+    color_texture: "muted palette, ordered dithering gradients, banded skies, chunky terrain pixels"
+    subjects: [mountain_temple]
+    niche: true
+    source_ids: [curated]
+
+  # ---------------------------------------------------------------- experimental
+  flow_field_art:
+    zh: 流场艺术
+    en: Flow-field particle artwork
+    l1: experimental_gen
+    medium_style: "flow-field particle artwork"
+    color_texture: "thousands of fine traced lines, density as form, single-hue interference"
+    subjects: [pattern_panel]
+    niche: false
+    source_ids: [curated]
+  fractal_render:
+    zh: 分形渲染
+    en: Fractal render
+    l1: experimental_gen
+    medium_style: "self-similar fractal render"
+    color_texture: "deep recursion, detail at every scale, luminous filaments, iridescent gradient bands"
+    subjects: [mountain_temple]
+    niche: true
+    source_ids: [curated]
+  reaction_diffusion:
+    zh: 反应扩散纹理
+    en: Reaction-diffusion pattern
+    l1: experimental_gen
+    medium_style: "reaction-diffusion pattern"
+    color_texture: "grown from a chemical model, organic cells and stripes, no repetition, soft chemical gradients"
+    subjects: [pattern_panel]
+    niche: true
+    source_ids: [curated]
+  glitch_databend:
+    zh: 故障数据崩坏
+    en: Glitched databent image
+    l1: experimental_gen
+    medium_style: "databent image"
+    color_texture: "structural decode errors, smeared scanlines, displaced blocks, split colour channels"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  cfd_flow_visualisation:
+    zh: 流场可视化
+    en: Computational flow visualisation
+    l1: experimental_gen
+    medium_style: "computational flow visualisation"
+    color_texture: "streamlines and vorticity bands, false colour by velocity, scientific legibility"
+    subjects: [mechanical_assembly]
+    niche: true
+    source_ids: [curated]
+  pen_plotter_art:
+    zh: 绘图仪线条艺术
+    en: Pen-plotter line artwork
+    l1: experimental_gen
+    medium_style: "pen-plotter line artwork"
+    color_texture: "drawn by a machine, single-weight ink lines, visible hatch density, mechanical regularity"
+    subjects: [pattern_panel]
+    niche: true
+    source_ids: [curated]
+
+  # ---------------------------------------------------------------- crossed 2.5D
+  papercut_parallax:
+    zh: 纸艺视差层
+    en: Layered paper-cut diorama
+    l1: mixed_2_5d
+    medium_style: "layered paper-cut diorama"
+    color_texture: "lit from the front, cut paper edges with cast shadows, depth by stacked planes, flat matte stock"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  photo_collage_depth:
+    zh: 照片拼贴景深
+    en: Photographic collage in depth
+    l1: mixed_2_5d
+    medium_style: "photographic collage"
+    color_texture: "assembled in depth, torn print edges, mismatched grain between clippings, hard cutout shadows"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  popup_book_scene:
+    zh: 立体书场景
+    en: Pop-up book scene
+    l1: mixed_2_5d
+    medium_style: "pop-up book spread"
+    color_texture: "folded paper structures, crease lines, folded card, shallow real shadows on the page"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  layered_vector_depth:
+    zh: 分层矢量景深
+    en: Layered vector scene in depth
+    l1: mixed_2_5d
+    medium_style: "layered vector scene"
+    color_texture: "staged in depth, flat vector shapes at different levels, subtle drop shadows, clean edges"
+    subjects: [mountain_temple]
+    niche: true
+    source_ids: [curated]
+  mixed_medium_scrapbook:
+    zh: 混合媒介剪贴簿
+    en: Mixed-media scrapbook page
+    l1: mixed_2_5d
+    medium_style: "mixed-media scrapbook page"
+    color_texture: "torn paper, tape strips, ink handwriting, layered ephemera shadows"
+    subjects: [pattern_panel]
+    niche: true
+    source_ids: [curated]
+
+  # ---------------------------------------------------------------- aesthetic bundles
+  vaporwave:
+    zh: 蒸汽波
+    en: Vaporwave collage
+    l1: aesthetic_bundle
+    medium_style: "vaporwave collage"
+    color_texture: "built from 1990s consumer imagery, pink and cyan gradient grid, marble statue fragments, VHS artefacts, signage fragments"
+    subjects: [pattern_panel]
+    niche: false
+    source_ids: [curated]
+  cottagecore:
+    zh: 田园牧歌
+    en: Cottagecore photograph
+    l1: aesthetic_bundle
+    medium_style: "cottagecore lifestyle photograph"
+    color_texture: "soft natural linen, wildflowers, warm window light, gentle film grain"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  dark_academia:
+    zh: 暗黑学院
+    en: Dark-academia interior photograph
+    l1: aesthetic_bundle
+    medium_style: "dark-academia interior photograph"
+    color_texture: "aged books and wool, deep brown and bottle green, dim window light and dust motes"
+    subjects: [modern_interior]
+    niche: false
+    source_ids: [curated]
+  cyberpunk_neon:
+    zh: 赛博朋克霓虹
+    en: Cyberpunk night-city frame
+    l1: aesthetic_bundle
+    medium_style: "cyberpunk night-city frame"
+    color_texture: "saturated neon signage, wet reflective asphalt, holographic advertising haze"
+    subjects: [rainy_night_pair]
+    niche: false
+    source_ids: [curated]
+  steampunk_brass:
+    zh: 蒸汽朋克黄铜
+    en: Steampunk brass-and-copper scene
+    l1: aesthetic_bundle
+    medium_style: "steampunk scene"
+    color_texture: "brass and copper, riveted metal, pressure gauges, warm incandescent glow, soot and patina"
+    subjects: [mechanical_assembly]
+    niche: false
+    source_ids: [curated]
+  solarpunk_verdant:
+    zh: 太阳朋克绿意
+    en: Solarpunk verdant scene
+    l1: aesthetic_bundle
+    medium_style: "solarpunk scene"
+    color_texture: "technology woven into greenery, living walls, glass and timber, warm daylight, optimistic clean light"
+    subjects: [mountain_temple]
+    niche: true
+    source_ids: [curated]
+  gothic_romantic:
+    zh: 哥特浪漫
+    en: Gothic romance portrait
+    l1: aesthetic_bundle
+    medium_style: "gothic romance portrait"
+    color_texture: "low candlelight, deep velvet blacks, cold skin highlights, candle glow, lace and thorn"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  memphis_design:
+    zh: 孟菲斯设计
+    en: Memphis-style graphic composition
+    l1: aesthetic_bundle
+    medium_style: "Memphis-style graphic composition"
+    color_texture: "bold pastel geometry, squiggles and confetti shapes, black outlines on off-white"
+    subjects: [pattern_motifs]
+    niche: true
+    source_ids: [curated]
+
+  # ---------------------------------------------------------------- 3D stylized
+  low_poly_render:
+    zh: 低多边形渲染
+    en: Low-poly 3D render
+    l1: 3d_stylized
+    medium_style: "low-poly 3D render"
+    color_texture: "flat-shaded facets, visible triangular facets, minimal texture"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  cartoon_pbr_render:
+    zh: 卡通 PBR 渲染
+    en: Cartoon-shaded PBR render
+    l1: 3d_stylized
+    medium_style: "cartoon-shaded PBR render"
+    color_texture: "soft outline, broad smooth shading bands, subtle rim outline, clean stylised materials"
+    subjects: [precision_camera]
+    niche: false
+    source_ids: [curated]
+  isometric_room_render:
+    zh: 等距房间渲染
+    en: Isometric stylized room render
+    l1: 3d_stylized
+    medium_style: "isometric stylized room render"
+    color_texture: "viewed from above, chunky proportions, soft ambient occlusion, pastel materials"
+    subjects: [modern_interior]
+    niche: false
+    source_ids: [curated]
+  sticker_3d:
+    zh: 立体贴纸
+    en: Glossy 3D sticker
+    l1: 3d_stylized
+    medium_style: "glossy 3D sticker"
+    color_texture: "die-cut white border, thick plastic gloss, drop shadow, toy-like finish"
+    subjects: [precision_camera]
+    niche: true
+    source_ids: [curated]
+  gradient_mesh_3d:
+    zh: 渐变网格 3D
+    en: Gradient-mesh abstract 3D
+    l1: 3d_stylized
+    medium_style: "abstract 3D composition"
+    color_texture: "gradient-meshed forms, smooth iridescent gradients, chrome accents, floating primitive shapes"
+    subjects: [pattern_panel]
+    niche: true
+    source_ids: [curated]
+
+  # ---------------------------------------------------------------- craft object
+  needle_felt_sculpture:
+    zh: 羊毛毡雕塑
+    en: Needle-felted wool sculpture
+    l1: craft_object
+    medium_style: "needle-felted wool sculpture"
+    color_texture: "photographed close up, fibrous wool surface, visible needle marks, soft fuzz at the edges"
+    subjects: [precision_camera]
+    niche: false
+    source_ids: [curated]
+  papercraft_model:
+    zh: 纸模
+    en: Papercraft model
+    l1: craft_object
+    medium_style: "papercraft model"
+    color_texture: "folded from printed card, visible fold creases, printed tabs and glue seams, matte card stock"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  embroidered_hoop:
+    zh: 刺绣绷架
+    en: Embroidered hoop artwork
+    l1: craft_object
+    medium_style: "embroidered artwork"
+    color_texture: "stretched in a wooden hoop, raised thread texture, satin and French-knot stitches, linen ground"
+    subjects: [pattern_panel]
+    niche: false
+    source_ids: [curated]
+  miniature_diorama:
+    zh: 微缩场景
+    en: Miniature scale diorama
+    l1: craft_object
+    medium_style: "miniature scale-model diorama"
+    color_texture: "photographed with a macro lens, tiny hand-built detail, scale cues from everyday objects, shallow focus"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  glazed_ceramic:
+    zh: 陶瓷釉面
+    en: Glazed ceramic object
+    l1: craft_object
+    medium_style: "glazed ceramic object"
+    color_texture: "soft studio light, crazed glaze, thrown ridges, soft sheen and raw clay at the foot"
+    subjects: [precision_camera]
+    niche: true
+    source_ids: [curated]
+
+  # ---------------------------------------------------------------- printmaking
+  risograph_print:
+    zh: 孔版印刷
+    en: Risograph print
+    l1: printmaking
+    medium_style: "two-colour risograph print"
+    color_texture: "fluorescent soy ink, visible misregistration, coarse paper texture"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  screenprint_poster:
+    zh: 丝网印刷海报
+    en: Screen-printed poster
+    l1: printmaking
+    medium_style: "screen-printed poster"
+    color_texture: "flat spot inks, thick opaque ink edges, squeegee streaks, uncoated stock"
+    subjects: [bilingual_poster]
+    niche: false
+    source_ids: [curated]
+  linocut_print:
+    zh: 木刻版画
+    en: Linocut relief print
+    l1: printmaking
+    medium_style: "linocut relief print"
+    color_texture: "pulled by hand, carved gouge marks, uneven ink transfer, fibrous paper"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  mezzotint_print:
+    zh: 美柔汀版画
+    en: Mezzotint print
+    l1: printmaking
+    medium_style: "mezzotint print"
+    color_texture: "velvet darks, burnished highlights on a rocked ground, rich black falling to soft grey"
+    subjects: [portrait_halfbody]
+    niche: true
+    source_ids: [curated]
+  letterpress_type:
+    zh: 活字印刷
+    en: Letterpress type composition
+    l1: printmaking
+    medium_style: "letterpress composition"
+    color_texture: "in metal type, debossed impressions, ink squash at the edges, cotton paper"
+    subjects: [bilingual_poster]
+    niche: true
+    source_ids: [curated]
+
+  # ------------------------------------------------------- typography / editorial
+  editorial_magazine_spread:
+    zh: 杂志跨页版式
+    en: Editorial magazine spread
+    l1: graphic_design
+    medium_style: "editorial magazine spread"
+    color_texture: "on a strict type grid, generous white space, serif headline hierarchy, fine column rules"
+    subjects: [bilingual_poster]
+    niche: false
+    source_ids: [curated]
+  kinetic_type_poster:
+    zh: 动态字体海报
+    en: Kinetic typography poster
+    l1: graphic_design
+    medium_style: "kinetic typography poster"
+    color_texture: "type stretched into motion, layered overlaps, extreme scale contrast"
+    subjects: [bilingual_poster]
+    niche: false
+    source_ids: [curated]
+  bauhaus_grid_poster:
+    zh: 包豪斯网格海报
+    en: Bauhaus grid poster
+    l1: graphic_design
+    medium_style: "Bauhaus grid poster"
+    color_texture: "primary colours, circle-square-triangle geometry, red yellow and blue, heavy vertical type"
+    subjects: [bilingual_poster]
+    niche: false
+    source_ids: [curated]
+  retro_chinese_type_cover:
+    zh: 复古中文活字封面
+    en: Retro Chinese letterpress cover
+    l1: graphic_design
+    medium_style: "retro Chinese letterpress book cover"
+    color_texture: "vertical typesetting, doubled rules, two-colour red and black ink"
+    subjects: [bilingual_poster]
+    niche: false
+    source_ids: [curated]
+  book_jacket_design:
+    zh: 书籍封面设计
+    en: Book jacket design
+    l1: graphic_design
+    medium_style: "book jacket design"
+    color_texture: "one dominant image, matte stock, a single foil accent, disciplined type block"
+    subjects: [bilingual_poster]
+    niche: true
+    source_ids: [curated]
+  infographic_poster:
+    zh: 信息图表海报
+    en: Information-graphic poster
+    l1: graphic_design
+    medium_style: "information-graphic poster"
+    color_texture: "measured diagrams, precise flat diagrams, muted categorical palette, rule-lined labels"
+    subjects: [bilingual_poster]
+    niche: true
+    source_ids: [curated]
+
+  # ------------------------------------------------------- industrial / mechanical
+  industrial_product_render:
+    zh: 工业产品渲染
+    en: Photoreal industrial product render
+    l1: 3d_photoreal
+    medium_style: "photoreal industrial product render"
+    color_texture: "anodised aluminium, machined chamfers, studio HDRI reflections"
+    subjects: [mechanical_assembly]
+    niche: false
+    source_ids: [curated]
+  technical_cutaway:
+    zh: 机械剖视图
+    en: Technical cutaway illustration
+    l1: graphic_design
+    medium_style: "technical cutaway illustration"
+    color_texture: "sectioned housings, hatching and callout leaders, engineering clarity"
+    subjects: [mechanical_assembly]
+    niche: false
+    source_ids: [curated]
+  blueprint_drawing:
+    zh: 工程蓝图
+    en: Engineering blueprint
+    l1: graphic_design
+    medium_style: "engineering blueprint drawing"
+    color_texture: "blue ground, white orthographic linework, dimension lines and ticks"
+    subjects: [mechanical_assembly]
+    niche: false
+    source_ids: [curated]
+  exploded_view_render:
+    zh: 爆炸视图渲染
+    en: Exploded-view product render
+    l1: 3d_photoreal
+    medium_style: "exploded-view product render"
+    color_texture: "components separated along one axis, consistent PBR metal, clean backdrop"
+    subjects: [mechanical_assembly]
+    niche: false
+    source_ids: [curated]
+  machined_metal_macro:
+    zh: 精加工金属微距
+    en: Machined-metal macro photograph
+    l1: photoreal
+    medium_style: "macro photograph"
+    color_texture: "machined metal surfaces, tool marks and chamfer highlights, shallow focus, controlled specular"
+    subjects: [mechanical_assembly]
+    niche: false
+    source_ids: [curated]
+  wind_tunnel_smoke:
+    zh: 风洞烟线
+    en: Wind-tunnel smoke-flow photograph
+    l1: experimental_gen
+    medium_style: "wind-tunnel smoke-flow photograph"
+    color_texture: "laminar smoke lines over a model, high contrast, scientific clarity"
+    subjects: [mechanical_assembly]
+    niche: true
+    source_ids: [curated]
+
+  # ---------------------------------------------------------------- game art
+  game_key_art:
+    zh: 游戏主视觉
+    en: Game key art
+    l1: 2d_digital
+    medium_style: "game key art painting"
+    color_texture: "painted title-screen lighting, dramatic composition, hero scale and depth"
+    subjects: [portrait_halfbody]
+    niche: false
+    source_ids: [curated]
+  environment_concept_art:
+    zh: 场景概念设计
+    en: Environment concept art
+    l1: 2d_digital
+    medium_style: "environment concept-art painting"
+    color_texture: "loose painterly brushwork, clear value structure, atmospheric depth"
+    subjects: [mountain_temple]
+    niche: false
+    source_ids: [curated]
+  game_ui_hud:
+    zh: 游戏界面 HUD
+    en: Game HUD interface mock-up
+    l1: graphic_design
+    medium_style: "game HUD mock-up"
+    color_texture: "ornate frames, stat bars and icon slots, no readable body text"
+    subjects: [screen_mockup]
+    niche: false
+    source_ids: [curated]
+  character_turnaround:
+    zh: 角色三视图
+    en: Character turnaround sheet
+    l1: 2d_digital
+    medium_style: "character turnaround sheet"
+    color_texture: "on a neutral background, front side and back views, consistent proportions, flat colour"
+    subjects: [portrait_halfbody]
+    niche: true
+    source_ids: [curated]
+  game_item_icons:
+    zh: 游戏道具图标组
+    en: Game item icon set
+    l1: graphic_design
+    medium_style: "game item icon set"
+    color_texture: "laid out on a dark grid, bold silhouettes, one light source, exaggerated material cues"
+    subjects: [screen_mockup]
+    niche: true
+    source_ids: [curated]
+  isometric_game_world:
+    zh: 等距游戏世界
+    en: Isometric game world illustration
+    l1: 2d_digital
+    medium_style: "isometric game world illustration"
+    color_texture: "2:1 isometric projection, modular buildings, warm palette, crisp edges"
+    subjects: [mountain_temple]
+    niche: true
+    source_ids: [curated]

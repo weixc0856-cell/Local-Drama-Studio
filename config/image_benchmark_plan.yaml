@@ -1,0 +1,65 @@
+# ==============================================================================
+# Image Style Benchmark — execution plan (data only)
+#
+# Phases select from the taxonomy by filter; they never enumerate styles in code.
+# `select: {l1: all}` means every L2 style including niche ones. Execution cost is
+# controlled with images_per_style / seeds / --limit, NEVER by deleting categories.
+#
+# Engine is chosen per phase (or per style via `engines:` in the taxonomy). Prompts are
+# never shared across model architectures — each engine gets its own compiled prompt.
+# ==============================================================================
+
+phases:
+  # Compile-only smoke test: proves the taxonomy resolves before any GPU time is spent.
+  # Smoke: the chain proof, not Phase 1 data. One image per style, seven styles,
+  # never counted toward the four Phase-1 samples of a style.
+  - id: smoke
+    select: {l1: all}
+    engines: [z_image_turbo]
+    seeds: {A: 7101}
+    images_per_style: 1
+
+  # Phase 1 — breadth with variation. Four images per L2 style, every L1 medium,
+  # niche included: A typical / B subject swap / C framing register / D intensity.
+  # `variations` replaces images_per_style; see config/style_taxonomy/variations.yaml
+  # for what each letter rewrites. A pure seed swap is not allowed anywhere.
+  - id: phase1
+    select: {l1: all}
+    engines: [z_image_turbo]
+    seeds: {A: 7101, B: 7102, C: 7103, D: 7104, E: 7105, F: 7106}
+    variations: [A, B, C, D]
+    variation_set: phase1_four
+
+  # Phase 1b — same breadth on the secondary engine, for cross-model comparison.
+  # Only styles whose medium survives FLUX's prompt conventions; declared in taxonomy.
+  - id: phase1_flux
+    select: {l1: all}
+    engines: [flux3_klein]
+    seeds: {A: 7101}
+    images_per_style: 1
+
+  # Phase 2 — depth on the standard subject set A-E, two seeds for stability.
+  - id: phase2
+    select: {l1: all}
+    subjects: [portrait_halfbody, rainy_night_pair, precision_camera,
+               mountain_temple, bilingual_poster]
+    engines: [z_image_turbo]
+    seeds: {A: 7101, B: 7102}
+    images_per_style: 1
+
+  # Phase 2b — platform use cases: same style, different delivery framing.
+  - id: phase2_platform
+    select: {l1: all}
+    use_cases: [xhs_cover, douyin_cover, x_post, product_white]
+    engines: [z_image_turbo]
+    seeds: {A: 7101}
+    images_per_style: 1
+
+  # Phase 3 — capability stress. Unsupported capabilities are recorded as unsupported,
+  # never faked. See docs for the local capability inventory.
+  - id: phase3_typography
+    select: {l1: [graphic_design]}
+    use_cases: [poster]
+    engines: [z_image_turbo, flux3_klein]
+    seeds: {A: 7101, B: 7102}
+    images_per_style: 1

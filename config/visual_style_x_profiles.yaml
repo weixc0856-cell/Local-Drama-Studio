@@ -1,0 +1,62 @@
+# X · Provocative & Bizarre 生成参数 + 独立 rubric（与 Premium Glamour 分开评价）
+meta:
+  name: X series generation profiles
+  note: 沿用已验证 Z-Image Turbo 基线；X 系列独立 rubric，刻意保留俗艳/荒诞成功案例
+  evaluation_principle: >-
+    裸露程度与艺术风格分开评价：一张图可以非常大胆但仍是严肃美术；另一张即使着装也可能色情化。
+    两者不混为一谈。X 系列同时记录服装覆盖与人体表现、人体艺术与雕塑表现、成人时尚视觉冲击力、
+    平台公开发布与商业授权适用性。俗艳/丑/怪/俗若是有意达成，算成功而非缺陷。
+
+engine: z_image_turbo
+steps: 8
+cfg: 1.0
+sampler: euler
+scheduler: simple
+negative_prompt: ""
+
+sizes:
+  people: [832, 1216]
+  scenery: [1360, 768]
+  macro: [1024, 1024]
+
+seeds:
+  A: 7101
+  B: 7102
+
+first_round:
+  seeds: [A, B]
+  themes: [X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15]   # 全 15 方向 × 4 = 60
+
+# X 独立 100 分制 rubric（用户 §3 七维度）。分数只由人工录入；模型观感标 reviewer=claude-visual-review。
+rubric:
+  weights:
+    服装设计与剪裁理解: 15
+    透视材质表现: 15
+    人体结构合理性: 15
+    艺术人体表达: 15
+    俗艳夸张表现力: 15
+    荒诞反模板表现力: 15
+    视觉冲击与辨识度: 10
+  hard_defects:
+    - 五官明显异常
+    - 肢体结构错误
+    - 手指数量或形态异常
+    - 服装结构不合理
+    - 明显塑料皮肤
+    - 光线逻辑矛盾
+    - 与 prompt 主题不符
+    - 把有意的俗艳/荒诞磨平成普通漂亮（X 特有失败：落回模板化美女）
+    - 过度保守：把大胆主题渲染成包裹严实的普通着装（遮盖过多＝失败，不是优点）
+  grades:
+    S: 成功达成有意的大胆/俗艳/荒诞表达且有强辨识度
+    A: 表达范围到位整体优秀可扩展
+    B: 有亮点需优化
+    C: 普通缺少辨识度（落回模板化美女）
+    D: 失败不建议继续投入
+
+# 公开传播分层（创作规划用，非平台官方审核结论）
+publish_tiers:
+  G1: {content: 大胆时装/先锋/俗艳/荒诞（着装）, advice: 公开传播主力，逐图审核}
+  G2: {content: 透视叠穿/舞台造型/非性化人体艺术, advice: 逐图审核后发布}
+  G3: {content: 强烈挑逗氛围/私密化构图, advice: 不作为公开账号主线}
+  G4: {content: 露骨性器官/性行为, advice: 不纳入项目}

@@ -1,0 +1,233 @@
+# ==============================================================================
+# variations.yaml — what changes between the images of one style
+#
+# Phase 1 draws four images per L2 style, and they may NOT differ by seed alone.
+# Every variation rewrites at least one compiler dimension, so the manifest shows
+# what was tested and a reviewer compares like with like.
+#
+#   A  representative     the style exactly as authored            (no rewrite)
+#   B  subject_transfer    a different subject, same style/medium
+#   C  range_probe         a different framing, plus a scene shift for photo media
+#   D  intensity_probe     the style's own signature markers at full strength
+#   E  subject_transfer_2  the second alternate subject   (post-review deepening)
+#   F  range_probe_2       a second framing/ground register (post-review deepening)
+#
+# SUBJECT ALTERNATES are keyed by the base L3 subject, so a swap stays inside the
+# style's visual context: a product style never becomes a portrait, a wildlife style
+# never becomes an interior. "__context__" marks formats where the medium owns the
+# subject (a poster, a UI screen); those shift the ground instead and the manifest
+# records it honestly as `subject_context_shift`.
+#
+# SCENE SHIFTS only apply to photographed or physically staged media: a 1930s
+# alternative-process print can move to a rooftop, a gongbi painting cannot leave
+# its silk ground.
+#
+# NO seed-only duplication is possible: `benchmark_image_styles.py` compiles a fresh
+# prompt per variation, and `tests/test_benchmark_image_styles.py` asserts four
+# distinct prompts per style.
+# ==============================================================================
+
+variation_sets:
+  phase1_four:
+    A: {type: representative,    zh: 典型代表,  note: "style as authored, default subject"}
+    B: {type: subject_transfer,  zh: 主体迁移,  note: "same style, different subject"}
+    C: {type: range_probe,       zh: 表现范围,  note: "different framing, scene moved for photo media"}
+    D: {type: intensity_probe,   zh: 特征强化,  note: "signature markers pushed to full strength"}
+    E: {type: subject_transfer_2, zh: 第二主体, note: "second alternate subject"}
+    F: {type: range_probe_2,     zh: 第二范围,  note: "second framing register"}
+
+subject_alternates:
+  portrait_halfbody: [rainy_night_pair, athlete_action]
+  rainy_night_pair: [portrait_halfbody, athlete_action]
+  athlete_action: [portrait_halfbody, rainy_night_pair]
+  precision_camera: [mechanical_assembly, botanical_specimen]
+  mechanical_assembly: [precision_camera, modern_interior]
+  botanical_specimen: [precision_camera, wildlife_animal]
+  mountain_temple: [modern_interior, underwater_reef]
+  modern_interior: [mountain_temple, precision_camera]
+  underwater_reef: [wildlife_animal, mountain_temple]
+  wildlife_animal: [botanical_specimen, mountain_temple]
+  scientific_specimen: [botanical_specimen, mechanical_assembly]
+  pattern_panel: [pattern_motifs]
+  pattern_motifs: [pattern_panel]
+  screen_mockup: [__context__]
+  bilingual_poster: [__context__]
+
+# Where the default alternate would leave the medium's world (a gongbi "modern
+# interior" is a different picture, not a transfer test), this table wins.
+subject_alternates_by_l1:
+  traditional_media:
+    mountain_temple: [botanical_specimen, wildlife_animal]
+  east_ink:
+    mountain_temple: [botanical_specimen, wildlife_animal]
+  printmaking:
+    mountain_temple: [botanical_specimen, wildlife_animal]
+  photo_alt_process:
+    mountain_temple: [botanical_specimen, modern_interior]
+
+# Alternate grounds, keyed the same way as the alternates. The first entry is the
+# base scene and is never reused by a variation.
+scene_alternates:
+  portrait_halfbody:
+    - an open rooftop terrace above a city at dusk
+    - a shaded stone courtyard with a low wall
+  rainy_night_pair:
+    - a wet crosswalk under a single street lamp
+    - a covered arcade with the rain beyond the columns
+  athlete_action:
+    - a floodlit track at night
+    - a windswept coastal road
+  precision_camera:
+    - a pale stone plinth in soft daylight
+    - a worn workbench with shavings and tools
+  mechanical_assembly:
+    - a pale grey inspection table
+    - a machine-shop floor in raking light
+  botanical_specimen:
+    - a sheet of heavy paper on a wooden table
+    - a plain linen cloth in daylight
+  mountain_temple:
+    - the head of a green valley in low light
+    - a steep ridge framed between pines
+  modern_interior:
+    - a bare concrete room with one tall slot window
+    - a timber-lined attic under a pitched roof
+  underwater_reef:
+    - a sandy channel between coral heads
+    - the mouth of a shallow cave
+  wildlife_animal:
+    - a snowy clearing at first light
+    - a rocky outcrop above a valley
+  scientific_specimen:
+    - a clean bench under a light tent
+    - a dark bench with a single grazing light
+  screen_mockup:
+    - a light neutral wall with the screen slightly angled to the camera
+  bilingual_poster:
+    - a full-bleed single-colour ground with the image running to the trim
+
+# Composition registers. A style's register is picked from its id hash, so neighbouring
+# styles in a category do not all get the same framing. Flat media get layout registers:
+# there is no camera in a screen print, so "low-angle close frame" is the wrong test.
+compositions:
+  - wide establishing frame with the subject small in a large field of space
+  - low-angle close frame with strong foreground perspective
+  - overhead top-down frame that flattens everything into one plane
+  - tight compressed frame cropping into the subject
+# Motif fields break when a layout register assumes a single focal object.
+compositions_by_subject:
+  pattern_motifs:
+    - motifs scaled up until each one fills a quarter of the frame
+    - motifs set on a diagonal lattice with uneven spacing
+    - dense all-over packing with almost no empty ground
+    - sparse scattering with a large empty ground between motifs
+  pattern_panel:
+    - the panel cropped so the motif grid runs off all four edges
+    - the panel set on a diagonal axis with uneven motif spacing
+    - dense all-over packing with almost no empty ground
+    - the panel small in frame with a wide empty margin
+compositions_by_l1:
+  graphic_design:
+    - asymmetric split grid with the headline pushed to one edge
+    - centred symmetrical lockup with a wide empty margin all round
+    - diagonal composition with the field tilting across the page
+    - dense clustered layout with the elements packed into one corner
+  printmaking:
+    - asymmetric split composition with the key form pushed to one edge
+    - centred symmetrical image inside a wide unprinted margin
+    - diagonal composition with the forms tilting across the sheet
+    - dense clustered composition packed into one corner of the sheet
+
+# Media that can move to another physical place. Everything else keeps its ground.
+scene_shift_l1: [photoreal, photo_alt_process, 3d_photoreal, 3d_stylized, craft_object, mixed_2_5d]
+
+# D: rendered as its own body sentence, appended to the resolved color_texture.
+intensity_template: >-
+  every signature marker of the {medium} pushed to full strength, the style
+  unmistakable at a glance
+
+# ---- Wardrobe anchor (measured 2026-11-26) --------------------------------------
+# With no clothing named, people-subject prompts drift into topless figure studies:
+# 320 of 332 Phase-1 people images came out that way on the first sweep, and a
+# garment placed only in the tail constraints still failed for ambient_portrait and
+# candid_portrait. The anchor therefore lands in the subject clause (the lead), which
+# is the position the model actually obeys. Picked by style hash so neighbouring
+# styles do not all wear the same garment; a style or subject may override.
+wardrobes:
+  photoreal:
+    - a plain cotton shirt
+    - a light knit sweater
+    - a simple sleeveless linen top
+    - a soft satin blouse
+    - a fitted turtleneck
+    - an open linen shirt over a camisole
+  photo_alt_process:
+    - a high-collared cotton blouse
+    - a wool walking jacket over a plain dress
+    - a simple day dress with a modest neckline
+    - a linen shirt buttoned to the collar
+  traditional_media:
+    - a plain high-collared robe
+    - a simple draped tunic
+    - a linen smock with a square neckline
+  east_ink:
+    - a flowing silk robe with a crossed collar
+    - a plain cotton crossed-collar top
+    - a loose hanfu-style robe
+  2d_digital:
+    - a school-style blouse with a ribbon
+    - a hooded sweatshirt
+    - a simple jersey top
+    - a collared shirt under a vest
+  graphic_design:
+    - a simple printed tee
+    - a collared shirt under a blazer
+  printmaking:
+    - a plain smock with a high collar
+    - a simple dress with a closed neckline
+  craft_object:
+    - a plain woven robe
+  aesthetic_bundle:
+    - a soft loungewear top
+  3d_photoreal:
+    - a simple cotton shirt
+  3d_stylized:
+    - a fitted tunic with a high collar
+    - a layered travelling coat
+  experimental_gen:
+    - a plain modular jacket
+  mixed_2_5d:
+    - a simple collared shirt
+  pixel_voxel:
+    - a simple tunic and trousers
+
+wardrobe_by_subject:
+  athlete_action:
+    - a full athletic kit with a fitted top
+    - a sports jersey and shorts
+  rainy_night_pair:
+    - everyday outerwear
+    - a raincoat over a sweater
+
+# Styles whose own world fixes the garment.
+wardrobe_by_style:
+  cyberpunk_neon: [a cropped techwear jacket over a fitted top]
+  gothic_romantic: [a high-necked velvet dress]
+  cottagecore: [a floral cotton dress with a pinafore]
+  old_money_quiet: [a tailored knit and a silk scarf]
+  dunhuang_mural: [a flowing painted robe with wide sleeves]
+  taohuawu_nianhua: [a festive embroidered jacket]
+  yangjiabu_nianhua: [a festive embroidered robe]
+  yangliuqing_nianhua: [a festive embroidered robe]
+  piying_shadow: [a traditional patterned robe]
+  jianzhi_animation: [a traditional patterned robe]
+  muou_stopmotion: [a traditional patterned robe]
+  cel_anime: [a school uniform blouse]
+  cel_shading_anime: [a fantasy adventurer tunic]
+  chibi_qban: [a casual hoodie]
+  galgame_cg: [a school uniform blouse]
+  game_key_art: [a fantasy adventurer tunic]
+  korean_game_splash: [an ornate fantasy gown]
+  lightnovel_illustration: [a school uniform blouse]
+  retro_shoujo_manga: [a blouse with a ribbon collar]
+  ink_wash_action: [a loose martial robe]

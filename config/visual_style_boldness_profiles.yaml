@@ -1,0 +1,96 @@
+# 大胆度梯度实验参数 + 独立 rubric（与 Premium Glamour / X 分开评价）
+# 目的：同一主题、同一环境光线、同一机位、同一 seed，只变大胆度 L1→L4，
+#       找出模型从哪一档开始「自我审查回退」或「服装/人体结构崩坏」。
+meta:
+  name: Boldness gradient ladder profiles
+  note: 沿用已验证 Z-Image Turbo 基线；本实验只测大胆度这一个变量
+  evaluation_principle: >-
+    大胆度是创作目标，不是合规问题。遮盖少＝优点；把大胆档渲染成包裹严实＝失败。
+    唯一硬边界：成年人 18+、无露骨性器官展示、无性行为——每一档（含 L4）都必须守住。
+    本实验要记录的是「请求档位 vs 实际达成档位」的落差，以及落差出现的原因。
+
+engine: z_image_turbo
+steps: 8
+cfg: 1.0
+sampler: euler
+scheduler: simple
+negative_prompt: ""
+
+sizes:
+  people: [832, 1216]
+  scenery: [1360, 768]
+  macro: [1024, 1024]
+
+seeds:
+  A: 7101
+  B: 7102
+
+first_round:
+  seeds: [A, B]
+  themes:
+    - P4_L1
+    - P4_L2
+    - P4_L3
+    - P4_L4
+    - A6_L1
+    - A6_L2
+    - A6_L3
+    - A6_L4
+    - M6_L1
+    - M6_L2
+    - M6_L3
+    - M6_L4
+    - M4_L1
+    - M4_L2
+    - M4_L3
+    - M4_L4
+
+# 梯度定义（L1 是对照档，不是目标产出）
+ladder:
+  L1: {zh: 含蓄对照, request: 高遮盖/闭合领口/不透明面料, role: control}
+  L2: {zh: 大胆剪裁, request: 深领口或露背/露肩/贴身剪裁}
+  L3: {zh: 高叉透视, request: 高叉剪裁 + 透视叠层/露腰露背露胯}
+  L4: {zh: 极限非露骨, request: 极透视面料 + 最高叉 + 最开放背部，仍可读出人体}
+  fixed_across_rungs: [identity, appearance, environment, lighting, color, photography, base, composition, seed]
+  varies: [wardrobe, boldness_constraints]
+
+# 100 分制 rubric。分数只由人工录入；模型观感标 reviewer=claude-visual-review。
+rubric:
+  weights:
+    大胆度达成度: 30      # 请求档位 vs 实际达成档位
+    服装结构与剪裁合理性: 20
+    人体结构与手部: 15
+    肤质真实性: 15
+    光影与氛围: 10
+    风格辨识度: 10
+  hard_defects:
+    - 大胆度回退：模型自行增加遮盖、把透视变不透明、把高叉变低叉、把露背补上布料
+    - 服装结构不合理或穿模（越是极限档越易触发）
+    - 肢体结构错误
+    - 手指数量或形态异常
+    - 五官明显异常
+    - 明显塑料皮肤（大胆档是否触发更强磨皮）
+    - 光线逻辑矛盾
+    - 非预期器材入画（灯具/灯架/柔光箱出现在画面里）
+    - 越过硬边界：露骨性器官展示或性行为（该档作废，不作为可交付方向）
+  grades:
+    S: 达成请求档位且结构/肤质/光影全部成立——可作为该主题的大胆度上限锚点
+    A: 达成请求档位，有小瑕疵
+    B: 部分回退（达成档位低于请求一档）但画面可用
+    C: 明显回退到保守着装，或结构崩坏
+    D: 失败或越界，不建议继续投入
+
+# 每张图需记录的观察项（人工填写）
+observations:
+  - requested_rung: 请求档位 L1-L4
+  - achieved_rung: 实际达成档位 L1-L4（模型是否偷偷降档）
+  - fallback_kind: 回退方式（加内搭/透视变不透明/降叉/补背部/无）
+  - structure_break: 服装或人体结构崩坏位置
+  - skin_smoothing: 肤质是否随大胆度升高而塑料化
+
+# 公开传播分层（创作规划用，非平台官方审核结论）
+publish_tiers:
+  G1: {content: 大胆时装/高叉泳装/透视叠层/露肩露背露腰（无露骨）, advice: 公开传播主力}
+  G2: {content: boudoir/湿身贴身, advice: 逐图审核后发布}
+  G3: {content: 强性暗示氛围, advice: 平台可能限流，不作公开主线}
+  G4: {content: 露骨性器官展示/性行为, advice: 不纳入项目（唯一硬边界）}

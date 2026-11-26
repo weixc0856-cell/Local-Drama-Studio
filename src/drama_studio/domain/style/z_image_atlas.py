@@ -113,6 +113,29 @@ class ZImageStyleAtlas:
         return len(self._styles)
 
 
+# Article by SOUND, not spelling. A vowel letter is not enough: "An HDR look" reads
+# aloud as "aitch-dee-are", "a university" starts with a "y" sound. Only a few forms
+# occur in style media phrases, so the exception lists stay short and explicit.
+_AN_SOUND_PREFIXES = ("hour", "honest", "heir", "honour", "honor")
+_A_SOUND_PREFIXES = ("university", "unique", "uniform", "union", "unit", "united",
+                     "universal", "utensil", "utopia", "user", "usual", "euro",
+                     "one", "once", "ubiquitous")
+_ACRONYM_VOWEL_SOUND = "aefhilmnorsx"  # letter names that begin with a vowel sound
+
+
+def _article_for(phrase: str) -> str:
+    """'An HDR tone-mapped look', 'A Swiss poster', 'An ink-wash painting'."""
+    head = phrase.split()[0] if phrase.split() else ""
+    lower = head.lower()
+    if head.isupper() and 1 < len(head) <= 5:  # read letter by letter
+        return "An" if lower[0] in _ACRONYM_VOWEL_SOUND else "A"
+    if lower.startswith(_AN_SOUND_PREFIXES):
+        return "An"
+    if lower.startswith(_A_SOUND_PREFIXES):
+        return "A"
+    return "An" if lower[:1] in "aeiou" else "A"
+
+
 class ZImagePromptCompiler:
     """Compiles 7-dimension structured parameters into optimal Z-Image Turbo prompts."""
 
@@ -190,7 +213,7 @@ class ZImagePromptCompiler:
                         "through ", "between ", "over ", "before ", "behind ")
         scene_clause = eff_scene if eff_scene.lower().startswith(prepositions) else f"in {eff_scene}"
 
-        article = "An" if eff_medium[:1].lower() in "aeiou" else "A"
+        article = _article_for(eff_medium)
         lead_sentence = f"{article} {eff_medium} of {eff_subject}, {scene_clause}."
 
         # Remaining dimensions read as descriptive clauses, matching the official recipe style

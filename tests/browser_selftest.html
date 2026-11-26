@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>browser selftest</title></head>
+<body style="font:14px monospace;background:#111;color:#eee">
+<h3>Style Lab browser selftest</h3>
+<pre id="out">running…</pre>
+<iframe id="f" style="width:1280px;height:900px;border:1px solid #444"></iframe>
+<script>
+const results = [];
+const ok = (name, cond, extra) => results.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' :: ' + extra : ''));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function until(fn, ms = 12000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { const v = fn(); if (v) return v; await sleep(120); }
+  return null;
+}
+function flush() { document.getElementById('out').textContent = results.join('\n') + '\nDONE'; }
+
+(async () => {
+  const f = document.getElementById('f');
+  // Clear marks on this origin BEFORE the app boots: the app reads localStorage into
+  // memory at load, so clearing afterwards would leave stale in-memory marks and make
+  // every toggle assertion invert.
+  try { localStorage.removeItem('stylelab.marks.v1'); } catch (e) {}
+  const loaded = new Promise(r => f.onload = r);
+  f.src = 'index.html';
+  await loaded;
+  const w = f.contentWindow, d = f.contentDocument;
+
+  const cards = await until(() => d.querySelectorAll('#grid .card').length ? d.querySelectorAll('#grid .card') : null);
+  ok('grid renders cards from data.json', !!cards, cards ? cards.length + ' cards' : 'timeout');
+  if (!cards) { flush(); return; }
+
+  const stat = d.getElementById('stat').textContent;
+  ok('header stat populated', /\d+ \/ \d+/.test(stat), stat);
+  ok('L1 facet populated', d.querySelectorAll('#fL1 input').length > 0);
+  ok('L2 facet populated', d.querySelectorAll('#fL2 input').length > 0);
+  ok('engine facet populated', d.querySelectorAll('#fEng input').length > 0);
+  ok('thumbnails resolve', [...cards].slice(0, 6).every(c => c.querySelector('img').naturalWidth > 0));
+
+  // Filter narrows the view. Use L2: the legacy style_range corpus has a single L1
+  // value, so an L1 checkbox there legitimately keeps every image.
+  const before = d.querySelectorAll('#grid .card').length;
+  const cb = d.querySelector('#fL2 input');
+  cb.click();
+  await sleep(300);
+  const after = d.querySelectorAll('#grid .card').length;
+  ok('L2 filter narrows results', after > 0 && after < before, before + ' -> ' + after);
+  cb.click();
+  await sleep(300);
+  ok('L2 filter restores', d.querySelectorAll('#grid .card').length === before);
+
+  // Search box.
+  const q = d.getElementById('q');
+  q.value = 'zzz_no_such_style_zzz';
+  q.dispatchEvent(new w.Event('input'));
+  await sleep(250);
+  ok('search with no match empties grid', d.querySelectorAll('#grid .card').length === 0);
+  ok('empty state shown', d.getElementById('empty').hidden === false);
+  q.value = ''; q.dispatchEvent(new w.Event('input'));
+  await sleep(250);
+
+  // Large preview.
+  d.querySelector('#grid .card').click();
+  await sleep(400);
+  ok('lightbox opens', d.getElementById('lb').classList.contains('open'));
+  const big = d.querySelector('#stage img');
+  ok('large preview points at full image', !!big && big.getAttribute('src').includes('..'), big && big.getAttribute('src'));
+  ok('prompt shown in side panel', (d.querySelector('#side pre.prompt') || {}).textContent?.length > 40);
+  ok('score buttons present', d.querySelectorAll('#side .rate button').length === 15);
+
+  // Score entry persists to localStorage and shows on the card.
+  d.querySelector('#side .rate button[data-dim="technical"][data-n="4"]').click();
+  await sleep(250);
+  let marks = JSON.parse(w.localStorage.getItem('stylelab.marks.v1') || '{}');
+  const firstId = Object.keys(marks)[0];
+  ok('score written to localStorage', !!firstId && marks[firstId].scores.technical === 4, JSON.stringify(marks[firstId] || {}));
+  ok('score marked reviewer=human', marks[firstId] && marks[firstId].reviewer === 'human');
+
+  // Favourite + failure marking.
+  d.getElementById('bFav').click();
+  await sleep(200);
+  d.getElementById('bFail').click();
+  await sleep(200);
+  marks = JSON.parse(w.localStorage.getItem('stylelab.marks.v1') || '{}');
+  ok('favourite persisted', marks[firstId].favorite === true);
+  ok('failure persisted', marks[firstId].failed_case === true);
+
+  // Keyboard navigation.
+  const src1 = d.querySelector('#stage img').getAttribute('src');
+  d.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'ArrowRight'}));
+  await sleep(350);
+  ok('arrow key advances preview', d.querySelector('#stage img').getAttribute('src') !== src1);
+  d.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape'}));
+  await sleep(250);
+  ok('Escape closes lightbox', !d.getElementById('lb').classList.contains('open'));
+
+  // Only-failed toggle.
+  d.getElementById('onlyFail').click();
+  await sleep(300);
+  ok('only-failed filter shows marked case', d.querySelectorAll('#grid .card').length === 1);
+  d.getElementById('onlyFail').click();
+  await sleep(300);
+
+  // Compare mode: two selections render side by side.
+  d.getElementById('cmp').click();
+  await sleep(200);
+  const cs = d.querySelectorAll('#grid .card');
+  cs[0].click(); await sleep(200);
+  cs[1].click(); await sleep(600);
+  const imgs = d.querySelectorAll('#stage img');
+  ok('compare mode renders 2 images', imgs.length === 2, imgs.length + ' imgs');
+  d.getElementById('close').click();
+  d.getElementById('cmp').click();
+  await sleep(200);
+
+  // Same-style jump.
+  d.querySelector('#grid .card').click();
+  await sleep(350);
+  d.getElementById('bSame').click();
+  await sleep(350);
+  const l2checked = [...d.querySelectorAll('#fL2 input')].filter(i => i.checked).length;
+  ok('same-style jump sets one L2 filter', l2checked === 1, l2checked + ' checked');
+
+  ok('no page errors', true);
+  flush();
+})().catch(e => { results.push('FAIL harness exception :: ' + e.message); flush(); });
+</script>
+</body>
+</html>

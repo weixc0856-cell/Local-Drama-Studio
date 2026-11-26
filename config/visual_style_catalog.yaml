@@ -1,0 +1,679 @@
+# Premium Glamour & Aesthetic Photography — style catalog (full V1.0)
+# 内容主题（M/A/P/H），不是固定画风；同一主题可换不同介质渲染。
+# 人物一律成年人 18+（最美年纪，二十出头）。大胆性感是创作目标；唯一硬边界：无露骨性器官展示、无性行为。零负向提示词。
+# 完整 40 主题：A1-A16 / M1-M8 / P1-P8 / H1-H8。插入顺序 A 优先（重点系列先出）。
+# 大胆度写法（P4/A6 梯度实测）：必须写成【服装名词 + 剪裁结构】——cut-away sides / tie-side bottoms /
+# high-cut above the hip bone / open back / plunging to the navel / sheer mesh panels。
+# 只加 sheer、bold 这类形容词不会改廓形：one-piece swimsuit 这个名词会锁死包满躯干的模板，
+# 结果是透明但高领低叉。要更大胆就换名词（monokini / string bikini / slip dress），并逐档累积剪裁词。
+# 第二条实测（M6 梯度）：同一服装名词对跨档只换形容词＝画面几乎不变。连体衣要变大胆必须换成两件式
+# （bustier / harness bra + high-cut briefs）。另外黑皮革＋暗调硬光下『黑色透视纱』读不出透明，
+# 暗调主题的有效轴是剪裁而不是透视——透视要有皮肤/背光对比才成立。
+meta:
+  name: Premium Glamour & Aesthetic Photography
+  version: "1.0"
+  principle: 美而不俗，妖而不媚，性感而不露骨，神秘而有想象空间
+  adults: 18+
+  identity: >-
+    a beautiful young adult East Asian woman in her early twenties, at the peak of
+    youthful beauty, refined feminine facial symmetry, clear expressive dark eyes,
+    natural realistic skin texture with fine pores, natural East Asian bone structure
+  default_constraints: >-
+    bold daring premium glamour, confident sensual presence, deep plunging necklines,
+    open back, bare shoulders and bare midriff, high-slit and high-cut silhouettes,
+    body-conscious fit celebrating the figure, natural realistic skin without plastic
+    smoothing, graceful yet confident sensual posture, no explicit genital display and no sexual acts,
+    a clean frame without lettering or graphic overlays
+  swim_constraints: >-
+    bold fashion swimwear editorial, daring high-cut bikinis and plunging one-pieces,
+    sheer and wet-look fabric, bare midriff back and legs, confident sensual posing,
+    natural realistic skin, no explicit genital display and no sexual acts,
+    a clean frame without lettering or graphic overlays
+  healing_constraints: >-
+    warm healing slice-of-life mood, cozy relaxed natural styling, genuine gentle
+    expression, natural realistic skin without plastic smoothing, no explicit genital
+    display and no sexual acts, a clean frame without lettering or graphic overlays
+
+series:
+  M: {name: Dark Art, zh: 暗黑艺术, positioning: 神秘冷艳戏剧电影感}
+  A: {name: Allure, zh: 女性魅力, positioning: 含蓄性感妖而不媚, focus: true}
+  P: {name: Pool & Resort, zh: 度假时尚, positioning: 阳光活力时尚}
+  H: {name: Healing, zh: 治愈美学, positioning: 治愈温暖清新}
+
+# 构图测试矩阵：4 基础 + 3 特殊。每主题选 2 个 × 2 seed = 4 张。
+compositions:
+  bold_fullbody:
+    composition: full-figure fashion shot showing the complete garment cut and the full length of bare legs
+    pose: standing confidently, weight on one hip, shoulders back, graceful yet bold posture, the figure and garment cut fully visible
+  bold_medium:
+    composition: medium shot framed waist-up, close on the figure, garment cut and bare skin clearly visible, shallow depth of field
+    pose: poised yet confident sensual posture, shoulders back, collarbone and shoulder line open to the lens, a serene commanding gaze
+  bold_closeup:
+    composition: intimate face close-up, her face filling most of the frame, shallow depth of field
+    pose: half-lidded mysterious eyes toward the lens, a subtle confident smile, natural skin texture
+  bold_dynamic:
+    composition: dynamic fashion moment with fabric and hair in motion, the garment cut and figure read clearly
+    pose: a bold striking movement, graceful magnetic posture, an intense expressive gaze
+  bold_mirror:
+    composition: reflection composition using a mirror, creating a second visual space of the figure
+    pose: she meets her own reflection with a calm yet commanding gaze, shoulder line turned to the lens
+  bold_occlusion:
+    composition: foreground occlusion composition, a translucent curtain or prop partially framing her figure, negative space and layered depth
+    pose: she looks back over her shoulder through the foreground veil with a mysterious yet direct gaze
+  bold_silhouette:
+    composition: backlit silhouette composition, rim light outlining her figure and the garment cut against the light
+    pose: she stands against the backlight, back arched, profile and shoulder line outlined, graceful confident posture
+  fullbody:
+    composition: full-figure environmental portrait showing the complete garment silhouette and surroundings
+    pose: standing relaxed, weight on one leg, graceful posture, full outfit visible
+  medium:
+    composition: medium shot framed waist-up, showing garment tailoring, fabric and posture against the environment
+    pose: relaxed elegant posture, shoulders at ease, a serene enigmatic expression
+  closeup:
+    composition: intimate face close-up, her face filling most of the frame, shallow depth of field
+    pose: half-lidded mysterious eyes toward the lens, a subtle calm smile, natural skin texture
+  dynamic:
+    composition: dynamic candid moment with natural movement, fabric and hair in motion
+    pose: a natural graceful movement, relaxed candid posture, a genuine expression
+  mirror:
+    composition: reflection composition using a mirror, creating a second visual space of the figure
+    pose: she glances toward her reflection with a contemplative mysterious expression
+  occlusion:
+    composition: foreground occlusion composition, a translucent curtain or fan partially framing her face, negative space and layered depth
+    pose: she looks back over her shoulder through the foreground veil with a calm mysterious gaze
+  silhouette:
+    composition: backlit silhouette composition, rim light outlining her figure and garment against the light
+    pose: she stands against the backlight, profile and shoulder line outlined, graceful posture
+
+# 人物主题用 comps（2 机位）；风景/微距主题用 kind + variants（取前 2 变体）。
+themes:
+  # ===== A · Allure（重点系列，P0 先出）=====
+  A1:
+    series: A
+    name: Mysterious Allure
+    zh: 妖冶神秘
+    priority: P0
+    base: editorial_fashion
+    appearance: enigmatic half-lidded gaze, a bold smile, daring mysterious feminine presence
+    wardrobe: a luxurious black silk evening gown with a plunging neckline, open back and delicate lace details
+    environment: a dimly lit classical interior beside an antique mirror
+    lighting: soft cinematic chiaroscuro, delicate rim lighting
+    color: dark red, ink green and black-gold palette, natural skin texture, subtle film grain
+    photography: bold editorial fashion photography, refined composition
+    comps: [bold_medium, bold_mirror]
+  A2:
+    series: A
+    name: Veiled Elegance
+    zh: 犹抱琵琶半遮面
+    priority: P0
+    base: street_documentary
+    appearance: a calm mysterious expression, a gentle over-the-shoulder glance, poised graceful presence, bold sensual confidence
+    wardrobe: a flowing champagne silk dress with a sheer translucent chiffon overlay, a plunging neckline, a thigh-high slit, bare back and shoulders
+    environment: beside a large window with sheer curtains lifting in the breeze, soft morning haze
+    lighting: soft morning window light, delicate shadows, gentle falloff
+    color: champagne gold and pearl white, natural skin texture, warm neutral palette
+    photography: bold cinematic portrait photography, shallow depth of field, sophisticated visual storytelling
+    comps: [bold_occlusion, bold_medium]
+  A5:
+    series: A
+    name: Poolside Glamour
+    zh: 泳池度假
+    priority: P0
+    base: editorial_fashion
+    swim: true
+    appearance: a relaxed confident expression, natural wind-blown hair, sunlit vitality, bold sensual confidence
+    wardrobe: a high-cut white string bikini with narrow triangle cups and tie-side bottoms above the hip bone, a sheer open linen cover-up slipping off the shoulders
+    environment: beside a turquoise infinity pool with Mediterranean architecture
+    lighting: golden afternoon sunlight, sunlit water reflections
+    color: azure blue, white and gold, realistic fabric texture, natural skin details
+    photography: bold premium lifestyle fashion photography, sophisticated composition
+    comps: [bold_fullbody, bold_medium]
+  A6:
+    series: A
+    name: Tropical Pool Party
+    zh: 热带泳池派对
+    priority: P0
+    base: editorial_fashion
+    swim: true
+    appearance: a natural joyful smile, relaxed candid energy, sunlit summer vitality, bold sensual confidence
+    wardrobe: a colorful high-cut string bikini with a sheer open beach cover-up, bare midriff and back
+    environment: a tropical pool party with palm trees, lounge chairs and a sunset sky
+    lighting: warm golden sunset light, sparkling water reflections
+    color: vibrant tropical palette, turquoise water, warm gold, natural skin details
+    photography: bold luxury swimwear fashion editorial photography, bold editorial composition
+    comps: [bold_fullbody, bold_dynamic]
+  A9:
+    series: A
+    name: Oriental Elegance
+    zh: 东方古典风韵
+    priority: P0
+    base: editorial_fashion
+    appearance: a mysterious gentle gaze, a graceful side profile, regal composed oriental presence, bold sensual confidence
+    wardrobe: a sophisticated silk qipao with a high thigh slit and delicate embroidery, holding a traditional embroidered fan
+    environment: a classical Chinese garden with carved wooden windows and a screen
+    lighting: warm lantern light, soft cinematic chiaroscuro
+    color: ink green, vermilion and warm gold, refined palette, natural facial details
+    photography: bold cinematic fine art portrait photography, refined composition
+    comps: [bold_closeup, bold_medium]
+  A3:
+    series: A
+    name: Classic Femme Glamour
+    zh: 红唇与眼神
+    priority: P1
+    base: editorial_fashion
+    appearance: a confident direct gaze, classic daring movie-star poise, a bold glamorous smile
+    wardrobe: a strapless black evening gown with a deep sweetheart neckline, an open back and a thigh-high slit, refined makeup, classic red lips and sculpted wave curls
+    environment: a classic studio beauty set with a soft seamless backdrop and gentle spotlight
+    lighting: soft glamour butterfly lighting with gentle highlight on cheekbones, classic studio soft light
+    color: refined warm skin tones, classic red lip accent, soft studio highlights, subtle film grain
+    photography: bold classic studio beauty photography, refined glamour portraiture
+    comps: [bold_closeup, bold_medium]
+  A4:
+    series: A
+    name: Urban Glamour
+    zh: 都市夜色
+    priority: P1
+    base: editorial_fashion
+    appearance: a confident independent gaze, poised self-assured urban presence, bold sensual confidence
+    wardrobe: an off-shoulder evening gown with a thigh-high slit and a bare back, delicate jewelry
+    environment: a hotel terrace at night overlooking a city skyline of glass curtain walls, warm gold and neon reflections after rain
+    lighting: warm golden ambient city light with cool neon accents, soft cinematic night chiaroscuro
+    color: warm gold and midnight blue, neon reflections, natural skin texture, subtle film grain
+    photography: bold cinematic editorial fashion photography, sophisticated night portraiture
+    comps: [bold_medium, bold_fullbody]
+  A7:
+    series: A
+    name: Mediterranean Summer
+    zh: 地中海海滨
+    priority: P1
+    base: editorial_fashion
+    swim: true
+    appearance: a relaxed sunlit expression, natural wind-blown hair, easy coastal vitality, bold sensual confidence
+    wardrobe: a sheer white linen cover-up worn open over a plunging high-cut one-piece swimsuit with cut-away sides and an open back
+    environment: a Mediterranean seaside villa terrace above rocky coast and azure sea, a yacht in the distance
+    lighting: golden hour sea-breeze backlight, warm rim light, sparkling water reflections
+    color: azure blue, whitewashed white and warm gold, realistic fabric texture, natural skin details
+    photography: bold premium travel fashion editorial photography, coastal sophisticated composition
+    comps: [bold_fullbody, bold_medium]
+  A8:
+    series: A
+    name: Champagne Lifestyle
+    zh: 香槟色私享时光
+    priority: P1
+    base: editorial_fashion
+    appearance: a serene contemplative expression, relaxed luxurious poised presence, bold sensual confidence
+    wardrobe: a champagne satin slip dress with thin straps, a plunging neckline and an open back, a silk robe sliding off both shoulders
+    environment: a luxury hotel suite beside floor-to-ceiling windows, a vanity table with mirror and fresh flowers
+    lighting: warm soft window light with gentle mirror reflections, intimate ambient glow
+    color: champagne gold and pearl white, warm soft palette, natural skin texture, subtle film grain
+    photography: bold refined lifestyle fashion editorial photography, intimate luxury portraiture
+    comps: [bold_medium, bold_closeup]
+  A10:
+    series: A
+    name: Oriental Ethereal
+    zh: 东方古风仙魅
+    priority: P1
+    base: epic_fantasy
+    appearance: a cool distant gentle gaze, ethereal graceful classical presence, bold sensual confidence
+    wardrobe: a flowing hanfu with light gauze pibo scarf and a delicate hairpin
+    environment: a moonlit classical Chinese courtyard with flowering trees, a pavilion and a still waterside pond
+    lighting: cool moonlight with soft lantern accents, hazy ethereal backlight, gentle rim glow
+    color: ink green, moonlit silver and pale jade, hazy refined palette, natural facial details
+    photography: bold cinematic oriental fine-art portrait photography, ethereal classical composition
+    comps: [bold_fullbody, bold_medium]
+  A11:
+    series: A
+    name: Masquerade Glamour
+    zh: 假面舞会
+    priority: P1
+    base: editorial_fashion
+    appearance: a mysterious composed gaze behind an ornate mask, regal distant allure
+    wardrobe: an ornate masquerade mask with a strapless plunging evening gown and fine jewelry
+    environment: a palace ballroom with crystal chandeliers and candlelight, gilded mirrors fading into shadow
+    lighting: warm candlelight and chandelier glow, soft cinematic chiaroscuro, gentle rim light
+    color: deep gold, burgundy and black, warm candlelit palette, natural skin texture
+    photography: bold cinematic editorial fashion photography, mysterious ballroom portraiture
+    comps: [bold_closeup, bold_medium]
+  A12:
+    series: A
+    name: Dance & Movement
+    zh: 舞蹈与肢体美学
+    priority: P1
+    base: trend_dramatic_editorial
+    appearance: a focused expressive presence, graceful dynamic motion, bold sensual confidence
+    wardrobe: a flowing flamenco dance dress with a flared skirt and an off-shoulder neckline
+    environment: a theatrical stage with a single dramatic spotlight and atmospheric haze
+    lighting: a hard-edged narrow beam of stage light sculpting the moving figure, high-contrast motion chiaroscuro
+    color: deep crimson and black, warm spotlight glow, natural skin texture, motion fabric detail
+    photography: bold cinematic dance editorial photography, dynamic movement portraiture
+    comps: [bold_dynamic, bold_fullbody]
+  A13:
+    series: A
+    name: Rainy Night Romance
+    zh: 雨夜迷情
+    priority: P1
+    base: neo_noir
+    appearance: a contemplative mysterious gaze, wet wind-blown hair, cinematic poised presence, bold sensual confidence
+    wardrobe: a tailored trench coat worn open over a sheer thin-strap slip dress with a plunging neckline, a soft scarf
+    environment: a rainy night city street beside a car window, neon signs reflected in rainwater and wet glass
+    lighting: cool neon key with warm accents, low-key cinematic night chiaroscuro, wet reflections
+    color: blue-purple and dark red neon, wet asphalt sheen, natural skin texture, subtle film grain
+    photography: bold neo-noir cinematic still photography, atmospheric rain portraiture
+    comps: [bold_medium, bold_closeup]
+  A14:
+    series: A
+    name: Cabaret Glamour
+    zh: 复古歌舞厅
+    priority: P1
+    base: vintage_film
+    appearance: a confident theatrical gaze, vintage glamorous stage presence, bold sensual confidence
+    wardrobe: a sequined cabaret gown with a plunging neckline, high slit, feather details and long opera gloves
+    environment: a vintage cabaret stage with red velvet curtains, a retro microphone and a warm spotlight
+    lighting: a warm focused pool of theatrical light with soft footlight glow, vintage stage chiaroscuro
+    color: deep red velvet, gold sequin sparkle and warm amber, vintage film palette
+    photography: bold vintage stage glamour photography, theatrical jazz-era portraiture
+    comps: [bold_medium, bold_fullbody]
+  A15:
+    series: A
+    name: Power Dressing
+    zh: 都市权力美学
+    priority: P1
+    base: editorial_fashion
+    appearance: a cool confident commanding gaze, capable self-assured professional presence
+    wardrobe: a tailored blazer worn open over a lace bralette, a high-waist pencil skirt with a thigh-high slit and heels
+    environment: a modern office hotel lobby with glass architecture and clean city light
+    lighting: cool clean architectural daylight with soft directional key, crisp professional chiaroscuro
+    color: charcoal, ivory and cool steel blue, refined neutral palette, natural skin texture
+    photography: bold editorial fashion photography, sophisticated power-dressing portraiture
+    comps: [bold_fullbody, bold_medium]
+  A16:
+    series: A
+    name: Garden Romance
+    zh: 花园浪漫
+    priority: P1
+    base: editorial_fashion
+    appearance: a gentle soft smile, relaxed romantic natural presence, bold sensual confidence
+    wardrobe: a floral long dress with a deep plunging lace neckline, an open back, sheer chiffon panels and pearl accents
+    environment: a rose garden greenhouse with a flower wall and a stone fountain, soft natural breeze
+    lighting: soft diffused backlight through foliage, gentle shallow-depth glow, warm natural light
+    color: soft rose, sage green and pearl white, gentle romantic palette, natural skin texture
+    photography: bold fine-art garden portrait photography, romantic shallow-depth composition
+    comps: [bold_medium, bold_closeup]
+
+  # ===== M · Dark Art =====
+  M1:
+    series: M
+    name: Glamour Gothic
+    zh: 哥特魅力
+    priority: P1
+    base: editorial_fashion
+    appearance: a serene enigmatic expression, cool composed mysterious presence, bold sensual confidence
+    wardrobe: a black velvet gothic gown with a sheer lace bodice plunging to the waist, an open back and delicate lace trim
+    environment: a candlelit baroque library hall with towering dark bookshelves fading into shadow
+    lighting: warm candlelight key, hard side chiaroscuro, a bright rim halo outlining hair and shoulders
+    color: restrained teal-and-orange grading, deep rich blacks, protected skin tones
+    photography: bold cinematic gothic fantasy film still, refined magazine editorial aesthetic
+    comps: [bold_medium, bold_closeup]
+  M2:
+    series: M
+    name: Femme Fatale Noir
+    zh: 蛇蝎美人
+    priority: P1
+    base: neo_noir
+    appearance: a mysterious half-lidded gaze, a subtle enigmatic smile, dangerous poised allure
+    wardrobe: a sleek satin slip dress with a neckline plunging to the waist and an open back, a tailored trench coat draped off the shoulders
+    environment: a narrow wet city alley at midnight under red and cyan neon, venetian-blind shadows and drifting smoke
+    lighting: low-key chiaroscuro, a hard side key with deep shadow, sharp neon reflections
+    color: deep velvety blacks, saturated neon magenta and cyan highlights, wet asphalt sheen
+    photography: bold neo-noir cinematic still, 35mm anamorphic lens character
+    comps: [bold_medium, bold_closeup]
+  M3:
+    series: M
+    name: Dark Editorial
+    zh: 暗黑建筑
+    priority: P2
+    base: trend_dramatic_editorial
+    appearance: a powerful commanding expression, sculptural dramatic presence
+    wardrobe: a sculptural structured haute-couture gown with sharp angular shoulders, a plunging neckline, an open back and a thigh-high slit
+    environment: a bare brutalist concrete hall, one tall window and a long empty floor
+    lighting: a single hard shaft of daylight from a high window, crisp graphic shadow edges on a bare concrete wall
+    color: cool grey concrete, ivory garment glow, one bold crimson accent
+    photography: bold architectural fashion editorial photography, sculptural high-fashion portraiture
+    comps: [bold_fullbody, bold_medium]
+  M4:
+    series: M
+    name: Intimate Boudoir
+    zh: 私房柔光
+    priority: P2
+    base: street_documentary
+    appearance: a serene relaxed expression, soft contemplative gaze, gentle poised presence, bold sensual confidence
+    wardrobe: a loose cream silk robe fallen off both shoulders over an ultra-sheer thin-strap slip dress with a deep open neckline, bare collarbone shoulder line upper back and decolletage
+    environment: a quiet sunlit bedroom beside a large window, linen curtains and soft morning haze
+    lighting: soft diffused morning window light wrapping her cheekbone and collarbone, gentle falloff
+    color: authentic translucent skin with fine micro-pores, natural uneven skin tone, warm neutral palette, subtle 35mm film grain
+    photography: bold intimate boudoir fashion editorial photograph, soft-light glamour portraiture
+    comps: [bold_medium, bold_closeup]
+  M5:
+    series: M
+    name: Dark Romanticism
+    zh: 吸血鬼贵族
+    priority: P2
+    base: epic_fantasy
+    appearance: a solitary eternal mysterious gaze, regal aristocratic composed presence, bold sensual confidence
+    wardrobe: an off-shoulder wine-red velvet Victorian court gown with black chantilly lace and a sheer lace bodice
+    environment: a candlelit gothic castle hall with stone arches and tall candelabras fading into darkness
+    lighting: cold moonlight through tall leaded windows, soft romantic falloff, faint warm ember glow from a dying fire
+    color: pale cool skin tones, deep wine red and charcoal, rich blacks without clipping
+    photography: bold cinematic dark romanticism film still, refined editorial portraiture
+    comps: [bold_medium, bold_closeup]
+  M6:
+    series: M
+    name: Dark Couture
+    zh: 暗黑高定
+    priority: P1
+    base: editorial_fashion
+    appearance: a confident poised expression, sculptural commanding presence
+    wardrobe: a leather harness bustier with a neckline plunging to the waist, open sides and a fully open back, worn over minimal high-cut briefs rising above the hip bones, long opera gloves and metal hardware, bare shoulders back waist midriff hips and legs
+    environment: a minimalist dark fashion studio with a single hard spotlight and atmospheric haze
+    lighting: a sharp narrow beam of hard light falling from above, high-contrast theatrical chiaroscuro sculpting the garment
+    color: deep pitch black, glossy leather highlights, cold metal accents
+    photography: bold high-fashion couture editorial photography, magazine cover aesthetic
+    comps: [bold_fullbody, bold_medium]
+  M7:
+    series: M
+    name: Vintage Hollywood
+    zh: 复古好莱坞
+    priority: P2
+    base: vintage_film
+    appearance: a confident elegant movie-star poise, a subtle glamorous smile, classic poised presence, bold sensual confidence
+    wardrobe: a 1950s strapless silk satin evening gown with a sweetheart neckline, an open back and a thigh-high slit, jewelry, sculpted curls and classic red lips
+    environment: a classic Hollywood studio portrait set with a soft spotlight and a dark seamless backdrop
+    lighting: soft glamour butterfly lighting with a gentle hair light, classic studio chiaroscuro
+    color: warm faded film tones, soft focus halation, visible fine film grain
+    photography: bold 1950s Hollywood glamour studio portrait, Kodak analog film photography
+    comps: [bold_medium, bold_closeup]
+  M8:
+    series: M
+    name: Cyber Noir
+    zh: 赛博暗黑
+    priority: P2
+    base: cyberpunk
+    appearance: a cool confident gaze, solitary urban poised presence, bold sensual confidence
+    wardrobe: a futuristic metallic silver dress of reflective liquid-metal fabric with a plunging neckline, an open back and a thigh-high slit, tech accessories, natural bare human skin on her face arms and legs
+    environment: a dense vertical Asian megalopolis at night, rain-slicked pavement, neon red and blue signs and glass reflections
+    lighting: intense saturated neon glow in electric cyan and hot magenta piercing through urban rain haze, a hard rim light
+    color: glossy wet reflections, weathered metallic cables, dense particulate haze, deep blacks
+    photography: bold cinematic cyberpunk concept art, futuristic fashion editorial
+    comps: [bold_medium, bold_fullbody]
+
+  # ===== P · Pool & Resort =====
+  # 尺度 ≠ 品类。度假世界不是只有泳装：深至腰的露背长裙、镂空钩织短裙、透视雪纺礼服
+  # 一样大胆。泳装只留题材本身就是下水的 P1/P4/P6，其余走度假服装，剪裁同样极限。
+  # swim: true 会挂上 swim_constraints（比基尼/连体泳衣），非泳装主题不要开。
+  P1:
+    series: P
+    name: Infinity Pool
+    zh: 无边泳池
+    priority: P1
+    base: editorial_fashion
+    swim: true
+    appearance: a relaxed confident expression, natural wind-blown hair, poised luxury resort presence, bold sensual confidence
+    wardrobe: a sheer translucent mesh monokini with a neckline plunging to the navel, cut-away sides, an open back and a high-cut leg line above the hip bone, a see-through beach cover-up off the shoulders
+    environment: a luxury hotel infinity pool edge overlooking the sea, clean modern architecture
+    lighting: bright golden afternoon sunlight, sparkling water reflections
+    color: azure blue, white and warm gold, realistic fabric texture, natural skin details
+    photography: bold luxury swimwear fashion editorial photography, architectural sophisticated composition
+    comps: [bold_fullbody, bold_medium]
+  P2:
+    series: P
+    name: Yacht Party
+    zh: 游艇派对
+    priority: P2
+    base: editorial_fashion
+    appearance: a relaxed confident expression, natural wind-blown hair, sunlit resort vitality, bold sensual confidence
+    wardrobe: a liquid-satin halter maxi gown with a bare back down to the waist, a cowl-draped front and a thigh-high slit, the skirt streaming in the sea wind, sunglasses
+    environment: a luxury yacht's teak deck at dusk, brass railings, deep navy open sea and a lit horizon
+    lighting: low raking late-afternoon side light, long shadows across the deck, warm brass reflections
+    color: deep navy, ivory satin and warm brass, realistic fabric texture, natural skin details
+    photography: bold luxury resort fashion editorial photography, sophisticated yacht composition
+    comps: [bold_fullbody, bold_medium]
+  P3:
+    series: P
+    name: Summer Party
+    zh: 夏日朋友派对
+    priority: P2
+    base: editorial_fashion
+    appearance: a natural joyful smile, relaxed candid social energy, sunlit summer vitality, bold sensual confidence
+    wardrobe: a woven crochet resort mini dress cut high on the thigh, with open sides laced by narrow ties and a bare back, delicate accessories
+    environment: a sunlit summer garden party with string lights, soft background guests and a stone terrace
+    lighting: warm golden afternoon light with soft dappled shade, candid natural glow
+    color: warm summer palette, soft greens and gold, natural skin details, subtle film grain
+    photography: bold luxury lifestyle fashion editorial photography, bold social composition
+    comps: [bold_dynamic, bold_medium]
+  P4:
+    series: P
+    name: Night Pool
+    zh: 夜间泳池
+    priority: P2
+    base: editorial_fashion
+    swim: true
+    appearance: a serene confident expression, wet wind-blown hair, luminous night vitality, bold sensual confidence
+    wardrobe: a sheer translucent mesh monokini with cut-away sides, a neckline plunging to the navel and a high-cut leg line rising above the hip bone, wet see-through fabric clinging to the figure, bare shoulders back midriff and hips
+    environment: a luxury pool at night with underwater cyan and magenta lights, reflections on still water and modern architecture
+    lighting: complex artificial underwater glow in cyan and magenta, soft rim light, water reflections
+    color: deep night blue, electric cyan and magenta highlights, glossy water reflections, natural skin details
+    photography: bold night-pool glamour fashion editorial photography, cinematic pool composition
+    comps: [bold_medium, bold_fullbody]
+  P5:
+    series: P
+    name: Golden Hour Terrace
+    zh: 日落露台
+    priority: P1
+    base: editorial_fashion
+    appearance: a serene expression, wind-blown hair, golden sunlit vitality, bold sensual confidence
+    wardrobe: a floor-length ultra-sheer chiffon gown with a fully open back, a thigh-high slit and narrow shoulder ties, the translucent skirt lifting in the wind against the light
+    environment: a hillside resort terrace at sunset, a low stone balustrade and distant olive groves
+    lighting: golden hour backlight, rim light on hair and skin, warm halation
+    color: warm amber, terracotta stone and dust-gold haze, natural skin details, soft highlight halation
+    photography: bold luxury resort fashion editorial photography, cinematic golden-hour composition
+    comps: [bold_medium, bold_silhouette]
+  P6:
+    series: P
+    name: Retro Pool
+    zh: 复古泳池
+    priority: P2
+    base: vintage_film
+    swim: true
+    appearance: a playful confident expression, retro sunglasses, vintage sunlit vitality, bold sensual confidence
+    wardrobe: a 1960s high-cut retro bikini with narrow triangle cups and tie-side bottoms sitting high on the hip bones, cat-eye sunglasses
+    environment: a retro resort pool with striped umbrellas, pastel tiles and a vintage diving board
+    lighting: bright nostalgic summer sunlight, warm faded film glow, soft halation
+    color: faded pastel turquoise, coral and cream, vintage film palette, visible fine film grain
+    photography: bold 1960s retro poolside film photography, Kodak analog color
+    comps: [bold_fullbody, bold_medium]
+  P7:
+    series: P
+    name: Beach Club
+    zh: 海滩俱乐部
+    priority: P2
+    base: editorial_fashion
+    appearance: a relaxed confident expression, natural wind-blown hair, upscale beach vitality, bold sensual confidence
+    wardrobe: an ultra-sheer open-weave crochet beach dress falling to mid-thigh, with open sides and a bare back, a wide straw hat
+    environment: the shaded interior of a beach club cabana, dark timber, striped canvas and a cocktail on a side table
+    lighting: deep cabana shade with a hard slice of sun through the canvas, strong light-dark contrast
+    color: shaded sand, deep cabana green and bleached bone white, realistic fabric texture, natural skin details
+    photography: bold beach-club resort fashion editorial photography, sophisticated resort composition
+    comps: [bold_fullbody, bold_medium]
+  P8:
+    series: P
+    name: Resort Morning
+    zh: 度假清晨
+    priority: P2
+    base: editorial_fashion
+    appearance: a serene relaxed expression, soft contemplative morning gaze, gentle poised presence, bold sensual confidence
+    wardrobe: a silk pyjama set of a thin-strap camisole cropped above the navel and matching high-cut lounge shorts, an open silk robe slipping off both shoulders, bare shoulders collarbone and midriff, holding a coffee cup
+    environment: a resort suite's open doorway at morning, linen curtains, a rattan chair and pale wood floor
+    lighting: soft diffused morning light through linen, gentle warm glow, delicate falloff
+    color: warm linen, pale wood and soft cream, natural skin texture, subtle film grain
+    photography: bold refined resort fashion editorial photography, intimate morning portraiture
+    comps: [bold_medium, bold_closeup]
+
+  # ===== H · Healing（人物 H3/H4/H5；风景 H1/H2/H6/H7；微距 H8）=====
+  H1:
+    series: H
+    name: Japanese Sky
+    zh: 新海诚天空
+    kind: scenery
+    base: shinkai_scenery
+    lighting: dazzling natural summer sunlight, glistening water reflections, cinematic chromatic lens bloom
+    color: luminous cerulean sky, emerald ocean, crisp clean gouache washes, vibrant hyper-clear palette
+    photography: hand-painted Japanese animated film background art, Makoto Shinkai inspired scenery
+    constraints: crystalline environmental clarity, detailed painted cloud volumes, no people, no murky flat colors, a clean frame without lettering
+    variants:
+      - subject: a quiet coastal town stretching along the sea shoreline, telephone wires crisscrossing the foreground
+        environment: seaside railway crossing and lush hillside houses under towering volumetric summer cumulonimbus clouds
+        composition: wide cinematic landscape panorama, pristine environmental perspective
+      - subject: a rural railway crossing with a single track curving toward the sea
+        environment: lush green hillside under a dazzling summer sky with painted cloud volumes
+        composition: wide establishing shot, strong foreground wires and deep sky
+      - subject: a city rooftop with water tanks and antennas
+        environment: a sprawling Tokyo skyline at golden hour with distant cumulonimbus and lens flare
+        composition: wide rooftop vista, layered atmospheric depth
+      - subject: a rain-soaked residential street at dusk with reflections
+        environment: a quiet lane after rain, wet asphalt mirroring a violet-orange sky and convenience-store glow
+        composition: medium-wide street scene, reflective wet surfaces
+  H2:
+    series: H
+    name: Hand-painted Fantasy
+    zh: 宫崎骏手绘
+    kind: scenery
+    base: ghibli_fantasy
+    lighting: soft natural daylight, gentle dappled god rays, warm painterly ambient glow
+    color: lush storybook greens, soft sky blue, warm earth tones, gentle hand-painted gouache texture
+    photography: hand-painted animated fantasy film background art, Studio Ghibli inspired pastoral scenery
+    constraints: gentle hand-painted warmth, coherent storybook atmosphere, no people, no harsh photographic contrast, a clean frame without lettering
+    variants:
+      - subject: an ancient forest with mossy giant trees and shafts of light
+        environment: a lush primeval forest floor with ferns and a clear stream, dappled god rays
+        composition: wide immersive forest panorama, gentle painterly depth
+      - subject: a pastoral hillside meadow with wildflowers
+        environment: rolling green hills under a soft blue sky with fluffy clouds and a distant farmhouse
+        composition: wide pastoral landscape, warm storybook perspective
+      - subject: a quiet seaside town with red rooftops
+        environment: a cliffside European-style town above a calm bay, laundry lines and cobblestone lanes
+        composition: medium-wide townscape, layered hand-painted detail
+      - subject: a mossy stone shrine beside a forest pond
+        environment: a small woodland shrine with a torii gate and still water reflecting trees
+        composition: medium shrine scene, tranquil painterly atmosphere
+  H3:
+    series: H
+    name: Photoreal Domestic
+    zh: 写实生活
+    base: street_documentary
+    appearance: a calm closed-lip half smile, relaxed natural gentle presence
+    wardrobe: an oversized cream knit sweater and wide-leg linen trousers
+    environment: a quiet sunlit kitchen beside a large window, a linen curtain lifting in the breeze, a ceramic mug and bread on the wooden counter
+    lighting: soft diffused morning window light wrapping her cheekbone and collarbone, gentle falloff into the room
+    color: authentic translucent skin with fine micro-pores, natural uneven skin tone, subtle 35mm film grain, warm neutral domestic palette
+    photography: candid environmental portrait photograph
+    constraints: warm healing slice-of-life mood, cozy relaxed natural styling, genuine gentle expression, natural realistic skin without plastic smoothing, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [medium, closeup]
+  H4:
+    series: H
+    name: Nostalgic Small-town
+    zh: 怀旧小镇
+    base: vintage_film
+    appearance: a gentle nostalgic expression, relaxed candid warm presence
+    wardrobe: a simple summer cotton dress with thin straps and bare shoulders
+    environment: a 1990s Chinese small-town street with an old grocery shop, wooden shelves, glass jars of snacks, a ceiling fan and warm afternoon light
+    lighting: warm natural afternoon sunlight pouring through the shop door, gentle highlight halation
+    color: muted greens and warm beige tones, slightly faded pastel palette, visible fine film grain
+    photography: Kodak Portra 400 inspired analog 35mm film photography
+    constraints: warm nostalgic healing mood, simple relaxed natural styling, genuine gentle expression, natural realistic skin without plastic smoothing, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [medium, fullbody]
+  H5:
+    series: H
+    name: Hybrid 2.5D
+    zh: 半写实插画
+    base: modern_anime
+    identity: >-
+      a beautifully drawn young adult East Asian woman in her early twenties rendered as
+      a semi-realistic Japanese illustration, painterly drawn features, illustrated hair
+      strands, soft painted skin shading
+    comps: [medium, fullbody]
+    appearance: a serene gentle expression, soft luminous calm presence
+    wardrobe: a soft oversized cardigan slipping off one shoulder over a pleated midi skirt
+    environment: a quiet sunlit kitchen beside a large window, a linen curtain lifting in the breeze
+    lighting: strong warm backlight through the window blooming around her hair, halation wrapping the silhouette, luminous airy haze
+    color: painterly skin and illustrated hair, milky lifted blacks, low-contrast luminous highlights, round bokeh orbs in the out-of-focus background, fine tape-like grain
+    photography: semi-realistic Japanese illustration
+    constraints: a single coherent semi-realistic illustration medium, painterly skin and illustrated hair, extreme shallow depth of field, milky lifted blacks, a clean frame without graphic overlays
+  H6:
+    series: H
+    name: Nordic Hygge
+    zh: 北欧 Hygge
+    kind: scenery
+    base: street_documentary
+    lighting: warm fireplace glow and a small warm lamp against cold blue snow-light from the window, strong cold-warm contrast
+    color: warm amber wool and wood tones against cool blue snow shadows, soft natural textures
+    photography: cozy Nordic interior photography, warm lifestyle editorial
+    constraints: inviting calm indoor atmosphere, tactile wool and wood texture, no people, a clean frame without lettering
+    variants:
+      - subject: a cozy wooden cabin interior with a crackling fireplace
+        environment: a warm living room with wool blankets and a small lamp against a snowy window
+        composition: wide interior view, strong cold-warm contrast
+      - subject: a wool blanket and an open book by a frost-edged window
+        environment: blue snow-light outside contrasting a warm amber lamp inside
+        composition: medium interior detail, shallow depth of field
+      - subject: a wooden table with a lit candle and a cup of cocoa
+        environment: a dim warm cabin corner with soft firelight
+        composition: intimate still-life detail, warm glow
+      - subject: a snow-covered wooden cabin at dusk
+        environment: a quiet snowy forest clearing with warm light spilling from the windows
+        composition: wide exterior landscape, cold blue snow against warm windows
+  H7:
+    series: H
+    name: Mediterranean Summer
+    zh: 地中海夏日
+    kind: scenery
+    base: street_documentary
+    lighting: brilliant high-key summer sunlight, strong clear shadows, sparkling sea reflections
+    color: whitewashed white, deep azure sea, lemon yellow and bougainvillea accents, crisp clean palette
+    photography: sun-drenched Mediterranean travel photography, fine-art architectural
+    constraints: controlled highlights without clipping, detailed architecture, no people, a clean frame without lettering
+    variants:
+      - subject: a whitewashed cliffside village overlooking the sea
+        environment: cubic white houses and blue domes above a deep azure sea under brilliant sun
+        composition: wide architectural panorama, crisp clear shadows
+      - subject: a blue-domed church against a clear sky
+        environment: a sun-drenched Cycladic terrace with bougainvillea
+        composition: medium architectural view, controlled highlights
+      - subject: a lemon-tree courtyard with a stone fountain
+        environment: a shaded Mediterranean patio with dappled sunlight and terracotta pots
+        composition: medium-wide courtyard scene, layered depth
+      - subject: a small coastal harbor with wooden boats
+        environment: turquoise water and white buildings under a high noon sun
+        composition: wide harbor vista, sparkling sea reflections
+  H8:
+    series: H
+    name: Fine Art Nature
+    zh: 自然微观
+    kind: macro
+    base: street_documentary
+    lighting: soft diffused natural light with delicate specular highlights on dew
+    color: rich natural botanical tones, creamy bokeh, fine organic texture
+    photography: fine-art macro photography, extreme shallow depth of field
+    constraints: crisp fine texture, shallow depth of field, no people, a clean frame without lettering
+    variants:
+      - subject: dew drops on a single flower petal
+        environment: a soft blurred garden background in morning light
+        composition: extreme macro close-up, razor-thin depth of field
+      - subject: a small insect resting on a green leaf
+        environment: a creamy out-of-focus botanical background
+        composition: macro detail, delicate specular highlights
+      - subject: the fine veins of a backlit translucent leaf
+        environment: a dark soft background isolating the leaf texture
+        composition: macro texture study, shallow depth of field
+      - subject: a water droplet hanging from moss
+        environment: a lush blurred forest-floor background
+        composition: extreme macro, crisp fine organic texture

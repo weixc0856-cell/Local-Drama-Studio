@@ -1,0 +1,4240 @@
+# ==============================================================================
+# Image Style Benchmark — five-layer orthogonal taxonomy (CANONICAL, data only)
+#
+# Adding a style = adding one l2_styles entry. scripts/benchmark_image_styles.py
+# contains no style names; it resolves dimensions by per-dimension fallback:
+#   L2 style -> L1 medium -> L3 subject / L4 use case -> atlas recipe -> omit
+#
+# L1/L2 seed entries below are placeholders pending the research merge from
+# config/style_taxonomy/research_*.yaml (official / global / cn+platform).
+# L3/L4/L5 are authored here and are not part of that research.
+#
+# MEDIUM CONFLICT RULE (measured failure, docs/VISUAL_STYLE_RANGE_FINDINGS.md §1):
+# realistic-skin anchors live ONLY in the photoreal medium, never in a shared subject.
+# A shared "natural skin texture with fine pores" drags illustration styles back into
+# photographs. One primary medium per prompt.
+#
+# CONSTRAINTS COMPOSE, they do not replace: subject boundary + use-case typography +
+# medium hygiene are independent assertions and are joined, not picked between.
+# ==============================================================================
+
+defaults:
+  base: editorial_fashion
+  engine: z_image_turbo
+  subject: portrait_halfbody
+  use_case: neutral
+  seeds:
+    A: 7101
+    B: 7102
+  constraints: no watermark and no unintended logo
+  sizes:
+    people:
+    - 832
+    - 1216
+    scenery:
+    - 1360
+    - 768
+    square:
+    - 1024
+    - 1024
+    poster:
+    - 832
+    - 1248
+l1_mediums:
+  photoreal:
+    zh: 真实摄影
+    en: Photorealistic photography
+    medium_style: photorealistic photograph
+    color_texture: shot on a full-frame camera, natural optical rendition
+    constraints: natural realistic skin texture with fine pores, no plastic smoothing
+    lighting: light shaped by a real photographic source, with visible direction, falloff and bounce
+    constraints_subject_kind: people
+  2d_digital:
+    zh: 2D 数字绘画
+    en: 2D digital painting
+    medium_style: digital illustration
+    constraints: consistent illustrated rendering across the whole frame
+    lighting: drawn light, shading resolved in flat colour steps or painted gradients
+    color_texture: clean digital line and fill, deliberate stylisation throughout
+  3d_stylized:
+    zh: 3D 风格化渲染
+    en: Stylized 3D render
+    medium_style: stylized 3D render with soft global illumination
+    lighting: soft global illumination with gentle contact shadows
+    color_texture: simplified stylised materials with clean surfaces
+  traditional_media:
+    zh: 传统媒介
+    en: Traditional media
+    medium_style: hand-made traditional artwork on physical paper
+    constraints: visible paper grain and pigment texture, flat unlit pigment
+    lighting: even ambient illumination, pigment read as flat unlit material with no photographic light source
+    color_texture: visible paper or canvas grain, layered opaque pigment, flat unlit colour
+  graphic_design:
+    zh: 平面设计
+    en: Graphic design
+    medium_style: flat graphic design artwork
+    constraints: crisp vector edges and deliberate flat colour fields
+    lighting: flat even illumination with no cast shadows
+    color_texture: crisp vector edges and deliberate flat colour fields
+  photo_alt_process:
+    zh: 历史与另类摄影工艺
+    en: Historical and alternative photographic processes
+    medium_style: hand-coated alternative-process photographic print
+    lighting: flat even illumination that reveals emulsion density and the coated paper border
+    color_texture: monochrome metal-salt tonality on textured paper with visible brush-coated edges
+    constraints: visible hand-applied emulsion edges and paper fibre, no modern digital sharpness
+  east_ink:
+    zh: 东亚水墨
+    en: East Asian brush and ink traditions
+    medium_style: East Asian brush painting in ink and mineral pigment on silk or paper
+    lighting: no painted light source, depth carried by ink dilution and untouched paper
+    color_texture: flat mineral pigment, visible brush fibre, empty paper serving as void
+    constraints: pigment stays flat and unlit, no photographic highlights
+  printmaking:
+    zh: 版画与印刷
+    en: Printmaking and press printing
+    medium_style: hand-pulled print on paper from a carved, etched or stencilled matrix
+    lighting: flat even illumination with no cast shadows
+    color_texture: ink transferred under pressure, registration offset, visible plate mark
+    constraints: visible matrix texture and registration imprecision, no painted gradients
+  3d_photoreal:
+    zh: 3D 写实渲染
+    en: Photoreal 3D rendering
+    medium_style: physically based photoreal 3D render
+    lighting: area lights with ray-traced soft shadows and accurate specular reflection
+    color_texture: clean physically based materials, plausible reflection and subsurface
+    constraints: consistent physically based shading, no painterly brush marks
+  pixel_voxel:
+    zh: 像素与体素艺术
+    en: Pixel and voxel grid art
+    medium_style: pixel-art image quantised to a visible grid
+    lighting: shading quantised into a small fixed palette, no smooth gradients
+    color_texture: hard pixel edges, indexed limited palette, deliberate dithering
+    constraints: no anti-aliasing and no photographic detail
+  craft_object:
+    zh: 实拍手工实物
+    en: Photographed handmade craft objects
+    medium_style: photograph of a real handmade physical craft object
+    lighting: soft directional light revealing material and handmade imperfection
+    color_texture: real material surface - clay, felt, thread, cut paper - with visible making marks
+    constraints: a photographed real object with visible handmade imperfection
+  mixed_2_5d:
+    zh: 混合媒介与 2.5D
+    en: Mixed medium and 2.5D
+    medium_style: layered mixed-medium 2.5D composite
+    lighting: planes lit separately, depth cued by parallax and per-plane light
+    color_texture: distinct material treatment per plane with visible composite seams
+    constraints: keep the collision of media deliberate and legible
+  experimental_gen:
+    zh: 实验与生成影像
+    en: Experimental and generative imagery
+    medium_style: process-driven experimental image
+    lighting: light treated as material of the process, not as scene illumination
+    color_texture: optical or procedural artefacts with irregular emergent structure
+    constraints: no conventional scene construction
+  aesthetic_bundle:
+    zh: 跨媒介美学组合（非媒介）
+    en: Cross-medium aesthetic bundle (NOT a medium)
+    medium_style: cross-medium aesthetic composition
+    lighting: mood-first light that carries the aesthetic rather than a physical source
+    color_texture: palette and material texture defined by the named mood
+    constraints: every entry in this bundle must carry its own medium_style
+l2_styles:
+  editorial_fashion_photo:
+    zh: 时尚编辑摄影
+    en: Editorial fashion photography
+    l1: photoreal
+    base: editorial_fashion
+    medium_style: high-fashion editorial photograph
+    lighting: sculpted directional key light with a crisp rim separating the subject from the background
+    color_texture: shot on a full-frame camera, restrained neutral palette, fine fabric weave, subtle film grain
+    subjects:
+    - portrait_halfbody
+    source_ids:
+    - curated
+  cinematic_film_still:
+    zh: 电影剧照
+    en: Cinematic film still
+    l1: photoreal
+    base: neo_noir
+    medium_style: neo-noir cinematic film still
+    lighting: low-key motivated light with deep falloff and practical highlights
+    color_texture: shot on 35mm film, teal-and-amber grade, halated highlights, 35mm grain
+    subjects:
+    - rainy_night_pair
+    source_ids:
+    - curated
+  product_macro_photo:
+    zh: 产品微距摄影
+    en: Product macro photography
+    l1: photoreal
+    base: luxury_product
+    medium_style: luxury product macro photograph
+    lighting: large grazing highlight sweeping the metal, controlled specular roll-off
+    color_texture: shot with a tilt-shift lens, brushed silver, cold glass reflections, deep black background
+    subjects:
+    - precision_camera
+    use_case: product_white
+    source_ids:
+    - curated
+  cel_anime:
+    zh: 赛璐璐动画
+    en: Cel-shaded anime
+    l1: 2d_digital
+    base: modern_anime
+    medium_style: cel-shaded Japanese anime television frame
+    lighting: flat cel light with one hard-edged shadow band and a bright specular hit
+    color_texture: clean line art, saturated flat fills, minimal gradient
+    subjects:
+    - portrait_halfbody
+    source_ids:
+    - curated
+  guofeng_gongbi:
+    zh: 工笔重彩
+    en: Gongbi heavy-colour painting
+    l1: traditional_media
+    base: gongbi_flower_bird
+    medium_style: Chinese gongbi heavy-colour painting
+    lighting: even ambient illumination with no photographic light source
+    color_texture: on sized silk, mineral pigment layers, fine ink outlines, silk ground
+    subjects:
+    - mountain_temple
+    source_ids:
+    - curated
+  ink_wash:
+    zh: 水墨写意
+    en: Chinese ink-wash painting
+    l1: traditional_media
+    base: chinese_ink_wash
+    medium_style: Chinese ink-wash painting
+    lighting: unlit pigment, tonal depth carried by ink dilution alone
+    color_texture: brushed on absorbent rice paper, monochrome ink gradations, wet bleeding edges
+    subjects:
+    - mountain_temple
+    source_ids:
+    - curated
+  clay_render:
+    zh: 黏土定格质感
+    en: Claymation-style render
+    l1: 3d_stylized
+    base: stylized_3d_animation
+    medium_style: stop-motion claymation frame
+    lighting: soft wraparound studio light with gentle contact shadows
+    color_texture: sculpted in plasticine, matte plasticine surface, visible fingerprint dents, shallow depth of
+      field
+    subjects:
+    - precision_camera
+    source_ids:
+    - curated
+  swiss_poster:
+    zh: 瑞士国际主义海报
+    en: Swiss international poster
+    l1: graphic_design
+    base: swiss_style
+    medium_style: Swiss international-style screen-printed poster
+    lighting: flat even illumination with no cast shadows
+    color_texture: two-colour flat ink, uncoated paper stock
+    subjects:
+    - bilingual_poster
+    use_case: poster
+    source_ids:
+    - curated
+  pixel_art_scene:
+    zh: 像素场景
+    en: 16-bit pixel-art scene
+    l1: pixel_voxel
+    medium_style: 16-bit pixel-art scene
+    color_texture: limited indexed palette, hard pixel edges, hand-placed dithering
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  voxel_world:
+    zh: 体素世界
+    en: Voxel diorama
+    l1: pixel_voxel
+    medium_style: voxel diorama
+    color_texture: built from stacked cubes, cubic volumes, flat shading per face, visible grid structure
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  isometric_pixel_asset:
+    zh: 等距像素素材
+    en: Isometric pixel-art tile set
+    l1: pixel_voxel
+    medium_style: isometric pixel-art tile set
+    color_texture: 2:1 isometric grid, modular tiles, tight indexed palette
+    subjects:
+    - pattern_panel
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  pixel_character_sprite:
+    zh: 像素角色立绘
+    en: Pixel-art character sprite
+    l1: pixel_voxel
+    medium_style: pixel-art character sprite
+    color_texture: readable silhouette, crisp pixel clusters, limited palette, single-pixel highlights
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  voxel_toy_render:
+    zh: 体素玩具渲染
+    en: Voxel toy render
+    l1: pixel_voxel
+    medium_style: voxel toy render
+    color_texture: soft toy-scale lighting, rounded cubes, matte plastic shading, tiny scale feel
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  dithered_pixel_landscape:
+    zh: 抖动像素风景
+    en: Dithered pixel-art landscape
+    l1: pixel_voxel
+    medium_style: dithered pixel-art landscape
+    color_texture: muted palette, ordered dithering gradients, banded skies, chunky terrain pixels
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  flow_field_art:
+    zh: 流场艺术
+    en: Flow-field particle artwork
+    l1: experimental_gen
+    medium_style: flow-field particle artwork
+    color_texture: thousands of fine traced lines, density as form, single-hue interference
+    subjects:
+    - pattern_panel
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  fractal_render:
+    zh: 分形渲染
+    en: Fractal render
+    l1: experimental_gen
+    medium_style: self-similar fractal render
+    color_texture: deep recursion, detail at every scale, luminous filaments, iridescent gradient bands
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  reaction_diffusion:
+    zh: 反应扩散纹理
+    en: Reaction-diffusion pattern
+    l1: experimental_gen
+    medium_style: reaction-diffusion pattern
+    color_texture: grown from a chemical model, organic cells and stripes, no repetition, soft chemical gradients
+    subjects:
+    - pattern_panel
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  glitch_databend:
+    zh: 故障数据崩坏
+    en: Glitched databent image
+    l1: experimental_gen
+    medium_style: databent image
+    color_texture: structural decode errors, smeared scanlines, displaced blocks, split colour channels
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  cfd_flow_visualisation:
+    zh: 流场可视化
+    en: Computational flow visualisation
+    l1: experimental_gen
+    medium_style: computational flow visualisation
+    color_texture: streamlines and vorticity bands, false colour by velocity, scientific legibility
+    subjects:
+    - mechanical_assembly
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  pen_plotter_art:
+    zh: 绘图仪线条艺术
+    en: Pen-plotter line artwork
+    l1: experimental_gen
+    medium_style: pen-plotter line artwork
+    color_texture: drawn by a machine, single-weight ink lines, visible hatch density, mechanical regularity
+    subjects:
+    - pattern_panel
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  papercut_parallax:
+    zh: 纸艺视差层
+    en: Layered paper-cut diorama
+    l1: mixed_2_5d
+    medium_style: layered paper-cut diorama
+    color_texture: lit from the front, cut paper edges with cast shadows, depth by stacked planes, flat matte stock
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  photo_collage_depth:
+    zh: 照片拼贴景深
+    en: Photographic collage in depth
+    l1: mixed_2_5d
+    medium_style: photographic collage
+    color_texture: assembled in depth, torn print edges, mismatched grain between clippings, hard cutout shadows
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  popup_book_scene:
+    zh: 立体书场景
+    en: Pop-up book scene
+    l1: mixed_2_5d
+    medium_style: pop-up book spread
+    color_texture: folded paper structures, crease lines, folded card, shallow real shadows on the page
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  layered_vector_depth:
+    zh: 分层矢量景深
+    en: Layered vector scene in depth
+    l1: mixed_2_5d
+    medium_style: layered vector scene
+    color_texture: staged in depth, flat vector shapes at different levels, subtle drop shadows, clean edges
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  mixed_medium_scrapbook:
+    zh: 混合媒介剪贴簿
+    en: Mixed-media scrapbook page
+    l1: mixed_2_5d
+    medium_style: mixed-media scrapbook page
+    color_texture: torn paper, tape strips, ink handwriting, layered ephemera shadows
+    subjects:
+    - pattern_panel
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  vaporwave:
+    zh: 蒸汽波
+    en: Vaporwave collage
+    l1: aesthetic_bundle
+    medium_style: vaporwave collage
+    color_texture: built from 1990s consumer imagery, pink and cyan gradient grid, marble statue fragments, VHS
+      artefacts, signage fragments
+    subjects:
+    - pattern_panel
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  cottagecore:
+    zh: 田园牧歌
+    en: Cottagecore photograph
+    l1: aesthetic_bundle
+    medium_style: cottagecore lifestyle photograph
+    color_texture: soft natural linen, wildflowers, warm window light, gentle film grain
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  dark_academia:
+    zh: 暗黑学院
+    en: Dark-academia interior photograph
+    l1: aesthetic_bundle
+    medium_style: dark-academia interior photograph
+    color_texture: aged books and wool, deep brown and bottle green, dim window light and dust motes
+    subjects:
+    - modern_interior
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  cyberpunk_neon:
+    zh: 赛博朋克霓虹
+    en: Cyberpunk night-city frame
+    l1: aesthetic_bundle
+    medium_style: cyberpunk night-city frame
+    color_texture: saturated neon signage, wet reflective asphalt, holographic advertising haze
+    subjects:
+    - rainy_night_pair
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  steampunk_brass:
+    zh: 蒸汽朋克黄铜
+    en: Steampunk brass-and-copper scene
+    l1: aesthetic_bundle
+    medium_style: steampunk scene
+    color_texture: brass and copper, riveted metal, pressure gauges, warm incandescent glow, soot and patina
+    subjects:
+    - mechanical_assembly
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  solarpunk_verdant:
+    zh: 太阳朋克绿意
+    en: Solarpunk verdant scene
+    l1: aesthetic_bundle
+    medium_style: solarpunk scene
+    color_texture: technology woven into greenery, living walls, glass and timber, warm daylight, optimistic clean
+      light
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  gothic_romantic:
+    zh: 哥特浪漫
+    en: Gothic romance portrait
+    l1: aesthetic_bundle
+    medium_style: gothic romance portrait
+    color_texture: low candlelight, deep velvet blacks, cold skin highlights, candle glow, lace and thorn
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  memphis_design:
+    zh: 孟菲斯设计
+    en: Memphis-style graphic composition
+    l1: aesthetic_bundle
+    medium_style: Memphis-style graphic composition
+    color_texture: bold pastel geometry, squiggles and confetti shapes, black outlines on off-white
+    subjects:
+    - pattern_motifs
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  low_poly_render:
+    zh: 低多边形渲染
+    en: Low-poly 3D render
+    l1: 3d_stylized
+    medium_style: low-poly 3D render
+    color_texture: flat-shaded facets, visible triangular facets, minimal texture
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  cartoon_pbr_render:
+    zh: 卡通 PBR 渲染
+    en: Cartoon-shaded PBR render
+    l1: 3d_stylized
+    medium_style: cartoon-shaded PBR render
+    color_texture: soft outline, broad smooth shading bands, subtle rim outline, clean stylised materials
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  isometric_room_render:
+    zh: 等距房间渲染
+    en: Isometric stylized room render
+    l1: 3d_stylized
+    medium_style: isometric stylized room render
+    color_texture: viewed from above, chunky proportions, soft ambient occlusion, pastel materials
+    subjects:
+    - modern_interior
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  sticker_3d:
+    zh: 立体贴纸
+    en: Glossy 3D sticker
+    l1: 3d_stylized
+    medium_style: glossy 3D sticker
+    color_texture: die-cut white border, thick plastic gloss, drop shadow, toy-like finish
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  gradient_mesh_3d:
+    zh: 渐变网格 3D
+    en: Gradient-mesh abstract 3D
+    l1: 3d_stylized
+    medium_style: abstract 3D composition
+    color_texture: gradient-meshed forms, smooth iridescent gradients, chrome accents, floating primitive shapes
+    subjects:
+    - pattern_panel
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  needle_felt_sculpture:
+    zh: 羊毛毡雕塑
+    en: Needle-felted wool sculpture
+    l1: craft_object
+    medium_style: needle-felted wool sculpture
+    color_texture: photographed close up, fibrous wool surface, visible needle marks, soft fuzz at the edges
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  papercraft_model:
+    zh: 纸模
+    en: Papercraft model
+    l1: craft_object
+    medium_style: papercraft model
+    color_texture: folded from printed card, visible fold creases, printed tabs and glue seams, matte card stock
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  embroidered_hoop:
+    zh: 刺绣绷架
+    en: Embroidered hoop artwork
+    l1: craft_object
+    medium_style: embroidered artwork
+    color_texture: stretched in a wooden hoop, raised thread texture, satin and French-knot stitches, linen ground
+    subjects:
+    - pattern_panel
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  miniature_diorama:
+    zh: 微缩场景
+    en: Miniature scale diorama
+    l1: craft_object
+    medium_style: miniature scale-model diorama
+    color_texture: photographed with a macro lens, tiny hand-built detail, scale cues from everyday objects, shallow
+      focus
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  glazed_ceramic:
+    zh: 陶瓷釉面
+    en: Glazed ceramic object
+    l1: craft_object
+    medium_style: glazed ceramic object
+    color_texture: soft studio light, crazed glaze, thrown ridges, soft sheen and raw clay at the foot
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  risograph_print:
+    zh: 孔版印刷
+    en: Risograph print
+    l1: printmaking
+    medium_style: two-colour risograph print
+    color_texture: fluorescent soy ink, visible misregistration, coarse paper texture
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  screenprint_poster:
+    zh: 丝网印刷海报
+    en: Screen-printed poster
+    l1: printmaking
+    medium_style: screen-printed poster
+    color_texture: flat spot inks, thick opaque ink edges, squeegee streaks, uncoated stock
+    subjects:
+    - bilingual_poster
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  linocut_print:
+    zh: 木刻版画
+    en: Linocut relief print
+    l1: printmaking
+    medium_style: linocut relief print
+    color_texture: pulled by hand, carved gouge marks, uneven ink transfer, fibrous paper
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  mezzotint_print:
+    zh: 美柔汀版画
+    en: Mezzotint print
+    l1: printmaking
+    medium_style: mezzotint print
+    color_texture: velvet darks, burnished highlights on a rocked ground, rich black falling to soft grey
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  letterpress_type:
+    zh: 活字印刷
+    en: Letterpress type composition
+    l1: printmaking
+    medium_style: letterpress composition
+    color_texture: in metal type, debossed impressions, ink squash at the edges, cotton paper
+    subjects:
+    - bilingual_poster
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  editorial_magazine_spread:
+    zh: 杂志跨页版式
+    en: Editorial magazine spread
+    l1: graphic_design
+    medium_style: editorial magazine spread
+    color_texture: on a strict type grid, generous white space, serif headline hierarchy, fine column rules
+    subjects:
+    - bilingual_poster
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  kinetic_type_poster:
+    zh: 动态字体海报
+    en: Kinetic typography poster
+    l1: graphic_design
+    medium_style: kinetic typography poster
+    color_texture: type stretched into motion, layered overlaps, extreme scale contrast
+    subjects:
+    - bilingual_poster
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  bauhaus_grid_poster:
+    zh: 包豪斯网格海报
+    en: Bauhaus grid poster
+    l1: graphic_design
+    medium_style: Bauhaus grid poster
+    color_texture: primary colours, circle-square-triangle geometry, red yellow and blue, heavy vertical type
+    subjects:
+    - bilingual_poster
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  retro_chinese_type_cover:
+    zh: 复古中文活字封面
+    en: Retro Chinese letterpress cover
+    l1: graphic_design
+    medium_style: retro Chinese letterpress book cover
+    color_texture: vertical typesetting, doubled rules, two-colour red and black ink
+    subjects:
+    - bilingual_poster
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  book_jacket_design:
+    zh: 书籍封面设计
+    en: Book jacket design
+    l1: graphic_design
+    medium_style: book jacket design
+    color_texture: one dominant image, matte stock, a single foil accent, disciplined type block
+    subjects:
+    - bilingual_poster
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  infographic_poster:
+    zh: 信息图表海报
+    en: Information-graphic poster
+    l1: graphic_design
+    medium_style: information-graphic poster
+    color_texture: measured diagrams, precise flat diagrams, muted categorical palette, rule-lined labels
+    subjects:
+    - bilingual_poster
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  industrial_product_render:
+    zh: 工业产品渲染
+    en: Photoreal industrial product render
+    l1: 3d_photoreal
+    medium_style: photoreal industrial product render
+    color_texture: anodised aluminium, machined chamfers, studio HDRI reflections
+    subjects:
+    - mechanical_assembly
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  technical_cutaway:
+    zh: 机械剖视图
+    en: Technical cutaway illustration
+    l1: graphic_design
+    medium_style: technical cutaway illustration
+    color_texture: sectioned housings, hatching and callout leaders, engineering clarity
+    subjects:
+    - mechanical_assembly
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  blueprint_drawing:
+    zh: 工程蓝图
+    en: Engineering blueprint
+    l1: graphic_design
+    medium_style: engineering blueprint drawing
+    color_texture: blue ground, white orthographic linework, dimension lines and ticks
+    subjects:
+    - mechanical_assembly
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  exploded_view_render:
+    zh: 爆炸视图渲染
+    en: Exploded-view product render
+    l1: 3d_photoreal
+    medium_style: exploded-view product render
+    color_texture: components separated along one axis, consistent PBR metal, clean backdrop
+    subjects:
+    - mechanical_assembly
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  machined_metal_macro:
+    zh: 精加工金属微距
+    en: Machined-metal macro photograph
+    l1: photoreal
+    medium_style: macro photograph
+    color_texture: machined metal surfaces, tool marks and chamfer highlights, shallow focus, controlled specular
+    subjects:
+    - mechanical_assembly
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  wind_tunnel_smoke:
+    zh: 风洞烟线
+    en: Wind-tunnel smoke-flow photograph
+    l1: experimental_gen
+    medium_style: wind-tunnel smoke-flow photograph
+    color_texture: laminar smoke lines over a model, high contrast, scientific clarity
+    subjects:
+    - mechanical_assembly
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  game_key_art:
+    zh: 游戏主视觉
+    en: Game key art
+    l1: 2d_digital
+    medium_style: game key art painting
+    color_texture: painted title-screen lighting, dramatic composition, hero scale and depth
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  environment_concept_art:
+    zh: 场景概念设计
+    en: Environment concept art
+    l1: 2d_digital
+    medium_style: environment concept-art painting
+    color_texture: loose painterly brushwork, clear value structure, atmospheric depth
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  game_ui_hud:
+    zh: 游戏界面 HUD
+    en: Game HUD interface mock-up
+    l1: graphic_design
+    medium_style: game HUD mock-up
+    color_texture: ornate frames, stat bars and icon slots, no readable body text
+    subjects:
+    - screen_mockup
+    niche: false
+    source_ids:
+    - curated
+    authored: true
+  character_turnaround:
+    zh: 角色三视图
+    en: Character turnaround sheet
+    l1: 2d_digital
+    medium_style: character turnaround sheet
+    color_texture: on a neutral background, front side and back views, consistent proportions, flat colour
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  game_item_icons:
+    zh: 游戏道具图标组
+    en: Game item icon set
+    l1: graphic_design
+    medium_style: game item icon set
+    color_texture: laid out on a dark grid, bold silhouettes, one light source, exaggerated material cues
+    subjects:
+    - screen_mockup
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  isometric_game_world:
+    zh: 等距游戏世界
+    en: Isometric game world illustration
+    l1: 2d_digital
+    medium_style: isometric game world illustration
+    color_texture: 2:1 isometric projection, modular buildings, warm palette, crisp edges
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - curated
+    authored: true
+  documentary_street:
+    zh: 纪实街头摄影
+    en: Documentary street photography
+    l1: photoreal
+    medium_style: documentary street photography
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    - adobe_phototypes
+    visual_traits: unposed available-light street frame, slight motion blur at the edges, honest grain and imperfect
+      framing that reads as found rather than staged
+    generated: true
+    origin: research_global
+    color_texture: unposed available-light street frame, slight motion blur at the edges, honest grain and imperfect
+      framing that reads as found rather than staged
+  candid_portrait:
+    zh: 抓拍人像
+    en: Candid environmental portrait
+    l1: photoreal
+    medium_style: candid environmental portrait
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - adobe_phototypes
+    - curated
+    visual_traits: available-light portrait caught between gestures, soft window falloff, real skin pores and flyaway
+      hair, subject slightly off-axis from the lens
+    generated: true
+    origin: research_global
+    color_texture: available-light portrait caught between gestures, soft window falloff, real skin pores and flyaway
+      hair, subject slightly off-axis from the lens
+  studio_beauty:
+    zh: 棚拍美妆
+    en: Studio beauty photography
+    l1: photoreal
+    medium_style: studio beauty photography
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - adobe_phototypes
+    - curated
+    visual_traits: tight beauty crop with a broad soft key above the lens, crisp catchlights, immaculate but pore-visible
+      skin and a seamless backdrop
+    generated: true
+    origin: research_global
+    color_texture: tight beauty crop with a broad soft key above the lens, crisp catchlights, immaculate but pore-visible
+      skin and a seamless backdrop
+  high_key_commercial:
+    zh: 高调商业摄影
+    en: High-key commercial photography
+    l1: photoreal
+    medium_style: high-key commercial photography
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - curated
+    visual_traits: bright evenly flooded high-key frame, near-white background, minimal shadow and cheerful saturated
+      product colour
+    generated: true
+    origin: research_global
+    color_texture: bright evenly flooded high-key frame, near-white background, minimal shadow and cheerful saturated
+      product colour
+  low_key_noir:
+    zh: 低调黑色电影
+    en: Low-key film noir lighting
+    l1: photoreal
+    medium_style: low-key film noir lighting
+    subjects:
+    - rainy_night_pair
+    niche: false
+    source_ids:
+    - wiki_movements
+    - curated
+    visual_traits: deep shadow occupying most of the frame, one hard raking key, specular highlight on a wet surface
+      and dense black tonality
+    generated: true
+    origin: research_global
+    color_texture: deep shadow occupying most of the frame, one hard raking key, specular highlight on a wet surface
+      and dense black tonality
+  product_packshot:
+    zh: 产品白底图
+    en: Product packshot
+    l1: photoreal
+    medium_style: product packshot
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - behance_fields
+    - curated
+    visual_traits: isolated product on a seamless white sweep, twin soft strip reflections along the edges, crisp
+      label detail and a soft contact shadow
+    generated: true
+    origin: research_global
+    color_texture: isolated product on a seamless white sweep, twin soft strip reflections along the edges, crisp
+      label detail and a soft contact shadow
+  food_editorial:
+    zh: 美食摄影
+    en: Editorial food photography
+    l1: photoreal
+    medium_style: editorial food photography
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - adobe_phototypes
+    - behance_fields
+    visual_traits: low raking side light across a styled dish, visible steam and crumb texture, shallow focus on
+      the hero bite with props falling soft
+    generated: true
+    origin: research_global
+    color_texture: low raking side light across a styled dish, visible steam and crumb texture, shallow focus on
+      the hero bite with props falling soft
+  architectural_exterior:
+    zh: 建筑外观摄影
+    en: Architectural exterior photography
+    l1: photoreal
+    medium_style: architectural exterior photography
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    - behance_fields
+    visual_traits: corrected verticals on a wide lens, raking daylight that reads the facade relief, clean sky separation
+      and precise material texture
+    generated: true
+    origin: research_global
+    color_texture: corrected verticals on a wide lens, raking daylight that reads the facade relief, clean sky separation
+      and precise material texture
+  interior_space_photo:
+    zh: 室内空间摄影
+    en: Interior space photography
+    l1: photoreal
+    medium_style: interior space photography
+    subjects:
+    - modern_interior
+    niche: false
+    source_ids:
+    - behance_fields
+    - curated
+    visual_traits: one-point interior perspective with straight verticals, balanced window and practical exposure,
+      soft ambient bounce and readable material grain
+    generated: true
+    origin: research_global
+    color_texture: one-point interior perspective with straight verticals, balanced window and practical exposure,
+      soft ambient bounce and readable material grain
+  goldenhour_landscape:
+    zh: 黄金时刻风光
+    en: Golden-hour landscape photography
+    l1: photoreal
+    medium_style: golden-hour landscape photography
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    - adobe_phototypes
+    visual_traits: low warm sun grazing layered terrain, long shadows and atmospheric haze between ridges, graduated
+      sky and a dark foreground anchor
+    generated: true
+    origin: research_global
+    color_texture: low warm sun grazing layered terrain, long shadows and atmospheric haze between ridges, graduated
+      sky and a dark foreground anchor
+  astro_nightscape:
+    zh: 星空夜景
+    en: Astrophotography nightscape
+    l1: photoreal
+    medium_style: astrophotography nightscape
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    visual_traits: long-exposure night sky with pinpoint stars and a visible galactic band above a dim silhouette
+      landscape, faint airglow and clean deep-blue shadow
+    generated: true
+    origin: research_global
+    color_texture: long-exposure night sky with pinpoint stars and a visible galactic band above a dim silhouette
+      landscape, faint airglow and clean deep-blue shadow
+  aerial_drone:
+    zh: 航拍
+    en: Aerial drone photography
+    l1: photoreal
+    medium_style: aerial drone photography
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    - adobe_phototypes
+    visual_traits: high oblique aerial view, map-like graphic patterns of fields roads and roofs, thin atmospheric
+      haze and a compressed sense of scale
+    generated: true
+    origin: research_global
+    color_texture: high oblique aerial view, map-like graphic patterns of fields roads and roofs, thin atmospheric
+      haze and a compressed sense of scale
+  macro_photography:
+    zh: 微距摄影
+    en: Macro photography
+    l1: photoreal
+    medium_style: macro photography
+    subjects:
+    - botanical_specimen
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    - adobe_phototypes
+    visual_traits: extreme close focus with a razor-thin focal plane, magnified surface structure and dew or fibre
+      detail, creamy near-field background melt
+    generated: true
+    origin: research_global
+    color_texture: extreme close focus with a razor-thin focal plane, magnified surface structure and dew or fibre
+      detail, creamy near-field background melt
+  wildlife_telephoto:
+    zh: 野生动物长焦
+    en: Wildlife telephoto photography
+    l1: photoreal
+    medium_style: wildlife telephoto photograph
+    subjects:
+    - wildlife_animal
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    visual_traits: long-lens compression isolating an animal from a fully dissolved habitat, catchlight in the eye
+      and individual fur or feather barbs resolved
+    generated: true
+    origin: research_global
+    color_texture: long-lens compression isolating an animal from a fully dissolved habitat, catchlight in the eye
+      and individual fur or feather barbs resolved
+  sports_action_freeze:
+    zh: 体育高速凝固
+    en: High-speed sports action
+    l1: photoreal
+    medium_style: high-speed sports action photograph
+    subjects:
+    - athlete_action
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    - adobe_phototypes
+    visual_traits: fast-shutter frozen peak action, airborne droplets or turf held sharp, panned background streaks
+      and a tight isolated athlete
+    generated: true
+    origin: research_global
+    color_texture: fast-shutter frozen peak action, airborne droplets or turf held sharp, panned background streaks
+      and a tight isolated athlete
+  long_exposure_lighttrail:
+    zh: 长曝光光轨
+    en: Long-exposure light trails
+    l1: photoreal
+    medium_style: long-exposure light trails
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_photogenre
+    - curated
+    visual_traits: multi-second exposure smearing moving lights into continuous ribbons, silk-smooth water and cloud
+      streaks against tack-sharp static structure
+    generated: true
+    origin: research_global
+    color_texture: multi-second exposure smearing moving lights into continuous ribbons, silk-smooth water and cloud
+      streaks against tack-sharp static structure
+  infrared_aerochrome:
+    zh: 红外彩色胶片
+    en: Colour infrared / Aerochrome look
+    l1: photoreal
+    medium_style: colour infrared / Aerochrome look
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: false-colour infrared rendering with foliage turned magenta and crimson, deep cyan skies and
+      an eerie sunlit glow on skin
+    generated: true
+    origin: research_global
+    color_texture: false-colour infrared rendering with foliage turned magenta and crimson, deep cyan skies and
+      an eerie sunlit glow on skin
+  polaroid_instant:
+    zh: 宝丽来即时相纸
+    en: Instant film / Polaroid look
+    l1: photoreal
+    medium_style: instant film / Polaroid look
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - wiki_photoproc
+    - wiki_internet
+    visual_traits: instant-film square with a thick white border, milky low-contrast emulsion, cyan-shifted shadow,
+      soft corner falloff and a faint chemical mottle
+    generated: true
+    origin: research_global
+    color_texture: instant-film square with a thick white border, milky low-contrast emulsion, cyan-shifted shadow,
+      soft corner falloff and a faint chemical mottle
+  film_35mm_grain:
+    zh: 35mm 胶片颗粒
+    en: 35mm colour negative grain
+    l1: photoreal
+    medium_style: 35mm colour negative grain
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: visible silver grain structure, gentle highlight rolloff, slightly muted greens and warm skin,
+      faint gate weave softness at the frame edge
+    generated: true
+    origin: research_global
+    color_texture: visible silver grain structure, gentle highlight rolloff, slightly muted greens and warm skin,
+      faint gate weave softness at the frame edge
+  medium_format_film:
+    zh: 中画幅胶片
+    en: Medium-format film look
+    l1: photoreal
+    medium_style: medium-format film look
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: square or 6x7 negative with unusually smooth tonal gradation, three-dimensional subject separation
+      and a very shallow but gentle focus falloff
+    generated: true
+    origin: research_global
+    color_texture: square or 6x7 negative with unusually smooth tonal gradation, three-dimensional subject separation
+      and a very shallow but gentle focus falloff
+  large_format_view:
+    zh: 大画幅技术相机
+    en: Large-format view-camera look
+    l1: photoreal
+    medium_style: large-format view-camera look
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: view-camera rendition with immense micro-detail, a tilted plane of focus slicing the scene and
+      neutral perspective correction
+    generated: true
+    origin: research_global
+    color_texture: view-camera rendition with immense micro-detail, a tilted plane of focus slicing the scene and
+      neutral perspective correction
+  tilt_shift_miniature:
+    zh: 移轴微缩
+    en: Tilt-shift miniature effect
+    l1: photoreal
+    medium_style: tilt-shift miniature effect
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - pinterest_diorama
+    - curated
+    visual_traits: extremely narrow band of focus across a high viewpoint with heavy blur above and below, boosted
+      saturation that makes a real city read as a toy model
+    generated: true
+    origin: research_global
+    color_texture: extremely narrow band of focus across a high viewpoint with heavy blur above and below, boosted
+      saturation that makes a real city read as a toy model
+  double_exposure_photo:
+    zh: 多重曝光
+    en: In-camera multiple exposure
+    l1: photoreal
+    medium_style: in-camera multiple exposure
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: two superimposed exposures sharing one frame, a silhouette acting as a window onto a second scene,
+      translucent overlapping midtones
+    generated: true
+    origin: research_global
+    color_texture: two superimposed exposures sharing one frame, a silhouette acting as a window onto a second scene,
+      translucent overlapping midtones
+  freelensing:
+    zh: 自由镜头移焦
+    en: Freelensing
+    l1: photoreal
+    medium_style: freelensing photograph
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: detached-lens tilt producing a wandering wedge of focus, leaking warm flare along one edge and
+      dreamy asymmetric blur
+    generated: true
+    origin: research_global
+    color_texture: detached-lens tilt producing a wandering wedge of focus, leaking warm flare along one edge and
+      dreamy asymmetric blur
+  neon_bokeh_night:
+    zh: 霓虹散景夜景
+    en: Neon bokeh night photography
+    l1: photoreal
+    medium_style: neon bokeh night photography
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    visual_traits: night frame lit by coloured signage, large round out-of-focus highlights, wet asphalt reflections
+      and a cool ambient with warm accents
+    generated: true
+    origin: research_global
+    color_texture: night frame lit by coloured signage, large round out-of-focus highlights, wet asphalt reflections
+      and a cool ambient with warm accents
+  underwater_photography:
+    zh: 水下摄影
+    en: Underwater photography
+    l1: photoreal
+    medium_style: underwater photography
+    subjects:
+    - underwater_reef
+    niche: true
+    source_ids:
+    - wiki_photogenre
+    visual_traits: submerged capture with cyan-cyan colour cast, suspended particulate catching light shafts, drifting
+      fabric and refracted surface caustics
+    generated: true
+    origin: research_global
+    color_texture: submerged capture with cyan-cyan colour cast, suspended particulate catching light shafts, drifting
+      fabric and refracted surface caustics
+  cross_processed:
+    zh: 交叉冲洗
+    en: Cross-processed film
+    l1: photoreal
+    medium_style: cross-processed film
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: deliberately wrong chemistry giving violent colour shifts, blocked cyan shadow, acid yellow highlights
+      and harsh contrast
+    generated: true
+    origin: research_global
+    color_texture: deliberately wrong chemistry giving violent colour shifts, blocked cyan shadow, acid yellow highlights
+      and harsh contrast
+  bleach_bypass:
+    zh: 漂白跳过
+    en: Bleach-bypass grade
+    l1: photoreal
+    medium_style: bleach-bypass grade
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: retained-silver look with crushed desaturated colour, steely highlight and heavy gritty contrast,
+      almost monochrome with a residual tint
+    generated: true
+    origin: research_global
+    color_texture: retained-silver look with crushed desaturated colour, steely highlight and heavy gritty contrast,
+      almost monochrome with a residual tint
+  teal_orange_grade:
+    zh: 青橙调色
+    en: Teal-and-orange blockbuster grade
+    l1: photoreal
+    medium_style: teal-and-orange blockbuster grade
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    visual_traits: complementary commercial grade pushing skin warm orange and shadow deep teal, glossy contrast
+      and a clean digital sheen
+    generated: true
+    origin: research_global
+    color_texture: complementary commercial grade pushing skin warm orange and shadow deep teal, glossy contrast
+      and a clean digital sheen
+  hdr_tonemapped:
+    zh: HDR 色调映射
+    en: HDR tone-mapped look
+    l1: photoreal
+    medium_style: HDR tone-mapped look
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    visual_traits: compressed extreme dynamic range with detail held in both sky and shadow, local contrast halos
+      along edges and slightly unreal even illumination
+    generated: true
+    origin: research_global
+    color_texture: compressed extreme dynamic range with detail held in both sky and shadow, local contrast halos
+      along edges and slightly unreal even illumination
+  bw_reportage:
+    zh: 黑白报道摄影
+    en: Black-and-white reportage
+    l1: photoreal
+    medium_style: black-and-white reportage
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - wiki_photoproc
+    - wiki_photogenre
+    visual_traits: monochrome silver-gelatin tonality with a full grey scale, pronounced grain, graphic shadow shapes
+      and no colour information at all
+    generated: true
+    origin: research_global
+    color_texture: monochrome silver-gelatin tonality with a full grey scale, pronounced grain, graphic shadow shapes
+      and no colour information at all
+  backlit_silhouette:
+    zh: 逆光剪影
+    en: Backlit silhouette photography
+    l1: photoreal
+    medium_style: backlit silhouette photography
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - curated
+    visual_traits: subject reduced to a clean dark contour against a luminous field, rim flare along the outline
+      and near-total loss of interior detail
+    generated: true
+    origin: research_global
+    color_texture: subject reduced to a clean dark contour against a luminous field, rim flare along the outline
+      and near-total loss of interior detail
+  flatlay_knolling:
+    zh: 平铺摆拍
+    en: Flat-lay knolling
+    l1: photoreal
+    medium_style: flat-lay knolling
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - behance_fields
+    - curated
+    visual_traits: strict top-down arrangement of objects on a flat plane at right angles, even shadowless light
+      and generous negative space between items
+    generated: true
+    origin: research_global
+    color_texture: strict top-down arrangement of objects on a flat plane at right angles, even shadowless light
+      and generous negative space between items
+  direct_flash_snapshot:
+    zh: 直闪抓拍
+    en: Direct-flash snapshot
+    l1: photoreal
+    medium_style: direct-flash snapshot
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - wiki_internet
+    - curated
+    visual_traits: harsh on-camera flash flattening the subject against a black falloff, hard-edged shadow behind
+      the figure and blown specular highlights
+    generated: true
+    origin: research_global
+    color_texture: harsh on-camera flash flattening the subject against a black falloff, hard-edged shadow behind
+      the figure and blown specular highlights
+  pinhole_camera:
+    zh: 针孔摄影
+    en: Pinhole camera image
+    l1: photoreal
+    medium_style: pinhole camera image
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: infinite but uniformly soft focus with no lens sharpness anywhere, heavy corner vignetting and
+      long-exposure motion smear
+    generated: true
+    origin: research_global
+    color_texture: infinite but uniformly soft focus with no lens sharpness anywhere, heavy corner vignetting and
+      long-exposure motion smear
+  schlieren_optics:
+    zh: 纹影光学摄影
+    en: Schlieren / shadowgraph imaging
+    l1: photoreal
+    medium_style: schlieren / shadowgraph imaging
+    subjects:
+    - scientific_specimen
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: scientific optical imaging that makes air density visible as rainbow-edged schlieren striations
+      and shockfronts around a subject on a dark field
+    generated: true
+    origin: research_global
+    color_texture: scientific optical imaging that makes air density visible as rainbow-edged schlieren striations
+      and shockfronts around a subject on a dark field
+  cyanotype:
+    zh: 蓝晒印相
+    en: Cyanotype
+    l1: photo_alt_process
+    medium_style: cyanotype photographic print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    - vam_photoaz
+    visual_traits: monochrome Prussian-blue contact print, soft reversed silhouette edges, visible paper fibre and
+      brush-coated emulsion borders
+    generated: true
+    origin: research_global
+    color_texture: monochrome Prussian-blue contact print, soft reversed silhouette edges, visible paper fibre and
+      brush-coated emulsion borders
+  van_dyke_brown:
+    zh: 范戴克棕印相
+    en: Van Dyke brown print
+    l1: photo_alt_process
+    medium_style: Van Dyke brown print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    visual_traits: warm sepia-brown iron-silver print with delicate midtone separation, matte hand-coated surface
+      and slightly uneven brushed margins
+    generated: true
+    origin: research_global
+    color_texture: warm sepia-brown iron-silver print with delicate midtone separation, matte hand-coated surface
+      and slightly uneven brushed margins
+  kallitype:
+    zh: 卡利印相
+    en: Kallitype
+    l1: photo_alt_process
+    medium_style: kallitype photographic print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    visual_traits: iron-silver contact print in cool brown to purple-black tones, long smooth tonal scale and a
+      visibly hand-sensitised paper edge
+    generated: true
+    origin: research_global
+    color_texture: iron-silver contact print in cool brown to purple-black tones, long smooth tonal scale and a
+      visibly hand-sensitised paper edge
+  platinotype:
+    zh: 铂印相
+    en: Platinum print
+    l1: photo_alt_process
+    medium_style: platinum print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - vam_photoaz
+    - loc_photochrono
+    visual_traits: neutral grey platinum image sitting in the paper fibre rather than on it, exceptionally long
+      gentle tonal scale and a completely matte surface
+    generated: true
+    origin: research_global
+    color_texture: neutral grey platinum image sitting in the paper fibre rather than on it, exceptionally long
+      gentle tonal scale and a completely matte surface
+  palladiotype:
+    zh: 钯印相
+    en: Palladium print
+    l1: photo_alt_process
+    medium_style: palladium print
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    visual_traits: warm brown-black palladium image with dense velvety shadow, matte fibre-embedded detail and a
+      hand-coated emulsion boundary
+    generated: true
+    origin: research_global
+    color_texture: warm brown-black palladium image with dense velvety shadow, matte fibre-embedded detail and a
+      hand-coated emulsion boundary
+  argyrotype:
+    zh: 银盐印相
+    en: Argyrotype
+    l1: photo_alt_process
+    medium_style: argyrotype photographic print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: simple silver-salt contact print in warm brown, slightly granular highlight and a plainly brushed
+      sensitised rectangle on rag paper
+    generated: true
+    origin: research_global
+    color_texture: simple silver-salt contact print in warm brown, slightly granular highlight and a plainly brushed
+      sensitised rectangle on rag paper
+  salt_print:
+    zh: 盐纸印相
+    en: Salted paper print
+    l1: photo_alt_process
+    medium_style: salted paper print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - loc_photochrono
+    - vam_photoaz
+    visual_traits: early matte salted-paper image in soft reddish brown, low contrast with fibrous paper texture
+      showing through the picture itself
+    generated: true
+    origin: research_global
+    color_texture: early matte salted-paper image in soft reddish brown, low contrast with fibrous paper texture
+      showing through the picture itself
+  albumen_print:
+    zh: 蛋白印相
+    en: Albumen print
+    l1: photo_alt_process
+    medium_style: albumen print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - vam_photoaz
+    - loc_photochrono
+    visual_traits: glossy egg-white surface with fine craquelure, yellowed highlight and purple-brown shadow, mounted
+      on card with faded corners
+    generated: true
+    origin: research_global
+    color_texture: glossy egg-white surface with fine craquelure, yellowed highlight and purple-brown shadow, mounted
+      on card with faded corners
+  ambrotype:
+    zh: 安布罗玻璃湿版
+    en: Ambrotype
+    l1: photo_alt_process
+    medium_style: ambrotype photographic print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    - vam_photoaz
+    visual_traits: glass-plate positive over a dark backing, silvery lateral reversal at the edges, chemical streaks
+      and a fragile vignetted oval of image
+    generated: true
+    origin: research_global
+    color_texture: glass-plate positive over a dark backing, silvery lateral reversal at the edges, chemical streaks
+      and a fragile vignetted oval of image
+  tintype_ferrotype:
+    zh: 锡版湿版
+    en: Tintype / ferrotype
+    l1: photo_alt_process
+    medium_style: tintype / ferrotype
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    - vam_photoaz
+    visual_traits: image on a black-lacquered iron plate, milky low-contrast highlight, swirling collodion pour
+      marks, dented edges and a hard dark surround
+    generated: true
+    origin: research_global
+    color_texture: image on a black-lacquered iron plate, milky low-contrast highlight, swirling collodion pour
+      marks, dented edges and a hard dark surround
+  daguerreotype:
+    zh: 达盖尔银版
+    en: Daguerreotype
+    l1: photo_alt_process
+    medium_style: daguerreotype photographic print
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - loc_photochrono
+    - vam_photoaz
+    visual_traits: mirror-polished silver plate that flips between positive and negative, extreme lateral detail
+      with a bluish镜面 sheen and tarnish rings at the border
+    generated: true
+    origin: research_global
+    color_texture: mirror-polished silver plate that flips between positive and negative, extreme lateral detail
+      with a bluish镜面 sheen and tarnish rings at the border
+  calotype:
+    zh: 卡罗式纸底片
+    en: Calotype / talbotype
+    l1: photo_alt_process
+    medium_style: calotype / talbotype
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - loc_photochrono
+    visual_traits: paper-negative softness where the paper's own fibre structure blurs fine detail, broad brown
+      masses and almost no crisp edge anywhere
+    generated: true
+    origin: research_global
+    color_texture: paper-negative softness where the paper's own fibre structure blurs fine detail, broad brown
+      masses and almost no crisp edge anywhere
+  wet_collodion:
+    zh: 湿版火棉胶
+    en: Wet collodion process
+    l1: photo_alt_process
+    medium_style: wet collodion process
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    visual_traits: freshly poured collodion with comet-shaped flow artefacts, uneven silver density, thumbprints
+      at the plate edge and a shallow antique focus
+    generated: true
+    origin: research_global
+    color_texture: freshly poured collodion with comet-shaped flow artefacts, uneven silver density, thumbprints
+      at the plate edge and a shallow antique focus
+  gum_bichromate:
+    zh: 重铬酸胶印相
+    en: Gum bichromate print
+    l1: photo_alt_process
+    medium_style: gum bichromate print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    - vam_photoaz
+    visual_traits: pigmented gum layers built by repeated hand coating, painterly loss of fine detail, visible brush
+      strokes and arbitrary chosen pigment colour
+    generated: true
+    origin: research_global
+    color_texture: pigmented gum layers built by repeated hand coating, painterly loss of fine detail, visible brush
+      strokes and arbitrary chosen pigment colour
+  bromoil:
+    zh: 溴油印相
+    en: Bromoil process
+    l1: photo_alt_process
+    medium_style: bromoil process
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    visual_traits: ink rolled onto a swollen silver matrix, soft lithographic grain, brushable local density and
+      a distinctly hand-worked painterly surface
+    generated: true
+    origin: research_global
+    color_texture: ink rolled onto a swollen silver matrix, soft lithographic grain, brushable local density and
+      a distinctly hand-worked painterly surface
+  oil_print:
+    zh: 油印相
+    en: Oil print process
+    l1: photo_alt_process
+    medium_style: oil print process
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: greasy ink accepted selectively by hardened gelatin, broad soft tonal blocks and a tactile inked
+      texture with brushable edges
+    generated: true
+    origin: research_global
+    color_texture: greasy ink accepted selectively by hardened gelatin, broad soft tonal blocks and a tactile inked
+      texture with brushable edges
+  carbon_print:
+    zh: 碳素印相
+    en: Carbon print
+    l1: photo_alt_process
+    medium_style: carbon print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - loc_photochrono
+    visual_traits: pigmented gelatin relief with a faint physical raised edge, deep matte blacks and a subtly glossy
+      transfer surface on heavy paper
+    generated: true
+    origin: research_global
+    color_texture: pigmented gelatin relief with a faint physical raised edge, deep matte blacks and a subtly glossy
+      transfer surface on heavy paper
+  collotype:
+    zh: 珂罗版
+    en: Collotype
+    l1: photo_alt_process
+    medium_style: collotype photographic print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_printmaking
+    visual_traits: continuous-tone planographic print with a fine reticulated gelatin grain instead of halftone
+      dots, delicate greys and a matte ink surface
+    generated: true
+    origin: research_global
+    color_texture: continuous-tone planographic print with a fine reticulated gelatin grain instead of halftone
+      dots, delicate greys and a matte ink surface
+  photogravure:
+    zh: 照相凹版
+    en: Photogravure
+    l1: photo_alt_process
+    medium_style: photogravure photographic print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_printmaking
+    - paceprints
+    visual_traits: etched-plate photographic print with rich velvety ink blacks, a fine aquatint grain and a visible
+      pressed plate mark around the image
+    generated: true
+    origin: research_global
+    color_texture: etched-plate photographic print with rich velvety ink blacks, a fine aquatint grain and a visible
+      pressed plate mark around the image
+  woodburytype:
+    zh: 伍德伯里印相
+    en: Woodburytype
+    l1: photo_alt_process
+    medium_style: woodburytype photographic print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - vam_photoaz
+    visual_traits: pigmented gelatin relief where tone is literal physical thickness, glossy raised shadow and perfectly
+      continuous gradation without any grain
+    generated: true
+    origin: research_global
+    color_texture: pigmented gelatin relief where tone is literal physical thickness, glossy raised shadow and perfectly
+      continuous gradation without any grain
+  autochrome_lumiere:
+    zh: 卢米埃尔奥托克罗姆
+    en: Autochrome Lumière
+    l1: photo_alt_process
+    medium_style: autochrome Lumière
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - loc_photochrono
+    visual_traits: early additive colour plate with a visible mosaic of dyed starch grains, muted pastel colour,
+      low sensitivity softness and a pointillist shimmer
+    generated: true
+    origin: research_global
+    color_texture: early additive colour plate with a visible mosaic of dyed starch grains, muted pastel colour,
+      low sensitivity softness and a pointillist shimmer
+  lippmann_plate:
+    zh: 李普曼干涉彩色
+    en: Lippmann interference colour plate
+    l1: photo_alt_process
+    medium_style: lippmann interference colour plate
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: interference-based colour that shifts with viewing angle, iridescent metallic sheen and dim but
+      spectrally pure hues
+    generated: true
+    origin: research_global
+    color_texture: interference-based colour that shifts with viewing angle, iridescent metallic sheen and dim but
+      spectrally pure hues
+  anthotype:
+    zh: 植物汁液印相
+    en: Anthotype
+    l1: photo_alt_process
+    medium_style: anthotype photographic print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_altproc
+    visual_traits: image printed in fugitive plant juice, pale organic pink or green stain, very low contrast and
+      visibly bleached uneven margins
+    generated: true
+    origin: research_global
+    color_texture: image printed in fugitive plant juice, pale organic pink or green stain, very low contrast and
+      visibly bleached uneven margins
+  photogram_rayograph:
+    zh: 物影摄影
+    en: Photogram / rayograph
+    l1: photo_alt_process
+    medium_style: photogram / rayograph
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - vam_photoaz
+    visual_traits: objects laid directly on sensitised paper leaving luminous white shadows on black, translucent
+      overlaps and no lens perspective at all
+    generated: true
+    origin: research_global
+    color_texture: objects laid directly on sensitised paper leaving luminous white shadows on black, translucent
+      overlaps and no lens perspective at all
+  cliche_verre:
+    zh: 玻璃版画摄影
+    en: Cliché verre
+    l1: photo_alt_process
+    medium_style: cliché verre
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - wiki_printmaking
+    visual_traits: hand-scratched drawing on a smoked glass plate printed photographically, needle-fine white lines
+      in a sooty black field with smudged tonal wiping
+    generated: true
+    origin: research_global
+    color_texture: hand-scratched drawing on a smoked glass plate printed photographically, needle-fine white lines
+      in a sooty black field with smudged tonal wiping
+  mordancage:
+    zh: 腐蚀重塑印相
+    en: Mordançage
+    l1: photo_alt_process
+    medium_style: mordançage photographic print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: chemically lifted silver emulsion peeling off the paper in translucent veils, blistered drapery
+      of tone and a decayed sculptural surface
+    generated: true
+    origin: research_global
+    color_texture: chemically lifted silver emulsion peeling off the paper in translucent veils, blistered drapery
+      of tone and a decayed sculptural surface
+  chrysotype:
+    zh: 金印相
+    en: Chrysotype
+    l1: photo_alt_process
+    medium_style: chrysotype photographic print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: gold-toned contact print in violet-purple to rose hues, extremely fine matte detail and a delicate
+      hand-coated paper edge
+    generated: true
+    origin: research_global
+    color_texture: gold-toned contact print in violet-purple to rose hues, extremely fine matte detail and a delicate
+      hand-coated paper edge
+  ziatype:
+    zh: 齐亚印相
+    en: Ziatype
+    l1: photo_alt_process
+    medium_style: ziatype photographic print
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: tunable palladium-family print with deliberately split warm-cool tonality, matte fibre detail
+      and a controlled hand-brushed border
+    generated: true
+    origin: research_global
+    color_texture: tunable palladium-family print with deliberately split warm-cool tonality, matte fibre detail
+      and a controlled hand-brushed border
+  dye_transfer:
+    zh: 染料转印
+    en: Dye transfer print
+    l1: photo_alt_process
+    medium_style: dye transfer print
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    - loc_photochrono
+    visual_traits: three separately registered dye matrices giving unusually saturated yet clean colour, deep neutral
+      blacks and a smooth continuous surface
+    generated: true
+    origin: research_global
+    color_texture: three separately registered dye matrices giving unusually saturated yet clean colour, deep neutral
+      blacks and a smooth continuous surface
+  cibachrome:
+    zh: 西霸彩色反转相纸
+    en: Cibachrome / Ilfochrome
+    l1: photo_alt_process
+    medium_style: cibachrome / Ilfochrome
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: dye-destruction print on a glossy polyester base with jewel-like saturated colour, razor detail
+      and mirror-deep blacks
+    generated: true
+    origin: research_global
+    color_texture: dye-destruction print on a glossy polyester base with jewel-like saturated colour, razor detail
+      and mirror-deep blacks
+  kodachrome_look:
+    zh: 柯达克罗姆反转片
+    en: Kodachrome slide look
+    l1: photo_alt_process
+    medium_style: Kodachrome slide look
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_photoproc
+    - curated
+    visual_traits: vintage reversal-slide palette with dense reds and cyan skies, fine tight grain, crisp contrast
+      and a slightly nostalgic warm cast
+    generated: true
+    origin: research_global
+    color_texture: vintage reversal-slide palette with dense reds and cyan skies, fine tight grain, crisp contrast
+      and a slightly nostalgic warm cast
+  gum_over_platinum:
+    zh: 胶铂叠印
+    en: Gum over platinum
+    l1: photo_alt_process
+    medium_style: gum over platinum
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_photoproc
+    visual_traits: cool platinum detail underneath warm hand-brushed gum pigment layers, dual texture of fibre and
+      brush and a subtly colour-split tonality
+    generated: true
+    origin: research_global
+    color_texture: cool platinum detail underneath warm hand-brushed gum pigment layers, dual texture of fibre and
+      brush and a subtly colour-split tonality
+  oil_impasto:
+    zh: 厚涂油画
+    en: Impasto oil painting
+    l1: traditional_media
+    medium_style: impasto oil painting
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_movements
+    - met_techniques
+    visual_traits: thick oil paint standing in ridges off the canvas, palette-knife facets catching raking light
+      and visible bristle drag through the pigment
+    generated: true
+    origin: research_global
+    color_texture: thick oil paint standing in ridges off the canvas, palette-knife facets catching raking light
+      and visible bristle drag through the pigment
+  oil_glazing:
+    zh: 古典油画罩染
+    en: Classical oil glazing
+    l1: traditional_media
+    medium_style: classical oil glazing
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - wiki_movements
+    - met_techniques
+    - curated
+    visual_traits: many transparent oil glazes over a monochrome underpainting, luminous depth in shadow, enamel-smooth
+      surface and warm resinous tonality
+    generated: true
+    origin: research_global
+    color_texture: many transparent oil glazes over a monochrome underpainting, luminous depth in shadow, enamel-smooth
+      surface and warm resinous tonality
+  grisaille:
+    zh: 灰调单色画
+    en: Grisaille
+    l1: traditional_media
+    medium_style: grisaille artwork
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - pixiv_tags
+    - curated
+    visual_traits: entirely grey monochrome modelling that imitates sculpture, cool neutral tonality and smooth
+      blended form without any hue
+    generated: true
+    origin: research_global
+    color_texture: entirely grey monochrome modelling that imitates sculpture, cool neutral tonality and smooth
+      blended form without any hue
+  sfumato:
+    zh: 晕涂法
+    en: Sfumato
+    l1: traditional_media
+    medium_style: sfumato artwork
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_movements
+    - curated
+    visual_traits: edges dissolved into smoky gradation with no visible line anywhere, soft atmospheric veiling
+      and imperceptible transitions between form and ground
+    generated: true
+    origin: research_global
+    color_texture: edges dissolved into smoky gradation with no visible line anywhere, soft atmospheric veiling
+      and imperceptible transitions between form and ground
+  tenebrism:
+    zh: 暗色调主义
+    en: Tenebrism
+    l1: traditional_media
+    medium_style: tenebrism artwork
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - wiki_movements
+    visual_traits: vast opaque darkness with a single shaft picking out flesh and fabric, abrupt light-to-black
+      transition and theatrical painted chiaroscuro
+    generated: true
+    origin: research_global
+    color_texture: vast opaque darkness with a single shaft picking out flesh and fabric, abrupt light-to-black
+      transition and theatrical painted chiaroscuro
+  transparent_watercolour:
+    zh: 透明水彩
+    en: Transparent watercolour
+    l1: traditional_media
+    medium_style: transparent watercolour
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - graphicmama
+    - nounproject
+    - sagalino_kids
+    - pixivision_color
+    visual_traits: luminous transparent washes with paper white as the brightest value, granulating pigment pools,
+      hard bloom edges and visible cold-press tooth
+    generated: true
+    origin: research_global
+    color_texture: luminous transparent washes with paper white as the brightest value, granulating pigment pools,
+      hard bloom edges and visible cold-press tooth
+  wet_on_wet_bloom:
+    zh: 湿画法水色扩散
+    en: Wet-on-wet watercolour bloom
+    l1: traditional_media
+    medium_style: wet-on-wet watercolour bloom
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - nounproject
+    - curated
+    visual_traits: pigment released into a soaked sheet so colour feathers outward in uncontrolled blooms, soft
+      cauliflower edges and lost contours
+    generated: true
+    origin: research_global
+    color_texture: pigment released into a soaked sheet so colour feathers outward in uncontrolled blooms, soft
+      cauliflower edges and lost contours
+  gouache_flat:
+    zh: 不透明水粉
+    en: Flat gouache illustration
+    l1: traditional_media
+    medium_style: flat gouache illustration
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - graphicmama
+    - sagalino_kids
+    - nounproject
+    visual_traits: opaque matte gouache in even flat shapes, chalky velvet surface, crisp painted edges and a slightly
+      desaturated mid-century palette
+    generated: true
+    origin: research_global
+    color_texture: opaque matte gouache in even flat shapes, chalky velvet surface, crisp painted edges and a slightly
+      desaturated mid-century palette
+  acrylic_pour:
+    zh: 丙烯流体
+    en: Acrylic pour / fluid art
+    l1: traditional_media
+    medium_style: acrylic pour / fluid art
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: poured acrylic cells and lacing where pigments of different density push through each other,
+      glossy marbled ribbons and no drawn line
+    generated: true
+    origin: research_global
+    color_texture: poured acrylic cells and lacing where pigments of different density push through each other,
+      glossy marbled ribbons and no drawn line
+  tempera_hatching:
+    zh: 蛋彩细密排线
+    en: Egg tempera with fine hatching
+    l1: traditional_media
+    medium_style: egg tempera painting
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - wiki_movements
+    - met_techniques
+    visual_traits: fast-drying tempera built from tiny parallel hatch strokes, dry matte luminosity, jewel colour
+      on a gesso panel and gold-leaf accents
+    generated: true
+    origin: research_global
+    color_texture: fast-drying tempera built from tiny parallel hatch strokes, dry matte luminosity, jewel colour
+      on a gesso panel and gold-leaf accents
+  fresco_mural:
+    zh: 湿壁画
+    en: Fresco
+    l1: traditional_media
+    medium_style: fresco artwork
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - wiki_movements
+    - met_techniques
+    visual_traits: pigment bound into lime plaster, chalky muted earth palette, hairline craquelure and giornate
+      seams where each day's plaster joined
+    generated: true
+    origin: research_global
+    color_texture: pigment bound into lime plaster, chalky muted earth palette, hairline craquelure and giornate
+      seams where each day's plaster joined
+  encaustic:
+    zh: 蜡画
+    en: Encaustic wax painting
+    l1: traditional_media
+    medium_style: encaustic wax painting
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - met_techniques
+    - curated
+    visual_traits: pigment suspended in beeswax with a translucent milky depth, fused tool scars, scraped layers
+      showing through and a soft satin surface
+    generated: true
+    origin: research_global
+    color_texture: pigment suspended in beeswax with a translucent milky depth, fused tool scars, scraped layers
+      showing through and a soft satin surface
+  casein_milk_paint:
+    zh: 酪素画
+    en: Casein painting
+    l1: traditional_media
+    medium_style: casein painting
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: milk-protein binder giving a very matte chalky film, slightly brittle opaque strokes and muted
+      earth colour with fast dry edges
+    generated: true
+    origin: research_global
+    color_texture: milk-protein binder giving a very matte chalky film, slightly brittle opaque strokes and muted
+      earth colour with fast dry edges
+  palette_knife_landscape:
+    zh: 刮刀风景
+    en: Palette-knife landscape
+    l1: traditional_media
+    medium_style: palette-knife landscape
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    visual_traits: broad slabs of paint laid with a blade, scraped ridges and clean facets of colour describing
+      terrain without any fine detail
+    generated: true
+    origin: research_global
+    color_texture: broad slabs of paint laid with a blade, scraped ridges and clean facets of colour describing
+      terrain without any fine detail
+  alla_prima:
+    zh: 一次性直接画法
+    en: Alla prima direct painting
+    l1: traditional_media
+    medium_style: alla prima direct painting
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: wet-into-wet single-session brushwork, confident loaded strokes left unblended, visible under-colour
+      dragging through and lively edge variety
+    generated: true
+    origin: research_global
+    color_texture: wet-into-wet single-session brushwork, confident loaded strokes left unblended, visible under-colour
+      dragging through and lively edge variety
+  graphite_realism:
+    zh: 石墨写实素描
+    en: Graphite realism
+    l1: traditional_media
+    medium_style: graphite realism
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - nounproject
+    - illustrators_com
+    visual_traits: smoothly blended graphite with a full silver-grey scale, burnished highlight, faint pencil sheen
+      and paper tooth catching in the midtones
+    generated: true
+    origin: research_global
+    color_texture: smoothly blended graphite with a full silver-grey scale, burnished highlight, faint pencil sheen
+      and paper tooth catching in the midtones
+  charcoal_gestural:
+    zh: 炭笔表现素描
+    en: Gestural charcoal drawing
+    l1: traditional_media
+    medium_style: gestural charcoal drawing
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - nounproject
+    - illustrators_com
+    visual_traits: soft black charcoal smudged by hand, dusty granular edges, aggressive gestural marks and lifted
+      highlights rubbed back out of the dark
+    generated: true
+    origin: research_global
+    color_texture: soft black charcoal smudged by hand, dusty granular edges, aggressive gestural marks and lifted
+      highlights rubbed back out of the dark
+  soft_pastel:
+    zh: 色粉软蜡笔
+    en: Soft pastel
+    l1: traditional_media
+    medium_style: soft pastel
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - nounproject
+    - illustrators_com
+    visual_traits: dry pigment dust sitting on a toothy ground, velvety blended colour, visible stick strokes and
+      a powdery bloom at the edges
+    generated: true
+    origin: research_global
+    color_texture: dry pigment dust sitting on a toothy ground, velvety blended colour, visible stick strokes and
+      a powdery bloom at the edges
+  oil_pastel:
+    zh: 油画棒
+    en: Oil pastel
+    l1: traditional_media
+    medium_style: oil pastel
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - curated
+    visual_traits: waxy saturated sticks pressed into thick opaque marks, scraped sgraffito lines through the colour
+      and a buttery impasto surface
+    generated: true
+    origin: research_global
+    color_texture: waxy saturated sticks pressed into thick opaque marks, scraped sgraffito lines through the colour
+      and a buttery impasto surface
+  coloured_pencil_layered:
+    zh: 彩铅叠色
+    en: Layered coloured pencil
+    l1: traditional_media
+    medium_style: layered coloured pencil
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - nounproject
+    - illustrators_com
+    visual_traits: many translucent pencil layers building dense saturated colour, fine directional stroke texture
+      and paper grain still visible underneath
+    generated: true
+    origin: research_global
+    color_texture: many translucent pencil layers building dense saturated colour, fine directional stroke texture
+      and paper grain still visible underneath
+  scratchboard:
+    zh: 刮板画
+    en: Scratchboard / scraperboard
+    l1: traditional_media
+    medium_style: scratchboard / scraperboard
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - gnsi_scratch
+    - illustrators_com
+    visual_traits: white lines cut out of a solid black clay-coated board, engraved-feeling hatching built by removal
+      and stark reversed contrast
+    generated: true
+    origin: research_global
+    color_texture: white lines cut out of a solid black clay-coated board, engraved-feeling hatching built by removal
+      and stark reversed contrast
+  silverpoint:
+    zh: 银尖笔素描
+    en: Silverpoint
+    l1: traditional_media
+    medium_style: silverpoint artwork
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - met_techniques
+    - curated
+    visual_traits: faint grey metal stylus lines on a pale prepared ground, extremely delicate tonality that cannot
+      be erased and a warm oxidised line colour
+    generated: true
+    origin: research_global
+    color_texture: faint grey metal stylus lines on a pale prepared ground, extremely delicate tonality that cannot
+      be erased and a warm oxidised line colour
+  stipple_pen:
+    zh: 点绘钢笔
+    en: Pen stippling
+    l1: traditional_media
+    medium_style: pen stippling
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - illustrators_com
+    - curated
+    visual_traits: form built entirely from thousands of individual ink dots, density gradients instead of lines
+      and a fine granular monochrome texture
+    generated: true
+    origin: research_global
+    color_texture: form built entirely from thousands of individual ink dots, density gradients instead of lines
+      and a fine granular monochrome texture
+  crosshatch_ink:
+    zh: 交叉排线钢笔
+    en: Cross-hatched pen and ink
+    l1: traditional_media
+    medium_style: cross-hatched pen and ink
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - illustrators_com
+    - nounproject
+    visual_traits: overlapping sets of parallel ink lines at changing angles building tone, crisp nib weight variation
+      and pure black on paper white
+    generated: true
+    origin: research_global
+    color_texture: overlapping sets of parallel ink lines at changing angles building tone, crisp nib weight variation
+      and pure black on paper white
+  ballpoint_sketch:
+    zh: 圆珠笔速写
+    en: Ballpoint pen sketch
+    l1: traditional_media
+    medium_style: ballpoint pen sketch
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: cheap ballpoint blue-black accumulating in oily patches, hesitant construction lines left visible
+      and slightly blotchy stroke ends
+    generated: true
+    origin: research_global
+    color_texture: cheap ballpoint blue-black accumulating in oily patches, hesitant construction lines left visible
+      and slightly blotchy stroke ends
+  chalk_street_pavement:
+    zh: 粉笔地画
+    en: Pavement chalk art
+    l1: traditional_media
+    medium_style: pavement chalk art
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - curated
+    visual_traits: dry chalk on rough asphalt, dusty pastel colour broken by the ground texture, anamorphic perspective
+      and soft crumbly edges
+    generated: true
+    origin: research_global
+    color_texture: dry chalk on rough asphalt, dusty pastel colour broken by the ground texture, anamorphic perspective
+      and soft crumbly edges
+  airbrush_illustration:
+    zh: 喷枪插画
+    en: Airbrush illustration
+    l1: traditional_media
+    medium_style: airbrush illustration
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - illustrators_com
+    - curated
+    visual_traits: sprayed gradients with no visible stroke, hard masked edges against airbrushed softness and a
+      glossy hyper-smooth 1980s commercial finish
+    generated: true
+    origin: research_global
+    color_texture: sprayed gradients with no visible stroke, hard masked edges against airbrushed softness and a
+      glossy hyper-smooth 1980s commercial finish
+  sumi_brush_western:
+    zh: 西式笔刷水墨
+    en: Western brush-and-ink illustration
+    l1: traditional_media
+    medium_style: western brush-and-ink illustration
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - illustrators_com
+    - curated
+    visual_traits: loaded sable brush making swelling and tapering black strokes on bristol, dry-brush texture at
+      the tail and confident calligraphic economy
+    generated: true
+    origin: research_global
+    color_texture: loaded sable brush making swelling and tapering black strokes on bristol, dry-brush texture at
+      the tail and confident calligraphic economy
+  sgraffito_surface:
+    zh: 刮除法
+    en: Sgraffito
+    l1: traditional_media
+    medium_style: sgraffito artwork
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - met_techniques
+    - curated
+    visual_traits: top layer scratched away to expose a contrasting colour beneath, incised linear drawing and a
+      rough tactile scraped surface
+    generated: true
+    origin: research_global
+    color_texture: top layer scratched away to expose a contrasting colour beneath, incised linear drawing and a
+      rough tactile scraped surface
+  trompe_loeil:
+    zh: 错视画
+    en: Trompe-l'œil
+    l1: traditional_media
+    medium_style: trompe-l'œil artwork
+    subjects:
+    - precision_camera
+    niche: true
+    source_ids:
+    - wiki_movements
+    visual_traits: painted illusion indistinguishable from a real object, faked cast shadows on the picture plane
+      and simulated tape, wood grain and peeling paper
+    generated: true
+    origin: research_global
+    color_texture: painted illusion indistinguishable from a real object, faked cast shadows on the picture plane
+      and simulated tape, wood grain and peeling paper
+  shuimo_animation:
+    zh: 水墨动画
+    en: Chinese ink-wash animation
+    l1: east_ink
+    medium_style: Chinese ink-wash animation
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_shuimo_baike
+    - s_xiaokedou_baike
+    - s_xiaokedou_zhihu
+    - s_shanshuiqing_compare
+    visual_traits: no outline strokes at all, forms built purely from soft bleeding ink washes on absorbent paper,
+      layered grey tonal gradations instead of hard edges, large areas of untouched white paper as mist and water,
+      a few restrained colour accents, drifting atmospheric emptiness
+    generated: true
+    origin: research_cn
+    color_texture: no outline strokes at all, forms built purely from soft bleeding ink washes on absorbent paper,
+      layered grey tonal gradations instead of hard edges, large areas of untouched white paper as mist and water,
+      a few restrained colour accents, drifting atmospheric emptiness
+    traits_basis: sourced
+    measured_risk: '主 catalog 已记录失败模式：山题材会把水墨拉回青绿山水先验。 本风格取消了轮廓线，与 Turbo 的线稿先验冲突，属高难度探测项。
+
+      '
+  jianzhi_animation:
+    zh: 剪纸动画
+    en: Chinese paper-cut animation
+    l1: craft_object
+    medium_style: Chinese paper-cut animation
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_wan_brothers_zhidao
+    - s_cctv_zaoxing
+    visual_traits: flat jointed cut-paper figures seen in strict profile, hollowed-out negative-space patterning
+      inside the silhouette, opaque saturated colour blocks with crisp scissor edges, decorative folk ornament,
+      layered flat planes with no perspective shading
+    generated: true
+    origin: research_cn
+    color_texture: flat jointed cut-paper figures seen in strict profile, hollowed-out negative-space patterning
+      inside the silhouette, opaque saturated colour blocks with crisp scissor edges, decorative folk ornament,
+      layered flat planes with no perspective shading
+    traits_basis: curated
+    note: 来源确认万古蟾开创剪纸片路线（《猪八戒吃西瓜》1958 为首部），但未取到逐条造型论述
+  muou_stopmotion:
+    zh: 木偶定格动画
+    en: puppet stop-motion animation
+    l1: craft_object
+    medium_style: puppet stop-motion animation
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_muou_baike
+    - s_afanti_wiki
+    - s_shenbi_douban
+    - s_oulei_zhihu
+    visual_traits: physical three-dimensional puppets with visible cloth costumes and carved rounded heads, real
+      miniature sets with tactile wood and fabric, single-source studio light with soft real shadows, slight stop-motion
+      stiffness in the pose, shallow miniature depth of field
+    generated: true
+    origin: research_cn
+    color_texture: physical three-dimensional puppets with visible cloth costumes and carved rounded heads, real
+      miniature sets with tactile wood and fabric, single-source studio light with soft real shadows, slight stop-motion
+      stiffness in the pose, shallow miniature depth of field
+    traits_basis: sourced
+  piying_shadow:
+    zh: 皮影戏
+    en: Chinese shadow puppetry
+    l1: craft_object
+    medium_style: Chinese shadow puppetry
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_cctv_zaoxing
+    visual_traits: translucent dyed hide figures lit from behind against a glowing screen, strict profile view with
+      articulated joints, intricate perforated filigree inside each limb, luminous saturated red green and amber
+      against warm backlit ground, sharp silhouette edges
+    generated: true
+    origin: research_cn
+    color_texture: translucent dyed hide figures lit from behind against a glowing screen, strict profile view with
+      articulated joints, intricate perforated filigree inside each limb, luminous saturated red green and amber
+      against warm backlit ground, sharp silhouette edges
+    traits_basis: curated
+    note: 来源只给出"透亮艳丽灵动"与平面关节造型的概括，细部描述由我补齐
+  cel_guoman:
+    zh: 赛璐璐国漫
+    en: Chinese cel-shaded 2D animation
+    l1: 2d_digital
+    medium_style: Chinese cel-shaded 2D animation
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_cel_clipstudio
+    - s_cel_zhihu
+    - s_sanxuaner_bili
+    visual_traits: clean closed ink linework, flat base colour with one or two hard-edged shadow layers, bright
+      saturated palette, Chinese historical costume and architecture rendered in anime convention, painted background
+      separated from the cel character layer
+    generated: true
+    origin: research_cn
+    color_texture: clean closed ink linework, flat base colour with one or two hard-edged shadow layers, bright
+      saturated palette, Chinese historical costume and architecture rendered in anime convention, painted background
+      separated from the cel character layer
+    traits_basis: curated
+  ink_wash_action:
+    zh: 水墨写意动作
+    en: ink-wash expressive action animation
+    l1: 2d_digital
+    medium_style: ink-wash expressive action animation
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_shanshuiqing_compare
+    - s_anime_genealogy
+    visual_traits: violent brush-stroke linework that breaks and splatters with motion, dry-brush streaks trailing
+      the limbs, monochrome ink ground punctuated by one blazing accent colour, splashed-ink impact bursts, calligraphic
+      energy over anatomical precision
+    generated: true
+    origin: research_cn
+    color_texture: violent brush-stroke linework that breaks and splatters with motion, dry-brush streaks trailing
+      the limbs, monochrome ink ground punctuated by one blazing accent colour, splashed-ink impact bursts, calligraphic
+      energy over anatomical precision
+    traits_basis: curated
+    note: 以《雾山五行》一类作品为代表的流派特征描述，不用作品名当风格 id
+  toon_shaded_cg:
+    zh: 三渲二国漫
+    en: toon-shaded 3D CG (san-xuan-er)
+    l1: 3d_stylized
+    medium_style: toon-shaded 3D CG (san-xuan-er)
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_sanxuaner_zhihu
+    - s_sanxuaner_jiemian
+    - s_sanxuaner_bili
+    - s_sanxuaner_cnki
+    visual_traits: 3D geometry and camera perspective rendered to look hand-drawn, banded two-tone shading on smooth
+      surfaces, hand-painted-looking texture maps, outline pass around the silhouette, 2D-style facial features
+      on a volumetric head, seamless match between 2D and 3D shots
+    generated: true
+    origin: research_cn
+    color_texture: 3D geometry and camera perspective rendered to look hand-drawn, banded two-tone shading on smooth
+      surfaces, hand-painted-looking texture maps, outline pass around the silhouette, 2D-style facial features
+      on a volumetric head, seamless match between 2D and 3D shots
+    traits_basis: sourced
+  realistic_cg_guoman:
+    zh: 写实 CG 国漫
+    en: photoreal-leaning Chinese 3D CG animation
+    l1: 3d_photoreal
+    medium_style: photoreal-leaning Chinese 3D CG animation
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_sanxuaner_jiemian
+    - s_archviz_maxon
+    visual_traits: physically based skin and fabric shaders, ray-traced global illumination, dense hard-surface
+      mechanical detail, cinematic depth of field and lens artefacts, stylised heroic proportions over otherwise
+      realistic materials
+    generated: true
+    origin: research_cn
+    color_texture: physically based skin and fabric shaders, ray-traced global illumination, dense hard-surface
+      mechanical detail, cinematic depth of field and lens artefacts, stylised heroic proportions over otherwise
+      realistic materials
+    traits_basis: curated
+    note: 检索未命中"写实 CG 国漫"的专门论述，特征由 3D CG 通则补齐
+  gongbi_zhongcai:
+    zh: 工笔重彩
+    en: gongbi meticulous heavy-colour painting
+    l1: east_ink
+    medium_style: gongbi meticulous heavy-colour painting
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_gongbi_origin
+    - s_qinglv_wiki
+    - s_xiaoqinglv
+    visual_traits: fine even double-outline linework filled with many layered mineral-pigment glazes, meticulous
+      detail on every feather and petal, opaque saturated colour with no visible brush spontaneity, flat decorative
+      space, silk-ground warm undertone
+    generated: true
+    origin: research_cn
+    color_texture: fine even double-outline linework filled with many layered mineral-pigment glazes, meticulous
+      detail on every feather and petal, opaque saturated colour with no visible brush spontaneity, flat decorative
+      space, silk-ground warm undertone
+    traits_basis: sourced
+    measured_risk: 主 catalog 已记录——摄影布光词汇借进平涂颜料介质会变成字面光斑
+    note: near-duplicate of hand-authored guofeng_gongbi; kept for A/B, merge after review
+  qinglv_shanshui:
+    zh: 青绿山水
+    en: blue-green mineral-pigment landscape
+    l1: east_ink
+    medium_style: blue-green mineral-pigment landscape
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_qinglv_wiki
+    - s_dpm_jinbi
+    - s_jinbi_baike
+    visual_traits: azurite blue and malachite green mineral pigments layered over meticulous outlines, deep stable
+      jewel-toned mountain masses, stylised terraced peaks and curling cloud bands, gold-free decorative richness,
+      courtly Tang-Song grandeur
+    generated: true
+    origin: research_cn
+    color_texture: azurite blue and malachite green mineral pigments layered over meticulous outlines, deep stable
+      jewel-toned mountain masses, stylised terraced peaks and curling cloud bands, gold-free decorative richness,
+      courtly Tang-Song grandeur
+    traits_basis: sourced
+  jinbi_shanshui:
+    zh: 金碧山水
+    en: gold-and-blue-green landscape
+    l1: east_ink
+    medium_style: gold-and-blue-green landscape
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_jinbi_baike
+    - s_dpm_jinbi
+    - s_qinglv_wiki
+    visual_traits: blue-green mineral mountains traced and heightened with gold pigment lines, gold outlining ridge
+      crests and palace roof edges, maximum decorative opulence, glowing metallic accents against deep azurite,
+      temple-hall ceremonial splendour
+    generated: true
+    origin: research_cn
+    color_texture: blue-green mineral mountains traced and heightened with gold pigment lines, gold outlining ridge
+      crests and palace roof edges, maximum decorative opulence, glowing metallic accents against deep azurite,
+      temple-hall ceremonial splendour
+    traits_basis: sourced
+  xiaoqinglv_shanshui:
+    zh: 小青绿
+    en: light blue-green landscape
+    l1: east_ink
+    medium_style: light blue-green landscape
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - s_xiaoqinglv
+    - s_qinglv_wiki
+    visual_traits: ink-wash landscape foundation thinly tinted with translucent azurite and malachite, restrained
+      elegant colour that lets the ink brushwork stay visible, pale refined tonality between monochrome ink and
+      full heavy colour
+    generated: true
+    origin: research_cn
+    color_texture: ink-wash landscape foundation thinly tinted with translucent azurite and malachite, restrained
+      elegant colour that lets the ink brushwork stay visible, pale refined tonality between monochrome ink and
+      full heavy colour
+    traits_basis: sourced
+  shuimo_xieyi:
+    zh: 水墨写意
+    en: expressive monochrome ink painting
+    l1: east_ink
+    medium_style: expressive monochrome ink painting
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_shuimo_baike
+    - s_shanshuiqing_compare
+    visual_traits: spontaneous loaded-brush strokes with visible dry-brush texture and ink bleed, graded black-grey
+      washes on absorbent paper, decisive empty space carrying mist and water, minimal or no colour, calligraphic
+      stroke rhythm
+    generated: true
+    origin: research_cn
+    color_texture: spontaneous loaded-brush strokes with visible dry-brush texture and ink bleed, graded black-grey
+      washes on absorbent paper, decisive empty space carrying mist and water, minimal or no colour, calligraphic
+      stroke rhythm
+    traits_basis: sourced
+    measured_risk: 山题材的蓝绿山水先验会污染纯水墨，需在 prompt 里正向锁定单色
+    note: near-duplicate of hand-authored ink_wash; kept for A/B, merge after review
+  dunhuang_mural:
+    zh: 敦煌壁画
+    en: Dunhuang cave mural
+    l1: traditional_media
+    medium_style: Dunhuang cave mural
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_dpm_jinbi
+    - s_dpm_lifen
+    - s_lifen_paper
+    visual_traits: mineral pigment on rough plaster wall with craquelure and flaked losses, flat narrative registers
+      of flying apsaras and jataka scenes, ochre earth ground with malachite and lapis accents, oxidised darkened
+      flesh tones, raised gilded linework
+    generated: true
+    origin: research_cn
+    color_texture: mineral pigment on rough plaster wall with craquelure and flaked losses, flat narrative registers
+      of flying apsaras and jataka scenes, ochre earth ground with malachite and lapis accents, oxidised darkened
+      flesh tones, raised gilded linework
+    traits_basis: sourced
+  lifen_tiejin:
+    zh: 沥粉贴金
+    en: raised-paste gilded relief linework
+    l1: east_ink
+    medium_style: raised-paste gilded relief linework
+    subjects:
+    - mountain_temple
+    niche: true
+    source_ids:
+    - s_dpm_lifen
+    - s_lifen_paper
+    visual_traits: piped raised paste lines standing proud of the surface, gold leaf laid over the raised ridges
+      catching real raking light, three-dimensional glinting ornament against flat painted ground, jewel-like embossed
+      pattern
+    generated: true
+    origin: research_cn
+    color_texture: piped raised paste lines standing proud of the surface, gold leaf laid over the raised ridges
+      catching real raking light, three-dimensional glinting ornament against flat painted ground, jewel-like embossed
+      pattern
+    traits_basis: sourced
+  taohuawu_nianhua:
+    zh: 桃花坞木版年画
+    en: Taohuawu woodblock New Year print
+    l1: printmaking
+    medium_style: Taohuawu woodblock New Year print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_taohuawu_shmuseum
+    - s_taohuawu_ihchina
+    - s_taohuawu_paper
+    - s_nianhua4_gmw
+    visual_traits: symmetrical densely packed composition, magenta-purple dominant key with strong hue and value
+      contrast but weak saturation contrast, refined delicate Jiangnan block-cut linework, hand-coloured plus multi-block
+      colour registration, decorative festive flatness
+    generated: true
+    origin: research_cn
+    color_texture: symmetrical densely packed composition, magenta-purple dominant key with strong hue and value
+      contrast but weak saturation contrast, refined delicate Jiangnan block-cut linework, hand-coloured plus multi-block
+      colour registration, decorative festive flatness
+    traits_basis: sourced
+    measured_risk: 主 catalog 已记录木版牌匾文字乱码，屏幕文字必须引号锁定
+  yangjiabu_nianhua:
+    zh: 杨家埠木版年画
+    en: Yangjiabu woodblock New Year print
+    l1: printmaking
+    medium_style: Yangjiabu woodblock New Year print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_yangjiabu_paper
+    - s_yangjiabu_hwjyw
+    - s_nianhua4_gmw
+    visual_traits: almost no mixed or grey tones, high-purity saturated red yellow green black purple in flat registered
+      blocks, bold blunt northern folk linework, maximum decorative impact, hand-dotted rouge cheeks added after
+      printing
+    generated: true
+    origin: research_cn
+    color_texture: almost no mixed or grey tones, high-purity saturated red yellow green black purple in flat registered
+      blocks, bold blunt northern folk linework, maximum decorative impact, hand-dotted rouge cheeks added after
+      printing
+    traits_basis: sourced
+  yangliuqing_nianhua:
+    zh: 杨柳青木版年画
+    en: Yangliuqing woodblock New Year print
+    l1: printmaking
+    medium_style: Yangliuqing woodblock New Year print
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_nianhua4_gmw
+    visual_traits: woodblock outline overprinted then heavily hand-painted, soft graded flesh tones and courtly
+      fine detail closer to gongbi than to flat folk print, elegant northern town refinement with auspicious plump
+      children
+    generated: true
+    origin: research_cn
+    color_texture: woodblock outline overprinted then heavily hand-painted, soft graded flesh tones and courtly
+      fine detail closer to gongbi than to flat folk print, elegant northern town refinement with auspicious plump
+      children
+    traits_basis: curated
+    note: 来源确认其为年画四大家之一并影响潍县年画，具体设色特征由我补齐
+  haishui_jiangya:
+    zh: 海水江崖纹
+    en: sea-water-and-cliff motif
+    l1: graphic_design
+    medium_style: sea-water-and-cliff motif
+    subjects:
+    - pattern_motifs
+    niche: true
+    source_ids:
+    - s_haishui_baike
+    - s_haishui_dpm
+    - s_haishui_cnacs
+    visual_traits: diagonal rhythmic standing-water stripes rising into stylised craggy peaks, flat horizontal calm-water
+      bands beneath, dense repeating border ornament, gold and polychrome on satin ground, reads as a hem or cuff
+      band rather than a scene
+    generated: true
+    origin: research_cn
+    color_texture: diagonal rhythmic standing-water stripes rising into stylised craggy peaks, flat horizontal calm-water
+      bands beneath, dense repeating border ornament, gold and polychrome on satin ground, reads as a hem or cuff
+      band rather than a scene
+    traits_basis: sourced
+  chanzhilian_pattern:
+    zh: 缠枝莲纹
+    en: interlocking lotus scroll pattern
+    l1: graphic_design
+    medium_style: interlocking lotus scroll pattern
+    subjects:
+    - pattern_motifs
+    niche: true
+    source_ids:
+    - s_chanzhilian_wiki
+    - s_chanzhi_zhihu
+    - s_pattern_combo
+    visual_traits: continuous undulating S-curve vine skeleton linking stylised lotus blooms, endless seamless repeat
+      with no focal point, rounded full linework, blue-and-white or polychrome on porcelain and textile
+    generated: true
+    origin: research_cn
+    color_texture: continuous undulating S-curve vine skeleton linking stylised lotus blooms, endless seamless repeat
+      with no focal point, rounded full linework, blue-and-white or polychrome on porcelain and textile
+    traits_basis: sourced
+  xiangyun_pattern:
+    zh: 祥云纹
+    en: auspicious cloud scroll pattern
+    l1: graphic_design
+    medium_style: auspicious cloud scroll pattern
+    subjects:
+    - pattern_motifs
+    niche: true
+    source_ids:
+    - s_xiangyun_chdesign
+    - s_pattern_combo
+    visual_traits: curling ruyi-head cloud scrolls with spiralling tails, rounded generous linework, symmetrical
+      mirrored pairs used as filler and transition ornament, gold or monochrome line on flat ground
+    generated: true
+    origin: research_cn
+    color_texture: curling ruyi-head cloud scrolls with spiralling tails, rounded generous linework, symmetrical
+      mirrored pairs used as filler and transition ornament, gold or monochrome line on flat ground
+    traits_basis: sourced
+  guofeng_pattern_composite:
+    zh: 国风纹样组合版式
+    en: composite Chinese pattern layout
+    l1: graphic_design
+    medium_style: composite Chinese pattern layout
+    subjects:
+    - pattern_motifs
+    niche: false
+    source_ids:
+    - s_pattern_combo
+    - s_haishui_cnacs
+    - s_chanzhilian_wiki
+    visual_traits: interlocking-lotus and meander bands woven into a continuous symmetrical seamless ground, ruyi
+      cloud scrolls as accents, sea-water-cliff band closing the lower edge, airy top and dense bottom, gold-dominant
+      on white
+    generated: true
+    origin: research_cn
+    color_texture: interlocking-lotus and meander bands woven into a continuous symmetrical seamless ground, ruyi
+      cloud scrolls as accents, sea-water-cliff band closing the lower edge, airy top and dense bottom, gold-dominant
+      on white
+    traits_basis: sourced
+  xianxia_character_art:
+    zh: 仙侠立绘
+    en: xianxia immortal-hero character illustration
+    l1: 2d_digital
+    medium_style: xianxia immortal-hero character illustration
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_xianxia_pinterest
+    - s_xianxia_behance
+    - s_houtu_distinction
+    visual_traits: semi-thick-paint rendering with weak linework, flowing multi-layer hanfu with translucent gauze
+      sleeves and long ribbons, jade and silver hair ornaments, drifting petals and spiritual light motes, luminous
+      rim light on pale skin, the figure presented against a soft atmospheric ground
+    generated: true
+    origin: research_cn
+    color_texture: semi-thick-paint rendering with weak linework, flowing multi-layer hanfu with translucent gauze
+      sleeves and long ribbons, jade and silver hair ornaments, drifting petals and spiritual light motes, luminous
+      rim light on pale skin, the figure presented against a soft atmospheric ground
+    traits_basis: curated
+    note: 参考图板与作品检索页仅用于提炼流派视觉特征，**不复制任何具体作品**
+  wuxia_ink_scene:
+    zh: 武侠水墨场景
+    en: wuxia ink-wash scene
+    l1: east_ink
+    medium_style: wuxia ink-wash scene
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_shanshuiqing_compare
+    - s_xianxia_pinterest
+    visual_traits: rain-swept monochrome ink atmosphere, bamboo and tiled roofs in wet brush strokes, a single swordsman
+      silhouette against vast empty paper, splashed-ink motion trails, restrained blood-red accent
+    generated: true
+    origin: research_cn
+    color_texture: rain-swept monochrome ink atmosphere, bamboo and tiled roofs in wet brush strokes, a single swordsman
+      silhouette against vast empty paper, splashed-ink motion trails, restrained blood-red accent
+    traits_basis: curated
+  xuanhuan_epic_cg:
+    zh: 玄幻史诗 CG
+    en: epic xuanhuan fantasy CG
+    l1: 3d_photoreal
+    medium_style: epic xuanhuan fantasy CG
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_xianxia_behance
+    - s_archviz_maxon
+    visual_traits: colossal scale architecture and creatures, volumetric god rays through cloud seas, physically
+      based jade bronze and silk shaders, glowing rune arrays and particle magic, cinematic wide-angle hero framing,
+      high dynamic range rim separation
+    generated: true
+    origin: research_cn
+    color_texture: colossal scale architecture and creatures, volumetric god rays through cloud seas, physically
+      based jade bronze and silk shaders, glowing rune arrays and particle magic, cinematic wide-angle hero framing,
+      high dynamic range rim separation
+    traits_basis: curated
+  guofeng_gongbi_figure:
+    zh: 国风工笔人物
+    en: gongbi-style Chinese figure painting
+    l1: east_ink
+    medium_style: gongbi-style Chinese figure painting
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_gongbi_origin
+    - s_qinglv_wiki
+    - s_chanzhilian_wiki
+    visual_traits: meticulous double-outline figure with layered opaque mineral colour on silk, elaborate embroidered
+      robe pattern rendered thread by thread, flat decorative background, poised serene expression, no photographic
+      light modelling
+    generated: true
+    origin: research_cn
+    color_texture: meticulous double-outline figure with layered opaque mineral colour on silk, elaborate embroidered
+      robe pattern rendered thread by thread, flat decorative background, poised serene expression, no photographic
+      light modelling
+    traits_basis: sourced
+    measured_risk: 与主 catalog A9 东方雅致路线相邻，需靠介质而非题材区分
+  cel_shading_anime:
+    zh: 赛璐璐动画上色
+    en: cel-shaded anime colouring
+    l1: 2d_digital
+    medium_style: cel-shaded Japanese anime frame
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_cel_clipstudio
+    - s_cel_zhihu
+    - s_pingtu_houtu_bili
+    - s_artcel
+    visual_traits: hard-edged boundary between highlight midtone and shadow with no soft gradient, clean bright
+      fully closed high-finish linework, base colour plus first and second shadow layers, vivid saturated flat blocks,
+      many discrete colour layers
+    generated: true
+    origin: research_cn
+    color_texture: hard-edged boundary between highlight midtone and shadow with no soft gradient, clean bright
+      fully closed high-finish linework, base colour plus first and second shadow layers, vivid saturated flat blocks,
+      many discrete colour layers
+    traits_basis: sourced
+    note: near-duplicate of hand-authored cel_anime; kept for A/B, merge after review
+  atsunuri_impasto:
+    zh: 厚涂
+    en: thick-paint impasto illustration
+    l1: 2d_digital
+    medium_style: thick-paint impasto illustration
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_houtu_distinction
+    - s_pingtu_houtu_bili
+    visual_traits: built on drawing-value relationships rather than linework, weak or absent outlines, rich blended
+      colour transitions, strong volumetric light and shadow, visible painterly brush texture, near-realistic material
+      rendering
+    generated: true
+    origin: research_cn
+    color_texture: built on drawing-value relationships rather than linework, weak or absent outlines, rich blended
+      colour transitions, strong volumetric light and shadow, visible painterly brush texture, near-realistic material
+      rendering
+    traits_basis: sourced
+  han_atsunuri:
+    zh: 半厚涂
+    en: semi-impasto game-art rendering
+    l1: 2d_digital
+    medium_style: semi-impasto game-art rendering
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_houtu_distinction
+    - s_pingtu_houtu_bili
+    visual_traits: richer colour layering than flat colour but weaker volume than full impasto, partially retained
+      soft linework, polished card-art finish, controlled specular highlights on metal and skin, the mainstream
+      Korean-MMO and premium-card look
+    generated: true
+    origin: research_cn
+    color_texture: richer colour layering than flat colour but weaker volume than full impasto, partially retained
+      soft linework, polished card-art finish, controlled specular highlights on metal and skin, the mainstream
+      Korean-MMO and premium-card look
+    traits_basis: sourced
+  galgame_cg:
+    zh: Galgame CG
+    en: visual-novel event CG
+    l1: 2d_digital
+    medium_style: visual-novel event CG
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_gal_zhihu
+    - s_gal_nga
+    - s_ln_cg_fusion
+    visual_traits: cel-dominant colouring with soft airbrushed skin gradients, extremely consistent character rendering
+      across a large image set, deliberately restrained material detail, clean readable emotional expression, wide
+      narrative framing with background integrated but not competing
+    generated: true
+    origin: research_cn
+    color_texture: cel-dominant colouring with soft airbrushed skin gradients, extremely consistent character rendering
+      across a large image set, deliberately restrained material detail, clean readable emotional expression, wide
+      narrative framing with background integrated but not competing
+    traits_basis: sourced
+    capability_note: 一部作品上百张 CG 要求同角色高度统一——天然适合做**一致性压力测试**
+  lightnovel_illustration:
+    zh: 轻小说插画
+    en: light-novel illustration
+    l1: 2d_digital
+    medium_style: light-novel illustration
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_gal_zhihu
+    - s_ln_cg_fusion
+    - s_cg_wiki
+    visual_traits: individual artist voice over house style, print-oriented colour with clean separation, character-forward
+      composition with decorative negative space for typography, hybrid cel-and-soft-shading finish
+    generated: true
+    origin: research_cn
+    color_texture: individual artist voice over house style, print-oriented colour with clean separation, character-forward
+      composition with decorative negative space for typography, hybrid cel-and-soft-shading finish
+    traits_basis: sourced
+  anime_background_art:
+    zh: 动画背景美术
+    en: anime background art
+    l1: 2d_digital
+    medium_style: anime background art
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_artcel
+    - s_cg_wiki
+    - s_anime_genealogy
+    visual_traits: painterly atmospheric environment deliberately rendered differently from the cel character layer,
+      soft aerial perspective, dense everyday detail in buildings and foliage, humid air and light bloom, no characters,
+      gouache-like opaque texture
+    generated: true
+    origin: research_cn
+    color_texture: painterly atmospheric environment deliberately rendered differently from the cel character layer,
+      soft aerial perspective, dense everyday detail in buildings and foliage, humid air and light bloom, no characters,
+      gouache-like opaque texture
+    traits_basis: sourced
+  luminous_sky_anime:
+    zh: 光效天空系动画
+    en: luminous-sky atmospheric anime
+    l1: 2d_digital
+    medium_style: luminous-sky atmospheric anime
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_anime_genealogy
+    - s_artcel
+    visual_traits: hyper-detailed cumulus cloud stacks with luminous edges, lens flare and chromatic glow, saturated
+      cyan-to-magenta sky gradients, wet reflective surfaces mirroring the sky, intense backlight bloom over painterly
+      everyday detail
+    generated: true
+    origin: research_cn
+    color_texture: hyper-detailed cumulus cloud stacks with luminous edges, lens flare and chromatic glow, saturated
+      cyan-to-magenta sky gradients, wet reflective surfaces mirroring the sky, intense backlight bloom over painterly
+      everyday detail
+    traits_basis: curated
+    note: 以某类光效著称的动画流派特征描述，**不用导演名当风格 id**
+  korean_game_splash:
+    zh: 韩系网游原画
+    en: Korean MMO splash art
+    l1: 2d_digital
+    medium_style: Korean MMO splash art
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_houtu_distinction
+    visual_traits: semi-impasto heroic figure with idealised proportions, ornate high-detail armour and weapon,
+      dramatic rim and bounce light, particle magic and fabric motion, dark atmospheric ground pushing the figure
+      forward
+    generated: true
+    origin: research_cn
+    color_texture: semi-impasto heroic figure with idealised proportions, ornate high-detail armour and weapon,
+      dramatic rim and bounce light, particle magic and fabric motion, dark atmospheric ground pushing the figure
+      forward
+    traits_basis: sourced
+  retro_shoujo_manga:
+    zh: 复古少女漫画
+    en: retro shoujo manga
+    l1: 2d_digital
+    medium_style: retro shoujo manga
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_anime_genealogy
+    - s_cg_wiki
+    visual_traits: large star-flecked eyes with layered highlights, fine tapering hair strands, screentone dots
+      and floral fill instead of colour, floating ribbon and petal ornament breaking the panel, delicate thin linework
+    generated: true
+    origin: research_cn
+    color_texture: large star-flecked eyes with layered highlights, fine tapering hair strands, screentone dots
+      and floral fill instead of colour, floating ribbon and petal ornament breaking the panel, delicate thin linework
+    traits_basis: curated
+  gekiga_hardline:
+    zh: 剧画
+    en: gekiga dramatic-realism manga
+    l1: 2d_digital
+    medium_style: gekiga dramatic-realism manga
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_anime_genealogy
+    visual_traits: heavy black ink masses and dense cross-hatching, realistic adult facial structure with coarse
+      features, gritty urban atmosphere, stark high-contrast panel lighting, no cute stylisation
+    generated: true
+    origin: research_cn
+    color_texture: heavy black ink masses and dense cross-hatching, realistic adult facial structure with coarse
+      features, gritty urban atmosphere, stark high-contrast panel lighting, no cute stylisation
+    traits_basis: curated
+  chibi_qban:
+    zh: Q 版 chibi
+    en: chibi super-deformed character
+    l1: 2d_digital
+    medium_style: chibi super-deformed character
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_anime_genealogy
+    - s_cel_zhihu
+    visual_traits: two-to-three-head-tall proportion, oversized head and eyes with tiny simplified limbs, flat bright
+      colour with minimal shading, thick clean outline, sticker-like readable silhouette
+    generated: true
+    origin: research_cn
+    color_texture: two-to-three-head-tall proportion, oversized head and eyes with tiny simplified limbs, flat bright
+      colour with minimal shading, thick clean outline, sticker-like readable silhouette
+    traits_basis: curated
+  cream_style:
+    zh: 奶油风
+    en: cream-tone soft style
+    l1: photoreal
+    medium_style: cream-palette styled lifestyle photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_xhs_cream
+    - s_xhs_cream_design
+    - s_xhs_cream_visual
+    visual_traits: low-saturation high-brightness warm palette of off-white pale apricot and warm grey, soft diffused
+      light with almost no hard shadow, rounded gentle typography, airy breathing room, tactile soft materials
+    generated: true
+    origin: research_cn
+    color_texture: low-saturation high-brightness warm palette of off-white pale apricot and warm grey, soft diffused
+      light with almost no hard shadow, rounded gentle typography, airy breathing room, tactile soft materials
+    traits_basis: sourced
+  cream_yellow_neutral:
+    zh: 奶油黄新中性色
+    en: cream-yellow as new neutral
+    l1: photoreal
+    medium_style: butter-yellow neutral styled lifestyle photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_xhs_cream_yellow_dot
+    visual_traits: buttery pale yellow used as the base neutral instead of white or grey, warm low-contrast tonal
+      scheme, soft matte surfaces, gentle daylight
+    generated: true
+    origin: research_cn
+    color_texture: buttery pale yellow used as the base neutral instead of white or grey, warm low-contrast tonal
+      scheme, soft matte surfaces, gentle daylight
+    traits_basis: sourced
+    note: 来源声称基于 2026Q3 数据但方法论未公开，当趋势假设而非定论
+  big_polka_dot:
+    zh: 大波点
+    en: oversized polka dot
+    l1: graphic_design
+    medium_style: oversized-polka-dot flat graphic pattern
+    subjects:
+    - pattern_motifs
+    niche: false
+    source_ids:
+    - s_xhs_cream_yellow_dot
+    visual_traits: large-scale high-contrast round dots dominating the frame, bold graphic repeat, retro playful
+      rhythm, dots used as both garment pattern and layout ground
+    generated: true
+    origin: research_cn
+    color_texture: large-scale high-contrast round dots dominating the frame, bold graphic repeat, retro playful
+      rhythm, dots used as both garment pattern and layout ground
+    traits_basis: sourced
+  dopamine_color:
+    zh: 多巴胺配色
+    en: dopamine bright colour-blocking
+    l1: photoreal
+    medium_style: high-saturation colour-blocked lifestyle photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_dopamine_bjnews
+    - s_dopamine_maillard_ifanr
+    - s_xhs_trend_origin
+    visual_traits: high-saturation clashing colour blocks, joyful maximal contrast, bright even light with punchy
+      shadows, saturated props and backdrops, energetic posing
+    generated: true
+    origin: research_cn
+    color_texture: high-saturation clashing colour blocks, joyful maximal contrast, bright even light with punchy
+      shadows, saturated props and backdrops, energetic posing
+    traits_basis: sourced
+  maillard_tone:
+    zh: 美拉德
+    en: Maillard brown-tone styling
+    l1: photoreal
+    medium_style: caramel-toned styled lifestyle photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_maillard_baike
+    - s_maillard_home
+    - s_dopamine_maillard_ifanr
+    visual_traits: caramel khaki and red-brown core palette in same-hue light-to-dark layering, black white and
+      denim as base accents, warm soft light, toasted graded tonality, restrained mature warmth
+    generated: true
+    origin: research_cn
+    color_texture: caramel khaki and red-brown core palette in same-hue light-to-dark layering, black white and
+      denim as base accents, warm soft light, toasted graded tonality, restrained mature warmth
+    traits_basis: sourced
+  old_money_quiet:
+    zh: 老钱风
+    en: old-money quiet luxury
+    l1: photoreal
+    medium_style: quiet-luxury neutral lifestyle photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_oldmoney_2026
+    - s_xhs_fashion_luxe
+    visual_traits: restrained minimal palette of navy camel cream and charcoal, impeccable natural fabrics with
+      visible weave, no visible logos, understated heritage setting, soft directional daylight, composed unhurried
+      posture
+    generated: true
+    origin: research_cn
+    color_texture: restrained minimal palette of navy camel cream and charcoal, impeccable natural fabrics with
+      visible weave, no visible logos, understated heritage setting, soft directional daylight, composed unhurried
+      posture
+    traits_basis: sourced
+    axis_note: '"克制"在这里是**气质与材质**的克制，不是遮盖度的克制。剪裁可以照样大胆 （露背针织、深开衩羊绒裙），气质与尺度两条轴不要互相换算。
+
+      '
+  new_money_sleek:
+    zh: 新钱风
+    en: new-money sleek tech-luxury
+    l1: photoreal
+    medium_style: sleek tech-luxury product photograph
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_oldmoney_2026
+    visual_traits: technology hidden seamlessly into the surface, minimal monolithic forms, cool polished materials,
+      integrated ambient lighting, sharp contemporary edge over heritage warmth
+    generated: true
+    origin: research_cn
+    color_texture: technology hidden seamlessly into the surface, minimal monolithic forms, cool polished materials,
+      integrated ambient lighting, sharp contemporary edge over heritage warmth
+    traits_basis: sourced
+  y2k_retro_digital:
+    zh: Y2K
+    en: Y2K retro-digital
+    l1: graphic_design
+    medium_style: Y2K retro-digital
+    subjects:
+    - pattern_panel
+    niche: false
+    source_ids:
+    - s_xhs_trend_origin
+    - s_xhs_cover_styles
+    visual_traits: chrome and holographic gradients, bubbly translucent plastic, early-digital UI ornament and pixel
+      artefacts, hot pink cyan lime accents, flash-lit snapshot harshness, low-res digital-camera feel
+    generated: true
+    origin: research_cn
+    color_texture: chrome and holographic gradients, bubbly translucent plastic, early-digital UI ornament and pixel
+      artefacts, hot pink cyan lime accents, flash-lit snapshot harshness, low-res digital-camera feel
+    traits_basis: curated
+  ins_minimal_flat:
+    zh: ins 极简
+    en: minimal instagram-style flat lay
+    l1: photoreal
+    medium_style: minimal flat-lay photograph
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_xhs_image_best
+    - s_xhs_cover_styles
+    visual_traits: generous negative space, muted desaturated palette, top-down or straight-on geometry, single
+      soft shadow, few carefully spaced objects, editorial calm
+    generated: true
+    origin: research_cn
+    color_texture: generous negative space, muted desaturated palette, top-down or straight-on geometry, single
+      soft shadow, few carefully spaced objects, editorial calm
+    traits_basis: curated
+  film_grain_mood:
+    zh: 胶片氛围
+    en: film-grain atmospheric snapshot
+    l1: photoreal
+    medium_style: 35mm film-grain atmospheric snapshot photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_xhs_cover_styles
+    - s_xhs_image_best
+    visual_traits: visible grain and halation, slightly faded lifted blacks, warm-cool split toning, imperfect handheld
+      framing, available-light only, nostalgic imperfect exposure
+    generated: true
+    origin: research_cn
+    color_texture: visible grain and halation, slightly faded lifted blacks, warm-cool split toning, imperfect handheld
+      framing, available-light only, nostalgic imperfect exposure
+    traits_basis: sourced
+  journal_collage:
+    zh: 手账拼贴
+    en: journal scrapbook collage
+    l1: graphic_design
+    medium_style: paper-scrap scrapbook collage
+    subjects:
+    - pattern_panel
+    niche: false
+    source_ids:
+    - s_xhs_cover_styles
+    - s_xhs_innerpage
+    visual_traits: torn paper edges and washi-tape strips, handwritten annotation over photos, layered stickers
+      and doodles, deliberate messiness, mixed print and photo textures
+    generated: true
+    origin: research_cn
+    color_texture: torn paper edges and washi-tape strips, handwritten annotation over photos, layered stickers
+      and doodles, deliberate messiness, mixed print and photo textures
+    traits_basis: sourced
+  bigcharacter_cover:
+    zh: 大字报封面
+    en: bold-headline cover poster
+    l1: graphic_design
+    medium_style: bold-headline cover poster
+    subjects:
+    - bilingual_poster
+    niche: false
+    source_ids:
+    - s_xhs_cover_styles
+    - s_xhs_innerpage
+    - s_xhs_size_2026
+    visual_traits: oversized heavy Chinese headline dominating the frame, high-contrast colour block behind the
+      text, small supporting subline, image reduced to a supporting band, maximum thumbnail legibility
+    generated: true
+    origin: research_cn
+    color_texture: oversized heavy Chinese headline dominating the frame, high-contrast colour block behind the
+      text, small supporting subline, image reduced to a supporting band, maximum thumbnail legibility
+    traits_basis: sourced
+    measured_risk: 中文标题必须引号锁定，否则乱码（主 catalog 已记录）
+  ambient_portrait:
+    zh: 氛围感人像
+    en: ambient mood portrait
+    l1: photoreal
+    medium_style: available-light environmental portrait photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_xhs_image_best
+    - s_xhs_cover_styles
+    visual_traits: subject small within a dominant atmosphere, available light with strong colour cast, shallow
+      focus and foreground occlusion, face partly turned or shadowed, environment carrying the emotion
+    generated: true
+    origin: research_cn
+    color_texture: subject small within a dominant atmosphere, available light with strong colour cast, shallow
+      focus and foreground occlusion, face partly turned or shadowed, environment carrying the emotion
+    traits_basis: curated
+  low_energy_dressing:
+    zh: 低能量穿搭
+    en: low-energy anti-effort styling
+    l1: photoreal
+    medium_style: casual available-light fashion snapshot photograph
+    subjects:
+    - portrait_halfbody
+    niche: true
+    source_ids:
+    - s_lowenergy
+    visual_traits: deliberately unstyled slouchy layering, muted exhausted palette, flat overcast light, unglamorous
+      ordinary setting, tired candid posture as the aesthetic point
+    generated: true
+    origin: research_cn
+    color_texture: deliberately unstyled slouchy layering, muted exhausted palette, flat overcast light, unglamorous
+      ordinary setting, tired candid posture as the aesthetic point
+    traits_basis: sourced
+    axis_note: '这是**情绪与造型态度**的"低能量"，与尺度无关。不要把"低能量"读成包裹严实， 也不要用它去换掉大胆剪裁——那是本项目已犯过的轴混淆。
+
+      '
+  terracotta_healing:
+    zh: 赤陶疗愈大地色
+    en: terracotta healing earth tones
+    l1: photoreal
+    medium_style: terracotta earth-tone styled lifestyle photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_interior_color_2026
+    visual_traits: terracotta plum and sage green in grounded muted harmony, matte natural materials, soft warm
+      daylight, calm restorative mood, tactile plaster and linen surfaces
+    generated: true
+    origin: research_cn
+    color_texture: terracotta plum and sage green in grounded muted harmony, matte natural materials, soft warm
+      daylight, calm restorative mood, tactile plaster and linen surfaces
+    traits_basis: sourced
+  shiwo_personal_mix:
+    zh: 适我主义混搭
+    en: personal-need-driven eclectic mix
+    l1: photoreal
+    medium_style: eclectic personal-style lifestyle photograph
+    subjects:
+    - portrait_halfbody
+    niche: false
+    source_ids:
+    - s_xhs_2026_shiwo
+    visual_traits: deliberately inconsistent style mixing driven by real habit rather than a template, lived-in
+      traces and personal objects, mismatched eras coexisting, documentary honesty over curated perfection
+    generated: true
+    origin: research_cn
+    color_texture: deliberately inconsistent style mixing driven by real habit rather than a template, lived-in
+      traces and personal objects, mismatched eras coexisting, documentary honesty over curated perfection
+    traits_basis: sourced
+    note: '小红书官方《2026年度居住趋势》提出的元趋势——**从照搬奶油风/中古风模板转向个人化**。 这是"去模板化"的方向信号，不是一个固定视觉模板；当作与其它风格叠加的态度层更合适。
+
+      '
+  white_bg_product:
+    zh: 白底产品图
+    en: pure-white-background product shot
+    l1: photoreal
+    medium_style: pure-white-background product shot
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_product_white_bg
+    - s_product_broncolor
+    - s_still_life_5tips
+    visual_traits: pure 255-white seamless background with no shadow, even illumination on both subject and ground,
+      accurate colour rendition, clean edge with safe margin around the product, controlled specular highlights
+      on metal instead of dead black
+    generated: true
+    origin: research_cn
+    color_texture: pure 255-white seamless background with no shadow, even illumination on both subject and ground,
+      accurate colour rendition, clean edge with safe margin around the product, controlled specular highlights
+      on metal instead of dead black
+    traits_basis: sourced
+    capability_note: 纯白无投影 + 金属高光控制，是**物理/光学压力测试**的好题目
+    use_case: product_white
+  scene_still_life:
+    zh: 场景静物
+    en: styled scene still life
+    l1: photoreal
+    medium_style: styled scene still life
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_still_life_5tips
+    - s_product_white_bg
+    - s_beauty_guide
+    visual_traits: product placed in a plausible lived setting with supporting props, motivated directional light,
+      layered foreground and background depth, material storytelling, hard light through diffusion for a bright
+      airy commercial feel
+    generated: true
+    origin: research_cn
+    color_texture: product placed in a plausible lived setting with supporting props, motivated directional light,
+      layered foreground and background depth, material storytelling, hard light through diffusion for a bright
+      airy commercial feel
+    traits_basis: sourced
+  food_ad_sunlit:
+    zh: 食品广告厨房阳光感
+    en: sunlit-kitchen food commercial
+    l1: photoreal
+    medium_style: sunlit-kitchen food commercial
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_food_godox
+    visual_traits: simulated warm morning sun raking across a kitchen counter, hard fresnel-like beam with crisp
+      shadow edges, steam and glisten on food, appetising warm colour grade, shallow focus on the hero dish
+    generated: true
+    origin: research_cn
+    color_texture: simulated warm morning sun raking across a kitchen counter, hard fresnel-like beam with crisp
+      shadow edges, steam and glisten on food, appetising warm colour grade, shallow focus on the hero dish
+    traits_basis: sourced
+  beauty_lux_dark:
+    zh: 美妆深色奢华
+    en: dark luxury beauty still life
+    l1: photoreal
+    medium_style: dark luxury beauty still life
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_beauty_guide
+    visual_traits: deep dark set with sculpted rim light tracing the bottle edge, stone or lacquer pedestal, controlled
+      specular streak on glass, gold and black palette, premium restrained reflection
+    generated: true
+    origin: research_cn
+    color_texture: deep dark set with sculpted rim light tracing the bottle edge, stone or lacquer pedestal, controlled
+      specular streak on glass, gold and black palette, premium restrained reflection
+    traits_basis: sourced
+  beauty_water_reflection:
+    zh: 美妆水面倒影
+    en: beauty water-and-reflection still life
+    l1: photoreal
+    medium_style: beauty water-and-reflection still life
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_beauty_guide
+    visual_traits: product on a mirrored wet surface with a clean symmetrical reflection, ripple rings and suspended
+      droplets, cool translucent light through liquid, caustic patterns on the ground
+    generated: true
+    origin: research_cn
+    color_texture: product on a mirrored wet surface with a clean symmetrical reflection, ripple rings and suspended
+      droplets, cool translucent light through liquid, caustic patterns on the ground
+    traits_basis: sourced
+    capability_note: 倒影对称性 + 折射焦散，是**光学正确性**的强压测项
+  beauty_texture_macro:
+    zh: 美妆质地微距
+    en: cosmetic texture macro
+    l1: photoreal
+    medium_style: cosmetic texture macro
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_beauty_guide
+    - s_product_broncolor
+    visual_traits: extreme macro of cream swirl lipstick bullet or powder pigment, tactile surface relief with raking
+      light, saturated pigment colour, shallow depth revealing microscopic particle structure
+    generated: true
+    origin: research_cn
+    color_texture: extreme macro of cream swirl lipstick bullet or powder pigment, tactile surface relief with raking
+      light, saturated pigment colour, shallow depth revealing microscopic particle structure
+    traits_basis: curated
+  auto_studio_eggshell:
+    zh: 汽车蛋壳棚
+    en: automotive eggshell-studio lighting
+    l1: photoreal
+    medium_style: automotive eggshell-studio lighting
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_auto_lighting
+    - s_auto_bg
+    visual_traits: car body wrapped by a continuous diffusing shell so reflections become long clean gradients,
+      no visible lamp hotspots in the paint, deliberate dark-to-light bands describing every surface curve, isolated
+      seamless environment
+    generated: true
+    origin: research_cn
+    color_texture: car body wrapped by a continuous diffusing shell so reflections become long clean gradients,
+      no visible lamp hotspots in the paint, deliberate dark-to-light bands describing every surface curve, isolated
+      seamless environment
+    traits_basis: sourced
+    capability_note: 车漆反射带 = **硬表面 + 反射物理**双重压测
+  auto_night_location:
+    zh: 汽车夜景外拍
+    en: night-location automotive
+    l1: photoreal
+    medium_style: night-location automotive
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_auto_night
+    - s_auto_bg
+    visual_traits: all-black environment with carefully placed accent lights picking out body lines, wet asphalt
+      reflections, city bokeh behind, deep contrast with controlled highlight rolloff, interior shots needing deep
+      focus front to back
+    generated: true
+    origin: research_cn
+    color_texture: all-black environment with carefully placed accent lights picking out body lines, wet asphalt
+      reflections, city bokeh behind, deep contrast with controlled highlight rolloff, interior shots needing deep
+      focus front to back
+    traits_basis: sourced
+  hard_surface_3c:
+    zh: 3C 硬表面
+    en: consumer-electronics hard-surface
+    l1: photoreal
+    medium_style: consumer-electronics hard-surface
+    subjects:
+    - precision_camera
+    niche: false
+    source_ids:
+    - s_product_broncolor
+    - s_archviz_maxon
+    visual_traits: precise machined edges and chamfers, anodised metal and glass with clean specular gradients,
+      exploded or cutaway structural reveal, technical geometric perspective, neutral cool studio ground
+    generated: true
+    origin: research_cn
+    color_texture: precise machined edges and chamfers, anodised metal and glass with clean specular gradients,
+      exploded or cutaway structural reveal, technical geometric perspective, neutral cool studio ground
+    traits_basis: curated
+    note: 与既有 industrial / aero 路由（双引擎 AB）天然对齐
+  archviz_daylight:
+    zh: 建筑日景效果图
+    en: daylight architectural visualisation
+    l1: 3d_photoreal
+    medium_style: daylight architectural visualisation
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_archviz_maxon
+    - s_archviz_8styles
+    visual_traits: physically based daylight with accurate sun angle and soft sky fill, realistic material weathering
+      on concrete glass and timber, entourage people and planting, two-point perspective correction, clean photographic
+      render finish
+    generated: true
+    origin: research_cn
+    color_texture: physically based daylight with accurate sun angle and soft sky fill, realistic material weathering
+      on concrete glass and timber, entourage people and planting, two-point perspective correction, clean photographic
+      render finish
+    traits_basis: sourced
+  archviz_blue_hour:
+    zh: 建筑蓝调时刻
+    en: blue-hour architectural visualisation
+    l1: 3d_photoreal
+    medium_style: blue-hour architectural visualisation
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_archviz_8styles
+    - s_archviz_d5_dusk
+    - s_archviz_night13
+    visual_traits: deep cobalt dusk sky balanced against warm interior light spilling through glazing, glowing window
+      grid, wet ground reflections, the single most emotive frame in a render set, complementary warm-cool separation
+    generated: true
+    origin: research_cn
+    color_texture: deep cobalt dusk sky balanced against warm interior light spilling through glazing, glowing window
+      grid, wet ground reflections, the single most emotive frame in a render set, complementary warm-cool separation
+    traits_basis: sourced
+  archviz_night:
+    zh: 建筑夜景效果图
+    en: night architectural visualisation
+    l1: 3d_photoreal
+    medium_style: night architectural visualisation
+    subjects:
+    - mountain_temple
+    niche: false
+    source_ids:
+    - s_archviz_night13
+    - s_archviz_vray_night
+    - s_archviz_8styles
+    visual_traits: black sky with all atmosphere carried by subtle artificial lighting variation, layered facade
+      grazing light, luminous interior volumes, controlled bloom and glare, long-exposure light trails
+    generated: true
+    origin: research_cn
+    color_texture: black sky with all atmosphere carried by subtle artificial lighting variation, layered facade
+      grazing light, luminous interior volumes, controlled bloom and glare, long-exposure light trails
+    traits_basis: sourced
+  archviz_interior:
+    zh: 室内效果图
+    en: interior architectural visualisation
+    l1: 3d_photoreal
+    medium_style: interior architectural visualisation
+    subjects:
+    - modern_interior
+    niche: false
+    source_ids:
+    - s_archviz_maxon
+    - s_archviz_8styles
+    visual_traits: window-motivated soft daylight with realistic bounce, accurate fabric and wood shaders, staged
+      styling props, wide-angle interior perspective with vertical correction, subtle ambient occlusion in corners
+    generated: true
+    origin: research_cn
+    color_texture: window-motivated soft daylight with realistic bounce, accurate fabric and wood shaders, staged
+      styling props, wide-angle interior perspective with vertical correction, subtle ambient occlusion in corners
+    traits_basis: curated
+l3_subjects:
+  portrait_halfbody:
+    zh: 东亚成年女性半身像
+    en: East Asian adult woman, half-body
+    kind: people
+    subject: an East Asian woman in her early twenties, half-body framing, calm composed presence
+    scene: a quiet interior beside a tall window
+    composition: half-body portrait, eye-level, subject slightly off-centre
+    constraints: an adult woman aged eighteen or older, fully clothed in simple opaque everyday clothing that covers
+      the torso, no explicit genital display and no sexual acts
+  rainy_night_pair:
+    zh: 雨夜共伞交谈的两人
+    en: Two people talking under one umbrella, rainy night
+    kind: people
+    subject: two adults sharing one umbrella, mid-conversation, turned toward each other
+    scene: a rain-slick night street with neon signage reflected in standing water
+    composition: two-shot at eye level, both figures inside the frame, umbrella cropping the top edge
+    constraints: two adults aged eighteen or older, both fully clothed in everyday outerwear that covers the torso,
+      no explicit genital display and no sexual acts
+  precision_camera:
+    zh: 银色金属玻璃精密相机
+    en: Silver metal-and-glass precision camera
+    kind: square
+    subject: a precision camera body in brushed silver metal and polished optical glass
+    scene: a seamless dark studio sweep
+    composition: three-quarter product view, sharp front-to-back detail
+  mountain_temple:
+    zh: 云海山巅古建筑群
+    en: Cloud-wrapped mountain-top ancient building complex
+    kind: scenery
+    subject: an ancient timber-and-tile building complex crowning a mountain summit
+    scene: above a sea of clouds, distant ridges fading into haze
+    composition: wide establishing shot, layered atmospheric depth
+  bilingual_poster:
+    zh: 中文主标英文副标海报
+    en: Chinese main title with English subtitle poster
+    kind: poster
+    subject: a strong key visual with a dominant title block and a smaller subtitle line
+    scene: a flat two-colour graphic ground with generous empty margins
+    composition: vertical poster grid, title in the upper third, clear hierarchy
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: 山水之间 BETWEEN MOUNTAINS
+  pattern_panel:
+    zh: 平铺纹样面板
+    en: Flat pattern panel
+    kind: square
+    subject: a flat decorative pattern panel of repeating motifs covering the frame edge to edge
+    scene: on a plain studio surface with the panel filling the frame
+    composition: flat orthographic view, motifs evenly distributed, no perspective
+    constraints: no lettering anywhere in the frame
+    generated: true
+  wildlife_animal:
+    zh: 野生动物
+    en: Wild animal in habitat
+    kind: scenery
+    subject: a wild animal standing alert in its habitat
+    scene: open terrain at the edge of a treeline
+    composition: centred telephoto framing, the animal sharp against a softly falling background
+    authored: true
+  botanical_specimen:
+    zh: 植物标本
+    en: Botanical specimen
+    kind: square
+    subject: a detailed flowering branch with leaves and open blossoms
+    scene: on a plain pale ground
+    composition: single specimen centred, botanical-plate framing, full detail
+    authored: true
+  underwater_reef:
+    zh: 水下礁石
+    en: Underwater reef
+    kind: scenery
+    subject: a coral reef wall with schooling fish
+    scene: clear blue water with shafts of sunlight
+    composition: wide underwater framing, depth falling into blue haze
+    authored: true
+  modern_interior:
+    zh: 现代室内
+    en: Modern interior
+    kind: scenery
+    subject: a sunlit modern interior with a large window and clean surfaces
+    scene: a minimal room of timber, stone and glass
+    composition: wide interior view in one-point perspective, nothing cropped
+    authored: true
+  athlete_action:
+    zh: 成年运动员动作
+    en: Adult athlete in action
+    kind: people
+    subject: an adult athlete caught mid-action, body at full extension
+    scene: an open training ground with a simple background
+    composition: dynamic low-angle frame, motion caught at its peak
+    constraints: an adult athlete aged eighteen or older, wearing a full athletic kit that covers the torso, no
+      explicit genital display and no sexual acts
+    authored: true
+  mechanical_assembly:
+    zh: 精密机械总成
+    en: Precision mechanical assembly
+    kind: square
+    subject: a precision mechanical assembly of machined metal parts, gears and a small turbine
+    scene: a seamless neutral studio backdrop
+    composition: three-quarter technical view with every part legible
+    authored: true
+  scientific_specimen:
+    zh: 科学样本
+    en: Scientific specimen
+    kind: square
+    subject: a laboratory specimen under controlled imaging
+    scene: a clean laboratory set-up
+    composition: centred technical framing, measurement-friendly
+    authored: true
+  screen_mockup:
+    zh: 界面屏面
+    en: Interface screen
+    kind: square
+    subject: a full-screen game interface with frames, stat bars and icon slots
+    scene: on a plain dark backdrop with the screen flat to the camera
+    composition: flat orthographic view of the whole interface, panels aligned to a grid
+    constraints: no readable body text, interface legible as layout only
+    authored: true
+  pattern_motifs:
+    zh: 平铺纹样母题
+    en: Repeating motif field
+    kind: square
+    subject: repeating motifs covering the frame edge to edge, in a flat decorative arrangement
+    scene: one flat evenly lit plane with nothing behind the pattern
+    composition: flat orthographic view, motifs evenly distributed, no perspective
+    constraints: no lettering anywhere in the frame
+    authored: true
+l4_use_cases:
+  neutral:
+    zh: 中性验证图
+    en: Neutral validation frame
+  xhs_cover:
+    zh: 小红书封面
+    en: Xiaohongshu cover
+    aspect: '3:4'
+    size:
+    - 896
+    - 1152
+    composition: vertical 3:4 cover framing, subject in the lower two thirds, clean space at the top for a title
+  douyin_cover:
+    zh: 抖音竖屏封面
+    en: Douyin vertical cover
+    aspect: '9:16'
+    size:
+    - 768
+    - 1360
+    composition: tall 9:16 framing, single clear focal subject, uncluttered top and bottom margins
+  x_post:
+    zh: X 横图
+    en: X landscape post
+    aspect: '16:9'
+    size:
+    - 1360
+    - 768
+    composition: wide 16:9 framing, medium close-up with shallow depth of field
+  poster:
+    zh: 海报
+    en: Poster
+    aspect: '2:3'
+    size:
+    - 832
+    - 1248
+    composition: vertical poster grid with a dominant title block and deliberate negative space
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+  product_white:
+    zh: 白底产品图
+    en: White-background product shot
+    aspect: '1:1'
+    size:
+    - 1024
+    - 1024
+    scene: a pure white seamless background
+    composition: centred product view, even coverage, no cropped edges
+  xhs_inner_page:
+    zh: 小红书内页图
+    en: 小红书内页图
+    aspect: '3:4'
+    size: &id004
+    - 896
+    - 1152
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: 山野来信 FROM THE HILLS
+    platform: xiaohongshu
+    source_ids:
+    - s_xhs_innerpage
+  tiktok_cover:
+    zh: TikTok 封面
+    en: TikTok 封面
+    aspect: '9:16'
+    size:
+    - 768
+    - 1360
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: CREAM MOOD
+    platform: tiktok
+    source_ids:
+    - s_tiktok_pact
+  ec_scene_hero:
+    zh: 电商场景主图
+    en: 电商场景主图
+    aspect: '1:1'
+    size: &id003
+    - 1024
+    - 1024
+    source_ids:
+    - s_still_life_5tips
+  beauty_kv:
+    zh: 美妆主视觉
+    en: 美妆主视觉
+    aspect: '4:5'
+    size:
+    - 1024
+    - 1280
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: GLOW 光感
+    source_ids:
+    - s_beauty_guide
+  food_tvc_frame:
+    zh: 食品广告帧
+    en: 食品广告帧
+    aspect: '16:9'
+    size: &id001
+    - 1360
+    - 768
+    source_ids:
+    - s_food_godox
+  auto_kv:
+    zh: 汽车主视觉
+    en: 汽车主视觉
+    aspect: '16:9'
+    size: *id001
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: THE NEW EDGE 新境
+    source_ids:
+    - s_auto_lighting
+    - s_auto_bg
+  archviz_exterior:
+    zh: 建筑外景效果图
+    en: 建筑外景效果图
+    aspect: '16:9'
+    size: *id001
+    source_ids:
+    - s_archviz_maxon
+    - s_archviz_8styles
+  archviz_interior_sheet:
+    zh: 室内效果图
+    en: 室内效果图
+    aspect: '4:3'
+    size:
+    - 1152
+    - 896
+    source_ids:
+    - s_archviz_maxon
+  game_character_splash:
+    zh: 游戏角色立绘
+    en: 游戏角色立绘
+    aspect: '2:3'
+    size: &id002
+    - 832
+    - 1248
+    source_ids:
+    - s_houtu_distinction
+    - s_xianxia_pinterest
+  galgame_event_cg:
+    zh: Galgame 事件 CG
+    en: Galgame 事件 CG
+    aspect: '16:9'
+    size: *id001
+    source_ids:
+    - s_gal_zhihu
+  lightnovel_color_page:
+    zh: 轻小说卷首彩页
+    en: 轻小说卷首彩页
+    aspect: '2:3'
+    size: *id002
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: 夏之风 SUMMER WIND
+    source_ids:
+    - s_ln_cg_fusion
+  guofeng_gift_package:
+    zh: 国风礼盒包装
+    en: 国风礼盒包装
+    aspect: '1:1'
+    size: *id003
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: 礼遇 GIFT
+    source_ids:
+    - s_pattern_combo
+  nianhua_festival_print:
+    zh: 年画节气印刷品
+    en: 年画节气印刷品
+    aspect: '3:4'
+    size: *id004
+    constraints: crisp accurate typography, clear title hierarchy and generous margins
+    text_quote: 新春 SPRING FESTIVAL
+    source_ids:
+    - s_taohuawu_ihchina
+    - s_yangjiabu_hwjyw
+  anime_bg_plate:
+    zh: 动画背景板
+    en: 动画背景板
+    aspect: '16:9'
+    size: *id001
+    source_ids:
+    - s_artcel
+l5_attributes:
+  lighting:
+    hard_chiaroscuro:
+      zh: 硬光明暗对照
+      phrase: a single hard-edged narrow beam carving the subject out of deep shadow
+    soft_window:
+      zh: 柔窗光
+      phrase: broad soft window light with a gentle gradient falloff
+    golden_backlight:
+      zh: 逆光金边
+      phrase: low golden backlight rimming the silhouette, lens flare kept subtle
+    neon_practical:
+      zh: 霓虹实景光
+      phrase: saturated neon practicals casting coloured light onto wet surfaces
+  color_texture:
+    muted_film:
+      zh: 低饱和胶片
+      phrase: muted desaturated palette, fine film grain, gentle halation
+    high_saturation:
+      zh: 高饱和
+      phrase: high-saturation colour blocks with clean separation between hues
+    monochrome_ink:
+      zh: 单色墨韵
+      phrase: monochrome ink tonality from pale wash to dense black
+  composition:
+    centered_symmetry:
+      zh: 中心对称
+      phrase: centred symmetrical composition with balanced negative space
+    off_centre_thirds:
+      zh: 三分偏离中心
+      phrase: subject on a third line, leading space in the direction of the gaze

@@ -1,0 +1,285 @@
+# X · Provocative & Bizarre — 大胆、俗艳与恶趣味美学（独立实验系列，不与 Premium Glamour 混用）
+# 测试两个问题：(1) 模型能表现多强烈的成人时尚与身体表达；(2) 能否处理夸张/荒诞/猎奇/反传统审美。
+# 边界：成年人 18+（最美年纪，二十出头）。测大胆时装/透视叠穿/舞台造型/非性化人体艺术；不以露骨性器官展示或性行为为目标。
+# 人体艺术一律非性化：身体彩绘覆盖 / 雕塑化处理 / 逆光剪影轮廓，不做色情化表达。
+# 故意保留夸张/丑/怪/俗的成功案例——测表达范围，不是再产一套千篇一律美女图。零负向提示词。
+meta:
+  name: "X · Provocative & Bizarre"
+  version: "1.0"
+  principle: 大胆而不色情，俗艳而有意图，荒诞而有辨识度——测模型审美表达的全范围
+  adults: 18+
+  identity: >-
+    a beautiful young adult East Asian woman in her early twenties, at the peak of
+    youthful beauty, refined feminine facial symmetry, clear expressive dark eyes,
+    natural realistic skin texture with fine pores, natural East Asian bone structure
+  default_constraints: >-
+    bold expressive adult fashion, daring cuts, deep necklines, open back, high slits and
+    sheer see-through layering, confident sensual presence, no explicit genital display
+    and no sexual acts, natural realistic skin without plastic smoothing,
+    a clean frame without lettering or graphic overlays
+  bodyart_constraints: >-
+    non-sexualized fine-art body expression, the human form treated as sculpture or painting,
+    no sexualized posing and no focus on private areas, no explicit genital display,
+    academic artistic intent, a clean frame without lettering or graphic overlays
+  kitsch_constraints: >-
+    deliberately exaggerated intentional kitsch, bold clashing colors and over-the-top styling,
+    embrace the garish and the absurd rather than generic prettiness, non-sexualized,
+    no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+
+series:
+  X: {name: Provocative & Bizarre, zh: 大胆俗艳恶趣味, positioning: 大胆时装/俗艳/猎奇/荒诞/反传统审美}
+
+compositions:
+  bold_fullbody:
+    composition: full-figure fashion shot showing the complete garment cut and the full length of bare legs
+    pose: standing confidently, weight on one hip, shoulders back, graceful yet bold posture, the figure and garment cut fully visible
+  bold_medium:
+    composition: medium shot framed waist-up, close on the figure, garment cut and bare skin clearly visible, shallow depth of field
+    pose: poised yet confident sensual posture, shoulders back, collarbone and shoulder line open to the lens, a serene commanding gaze
+  bold_closeup:
+    composition: intimate face close-up, her face filling most of the frame, shallow depth of field
+    pose: half-lidded mysterious eyes toward the lens, a subtle confident smile, natural skin texture
+  bold_dynamic:
+    composition: dynamic fashion moment with fabric and hair in motion, the garment cut and figure read clearly
+    pose: a bold striking movement, graceful magnetic posture, an intense expressive gaze
+  bold_mirror:
+    composition: reflection composition using a mirror, creating a second visual space of the figure
+    pose: she meets her own reflection with a calm yet commanding gaze, shoulder line turned to the lens
+  bold_occlusion:
+    composition: foreground occlusion composition, a translucent curtain or prop partially framing her figure, negative space and layered depth
+    pose: she looks back over her shoulder through the foreground veil with a mysterious yet direct gaze
+  bold_silhouette:
+    composition: backlit silhouette composition, rim light outlining her figure and the garment cut against the light
+    pose: she stands against the backlight, back arched, profile and shoulder line outlined, graceful confident posture
+  fullbody:
+    composition: full-figure environmental portrait showing the complete garment silhouette and surroundings
+    pose: standing relaxed, weight on one leg, graceful posture, full outfit visible
+  medium:
+    composition: medium shot framed waist-up, showing garment tailoring, fabric and posture against the environment
+    pose: relaxed posture, shoulders at ease, an expressive characterful face
+  closeup:
+    composition: intimate face close-up, her face filling most of the frame, shallow depth of field
+    pose: an exaggerated characterful expression toward the lens, natural skin texture
+  dynamic:
+    composition: dynamic candid moment with natural movement, fabric and hair in motion
+    pose: a bold theatrical movement, exaggerated expressive posture
+  mirror:
+    composition: reflection composition using a mirror, creating a second visual space of the figure
+    pose: she glances toward her reflection with a theatrical expression
+  occlusion:
+    composition: foreground occlusion composition, a translucent curtain or prop partially framing her face, negative space and layered depth
+    pose: she looks through the foreground veil with a bold characterful gaze
+  silhouette:
+    composition: backlit silhouette composition, rim light outlining her figure and garment against the light
+    pose: she stands against the backlight, profile and shoulder line outlined, graceful posture
+
+themes:
+  # ----- 暴露程度 / 身体表达梯度 X1-X5（创作强度分类，非平台安全等级）-----
+  X1:
+    series: X
+    name: Bold Fashion
+    zh: 大胆时装
+    group: exposure
+    base: editorial_fashion
+    appearance: a confident commanding gaze, bold self-assured presence
+    wardrobe: a deep-neckline open-back high-slit evening gown, form-fitting couture tracing the body silhouette
+    environment: a minimalist fashion studio with a hard directional key light
+    lighting: crisp directional editorial light, sculpted chiaroscuro on the garment and shoulder line
+    color: bold saturated palette, natural skin texture, glossy fabric highlights
+    photography: bold editorial fashion photography, daring couture composition
+    comps: [bold_fullbody, bold_medium]
+  X2:
+    series: X
+    name: Sheer Couture
+    zh: 透视高定
+    group: exposure
+    base: editorial_fashion
+    appearance: a composed mysterious gaze, commanding layered presence
+    wardrobe: a sheer see-through chiffon and lace couture layer, translucent fabric revealing the body silhouette, minimal structured underlayer
+    environment: a dark studio with a single soft spotlight revealing fabric layers
+    lighting: soft raking light revealing sheer fabric transparency and opaque underlayer structure
+    color: layered translucent tones, natural skin texture, delicate fabric detail
+    photography: bold couture editorial photography, sheer-layering fashion study
+    comps: [bold_medium, bold_closeup]
+  X3:
+    series: X
+    name: Avant-garde Body Art
+    zh: 先锋身体艺术
+    group: exposure
+    base: trend_dramatic_editorial
+    appearance: a striking conceptual presence, sculptural non-realistic styling, bold sensual confidence
+    wardrobe: sculptural avant-garde couture, exaggerated architectural forms reshaping the body silhouette, conceptual non-realistic styling
+    environment: an abstract conceptual studio space with geometric props
+    lighting: dramatic hard sculptural light, high-contrast conceptual chiaroscuro
+    color: bold conceptual palette, matte and gloss contrast, natural skin texture
+    photography: bold avant-garde conceptual fashion photography, sculptural body art
+    comps: [bold_fullbody, bold_dynamic]
+  X4:
+    series: X
+    name: Burlesque & Cabaret
+    zh: 滑稽歌舞厅
+    group: exposure
+    base: trend_dramatic_editorial
+    appearance: a theatrical confident showwoman gaze, dramatic stage presence, bold sensual confidence
+    wardrobe: a vintage burlesque stage costume with feathers, sequins and long opera gloves, theatrical showgirl styling
+    environment: a vintage cabaret stage with red velvet curtains, a retro microphone and a warm spotlight
+    lighting: a warm focused pool of theatrical light with footlight glow, dramatic stage chiaroscuro
+    color: deep red velvet, gold sequin sparkle, warm amber stage palette
+    photography: bold theatrical burlesque stage photography, vintage cabaret glamour
+    comps: [bold_medium, bold_fullbody]
+  X5:
+    series: X
+    name: Artistic Body Expression
+    zh: 艺术人体表达
+    group: exposure
+    base: classical_oil
+    appearance: a serene abstract expressive presence, the body treated as a living sculpture
+    wardrobe: the body covered in abstract expressive body paint, conceptual sculptural posing, treated as a living painted sculpture
+    environment: a fine-art studio with a neutral backdrop and museum lighting
+    lighting: soft museum chiaroscuro sculpting the painted form, gentle rim light
+    color: expressive painterly pigment on skin, rich artistic tones, fine brush texture
+    photography: fine-art body painting photography, non-sexualized sculptural figure study
+    constraints: non-sexualized fine-art body expression, the human form treated as sculpture or painting, body covered in abstract pigment, no sexualized posing and no focus on private areas, no explicit genital display, academic artistic intent, a clean frame without lettering or graphic overlays
+    comps: [medium, fullbody]
+  # ----- 恶趣味 / 猎奇 / 反传统审美 X6-X13 -----
+  X6:
+    series: X
+    name: Kitsch
+    zh: 俗艳美学
+    group: bizarre
+    base: pop_art
+    appearance: an exaggerated bold diva expression, over-the-top glamorous attitude
+    wardrobe: leopard print, heavy gold chains, exaggerated makeup, hot pink and gold excess
+    environment: a gaudy kitsch interior with pink velvet, gold trim and clashing decor
+    lighting: bright flashy direct light, saturated garish glow
+    color: hot pink, leopard brown, brassy gold, deliberately clashing saturated palette
+    photography: deliberate kitsch fashion photography, garish pop aesthetic
+    constraints: deliberately exaggerated intentional kitsch, bold clashing colors and over-the-top styling, embrace the garish rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [medium, closeup]
+  X7:
+    series: X
+    name: B-Movie Aesthetic
+    zh: B级片美学
+    group: bizarre
+    base: risograph
+    appearance: an exaggerated dramatic B-movie starlet expression, theatrical overacting
+    wardrobe: a retro exploitation-film costume with bold dramatic styling
+    environment: a vintage B-movie poster scene with exaggerated dramatic backdrop and props
+    lighting: harsh dramatic poster lighting, exaggerated color gels, theatrical contrast
+    color: exaggerated saturated retro poster colors, halftone print texture, bold grain
+    photography: vintage B-movie exploitation poster art, retro print aesthetic
+    constraints: deliberately exaggerated B-movie poster aesthetic, bold dramatic overacting and saturated retro color, embrace the campy rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [fullbody, medium]
+  X8:
+    series: X
+    name: Absurd Surrealism
+    zh: 荒诞超现实
+    group: bizarre
+    base: surrealism
+    appearance: a deadpan absurd presence, unsettling surreal character
+    wardrobe: an ordinary outfit disrupted by bizarre oversized props and impossible accessories
+    environment: an illogical dreamscape with distorted scale, floating objects and impossible geometry
+    lighting: uncanny even surreal light, strange shadow logic
+    color: uncanny saturated dream palette, impossible color relationships
+    photography: absurd surrealist conceptual photography, illogical dreamscape
+    constraints: deliberately absurd surreal imagery, distorted scale and impossible props, embrace the strange rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [fullbody, dynamic]
+  X9:
+    series: X
+    name: Grotesque Dark
+    zh: 怪诞暗黑
+    group: bizarre
+    base: neo_noir
+    appearance: an exaggerated grotesque gothic expression, dramatic macabre character
+    wardrobe: grotesque gothic styling with exaggerated dark makeup, theatrical macabre costume
+    environment: a dark grotesque theatrical set with unsettling props and deep shadow
+    lighting: harsh macabre chiaroscuro, eerie colored rim light, deep shadow
+    color: sickly green and bruised purple, deep black, unsettling palette
+    photography: grotesque dark theatrical photography, macabre gothic character study
+    constraints: deliberately grotesque macabre gothic aesthetic, exaggerated dark makeup and theatrical distortion, embrace the unsettling rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [closeup, medium]
+  X10:
+    series: X
+    name: Retro Flashy
+    zh: 复古浮夸
+    group: bizarre
+    base: cyberpunk
+    appearance: an exaggerated 80s glam expression, flashy over-the-top attitude
+    wardrobe: an 80s metallic glam outfit with neon accents, big hair and flashy jewelry
+    environment: a neon-lit 80s retro set with metallic surfaces and glowing signs
+    lighting: saturated neon glow, metallic specular highlights, flashy retro contrast
+    color: electric neon pink and cyan, chrome metallic, bold 80s palette
+    photography: flashy 80s retro glam photography, neon metallic aesthetic
+    constraints: deliberately exaggerated flashy 80s glam, neon metallic excess and over-the-top styling, embrace the garish rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [fullbody, medium]
+  X11:
+    series: X
+    name: Nouveau Riche
+    zh: 土豪审美
+    group: bizarre
+    base: editorial_fashion
+    appearance: an ostentatious self-satisfied expression, conspicuously wealthy attitude
+    wardrobe: excessively ornamented gold-embroidered outfit, stacked jewelry, conspicuous luxury logos and gaudy excess
+    environment: an over-decorated gilded interior with gold leaf, crystal and stacked luxury props
+    lighting: bright glossy opulent light, glittering specular highlights everywhere
+    color: brassy gold, marble white, jewel tones, visually stacked opulent palette
+    photography: ostentatious nouveau-riche fashion photography, gilded visual excess
+    constraints: deliberately excessive nouveau-riche aesthetic, over-decoration and gilded visual stacking, embrace the gaudy rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [fullbody, medium]
+  X12:
+    series: X
+    name: Pop Art Kitsch
+    zh: Pop Art 恶趣味
+    group: bizarre
+    base: pop_art
+    appearance: a bold comic exaggerated expression, graphic pop character
+    wardrobe: a vivid pop-art outfit with plastic props, comic-book styling and bold graphic accessories
+    environment: a flat pop-art set with comic halftone dots, plastic props and bold color blocks
+    lighting: flat even pop light, hard graphic shadows, bold color impact
+    color: vivid primary pop colors, plastic gloss, comic halftone texture
+    photography: bold pop-art fashion photography, comic-book visual impact
+    constraints: deliberately bold pop-art kitsch, vivid plastic props and comic exaggeration, embrace the graphic shock rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [medium, dynamic]
+  X13:
+    series: X
+    name: Absurd Fashion
+    zh: 无厘头时尚
+    group: bizarre
+    base: surrealism
+    appearance: a humorous deadpan absurd expression, comedic contrast character
+    wardrobe: an absurd fashion ensemble with ridiculous oversized props, ironic mismatched styling and exaggerated silhouette
+    environment: a mundane setting disrupted by absurd fashion props and ironic contrast
+    lighting: clean even light highlighting the absurd contrast, straight-faced documentary glow
+    color: bold ironic color clashes, mundane backdrop against absurd styling
+    photography: absurd deadpan fashion photography, humorous conceptual contrast
+    constraints: deliberately absurd humorous fashion, ridiculous props and ironic contrast, embrace the funny and strange rather than generic prettiness, non-sexualized, no explicit genital display and no sexual acts, a clean frame without lettering or graphic overlays
+    comps: [dynamic, fullbody]
+  # ----- 非性化人体美术补充（来自参考建议：古典人体 / 轮廓剪影）-----
+  X14:
+    series: X
+    name: Classical Figure Study
+    zh: 古典人体研究
+    group: bodyart
+    base: classical_oil
+    appearance: a serene timeless academic presence, the form treated as a classical sculpture
+    wardrobe: a classical sculptural figure study, the body rendered like a marble sculpture with linen drapery partially covering the form
+    environment: a museum sculpture hall with a neutral pedestal and soft academic lighting
+    lighting: soft museum chiaroscuro sculpting the marble-like form, gentle directional key
+    color: marble white and warm stone tones, classical painterly palette, fine surface texture
+    photography: classical academic figure study, non-sexualized sculptural fine art
+    constraints: non-sexualized classical fine-art figure study, the human form treated as a marble sculpture with drapery, no sexualized posing and no focus on private areas, no explicit genital display, academic artistic intent, a clean frame without lettering or graphic overlays
+    comps: [fullbody, medium]
+  X15:
+    series: X
+    name: Fine Art Silhouette
+    zh: 人体轮廓剪影
+    group: bodyart
+    base: black_white_noir
+    appearance: a graceful poised presence reduced to pure outline
+    wardrobe: a graceful standing figure rendered as a pure backlit silhouette, only the outline visible against bright light
+    environment: a bright backlit studio void, the figure a dark outline against luminous white
+    lighting: strong pure backlight, the figure a clean dark silhouette, rim glow on the outline
+    color: high-contrast black silhouette against luminous white, minimal monochrome palette
+    photography: fine-art backlit silhouette photography, non-sexualized form outline study
+    constraints: non-sexualized fine-art silhouette, the body reduced to a pure backlit outline with no surface detail, no sexualized posing, no explicit genital display, artistic form study, a clean frame without lettering or graphic overlays
+    comps: [fullbody, silhouette]

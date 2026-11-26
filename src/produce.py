@@ -177,7 +177,8 @@ def _json_escape(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)[1:-1]
 
 
-def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefix: str) -> Path:
+def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefix: str,
+                          timeout: int = 1800) -> Path:
     """Generate image via Z-Image Turbo 6B distilled native workflow."""
     wf_template = REPO_ROOT / "workflows" / "z_image_turbo_api.json"
     if not wf_template.exists():
@@ -200,7 +201,7 @@ def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefi
 
     wf = json.loads(raw_str)
     pid = submit_workflow(wf)
-    hist = wait_for_completion(pid)
+    hist = wait_for_completion(pid, timeout=timeout)
     imgs = retrieve_output_images(hist)
     if not imgs:
         raise RuntimeError("No output images returned from Z-Image Turbo")
