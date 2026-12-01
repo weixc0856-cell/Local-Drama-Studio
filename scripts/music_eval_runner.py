@@ -6,7 +6,7 @@ Follows all constraints from Local-Drama-Studio · Music & Audio Evaluation V1.0
 Commands:
     init:         Initialize test matrix, prompts docs, reports templates, and directory tree.
     probe:        Run M01_seed1 (ACE-Step) & S01 (Stable Audio) calibration smoke tests.
-    run-all:      Serial batch execution of remaining 20 samples on CPU float32.
+    run-all:      Serial batch execution of remaining samples on CPU float32.
     qc-and-blind: Run non-destructive FFmpeg QC, filter to rejected/, and create blind listening copies.
 """
 
@@ -234,42 +234,69 @@ def cmd_init():
         encoding="utf-8",
     )
 
-    # 4. Matrix CSV: 22 Samples
-    matrix_rows = [
-        # M01-M05 ACE Instrumental (10)
-        {"case_id": "M01_seed1", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "极简治愈钢琴", "duration_s": "30", "seed": "20261124", "steps": "8", "bpm": "72", "key": "F major", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "healing minimalist solo piano, gentle felt piano keys, soft intimate touch, delicate melodic motifs, warm wooden resonance, natural spacious room reverb, emotional, calm, reflective, peaceful morning light, instrumental, high acoustic fidelity", "negative_prompt": ""},
-        {"case_id": "M01_seed2", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "极简治愈钢琴", "duration_s": "30", "seed": "42", "steps": "8", "bpm": "72", "key": "F major", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "healing minimalist solo piano, gentle felt piano keys, soft intimate touch, delicate melodic motifs, warm wooden resonance, natural spacious room reverb, emotional, calm, reflective, peaceful morning light, instrumental, high acoustic fidelity", "negative_prompt": ""},
-        {"case_id": "M02_seed1", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "新中式民乐", "duration_s": "45", "seed": "20261124", "steps": "8", "bpm": "68", "key": "G major", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "traditional Chinese chamber music, new oriental aesthetics, elegant guzheng plucking with clear articulate timbre, soulful xiao bamboo flute with airy breathing dynamics, pentatonic melody, gentle erhu accents, spacious artistic white space, poetic, graceful, misty river landscape, pure acoustic instruments, no modern drums, no western synth, instrumental", "negative_prompt": ""},
-        {"case_id": "M02_seed2", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "新中式民乐", "duration_s": "45", "seed": "42", "steps": "8", "bpm": "68", "key": "G major", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "traditional Chinese chamber music, new oriental aesthetics, elegant guzheng plucking with clear articulate timbre, soulful xiao bamboo flute with airy breathing dynamics, pentatonic melody, gentle erhu accents, spacious artistic white space, poetic, graceful, misty river landscape, pure acoustic instruments, no modern drums, no western synth, instrumental", "negative_prompt": ""},
-        {"case_id": "M03_seed1", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "武侠史诗管弦", "duration_s": "45", "seed": "20261124", "steps": "8", "bpm": "96", "key": "D minor", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "cinematic wuxia epic orchestral score, heroic and melancholic, powerful Chinese battle drums percussion, poignant suona and heroic brass melody, sweeping dynamic strings crescendo, rising tension, martial arts master standing on lonely mountain peak, grand cinematic development, intense emotional climax, instrumental", "negative_prompt": ""},
-        {"case_id": "M03_seed2", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "武侠史诗管弦", "duration_s": "45", "seed": "42", "steps": "8", "bpm": "96", "key": "D minor", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "cinematic wuxia epic orchestral score, heroic and melancholic, powerful Chinese battle drums percussion, poignant suona and heroic brass melody, sweeping dynamic strings crescendo, rising tension, martial arts master standing on lonely mountain peak, grand cinematic development, intense emotional climax, instrumental", "negative_prompt": ""},
-        {"case_id": "M04_seed1", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "科技纪录片脉冲电子", "duration_s": "45", "seed": "20261124", "steps": "8", "bpm": "116", "key": "C minor", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "science and technology documentary soundtrack, modular synthesizer pulse, clean electronic arpeggios, precise steady rhythmic tick, deep controlled sub bass, crisp transient clicks, futuristic data flow, intelligent, analytical, neutral, sophisticated production, instrumental", "negative_prompt": ""},
-        {"case_id": "M04_seed2", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "科技纪录片脉冲电子", "duration_s": "45", "seed": "42", "steps": "8", "bpm": "116", "key": "C minor", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "science and technology documentary soundtrack, modular synthesizer pulse, clean electronic arpeggios, precise steady rhythmic tick, deep controlled sub bass, crisp transient clicks, futuristic data flow, intelligent, analytical, neutral, sophisticated production, instrumental", "negative_prompt": ""},
-        {"case_id": "M05_seed1", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "暗黑悬疑铺底", "duration_s": "30", "seed": "20261124", "steps": "8", "bpm": "60", "key": "A minor", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "dark cinematic suspense underscore, deep cello drone, uneasy bowed strings harmonics, subtle metallic sub rumble, distant clock ticking, ominous atmospheric tension, psychological thriller background, restrained dynamic, minimal melodic movement, instrumental", "negative_prompt": ""},
-        {"case_id": "M05_seed2", "engine": "acestep_1_5_xl", "category": "ace_instrumental", "scene": "暗黑悬疑铺底", "duration_s": "30", "seed": "42", "steps": "8", "bpm": "60", "key": "A minor", "timesig": "4", "vocal_lang": "en", "lyrics": "", "prompt": "dark cinematic suspense underscore, deep cello drone, uneasy bowed strings harmonics, subtle metallic sub rumble, distant clock ticking, ominous atmospheric tension, psychological thriller background, restrained dynamic, minimal melodic movement, instrumental", "negative_prompt": ""},
+    # 4. Matrix CSV: 6 seeds per style/type (84 samples total)
+    seeds_6 = [20261124, 42, 1337, 20261125, 777, 9999]
 
-        # V01-V03 ACE Vocal (6)
-        {"case_id": "V01_seed1", "engine": "acestep_1_5_xl", "category": "ace_vocal", "scene": "新中式抒情慢歌", "duration_s": "60", "seed": "20261124", "steps": "8", "bpm": "68", "key": "D minor", "timesig": "4", "vocal_lang": "zh", "lyrics": "[verse]\n青石板 细雨润苔痕\n阶前落花 掩过柴门\n炉上新茶 初生薄温\n静听江渚 渔火微昏\n\n[chorus]\n山色如旧 浮云自卷自舒\n不必问归途 风抚翠竹\n案前研墨 偷得半日清福\n把浮生心事 尽付草木", "prompt": "Chinese traditional poetic ballad, graceful female Mandarin vocal, breathy mezzo-soprano, intimate close-mic delivery, acoustic guzheng and warm acoustic guitar, delicate strings pad, poetic melancholy, emotional depth", "negative_prompt": ""},
-        {"case_id": "V01_seed2", "engine": "acestep_1_5_xl", "category": "ace_vocal", "scene": "新中式抒情慢歌", "duration_s": "60", "seed": "42", "steps": "8", "bpm": "68", "key": "D minor", "timesig": "4", "vocal_lang": "zh", "lyrics": "[verse]\n青石板 细雨润苔痕\n阶前落花 掩过柴门\n炉上新茶 初生薄温\n静听江渚 渔火微昏\n\n[chorus]\n山色如旧 浮云自卷自舒\n不必问归途 风抚翠竹\n案前研墨 偷得半日清福\n把浮生心事 尽付草木", "prompt": "Chinese traditional poetic ballad, graceful female Mandarin vocal, breathy mezzo-soprano, intimate close-mic delivery, acoustic guzheng and warm acoustic guitar, delicate strings pad, poetic melancholy, emotional depth", "negative_prompt": ""},
-        {"case_id": "V02_seed1", "engine": "acestep_1_5_xl", "category": "ace_vocal", "scene": "现代流行爆发", "duration_s": "60", "seed": "20261124", "steps": "8", "bpm": "78", "key": "C major", "timesig": "4", "vocal_lang": "zh", "lyrics": "[verse]\n时钟在空白墙面 滴答走动\n那些没有回答的梦 沉在眼中\n握紧手心冰冷的雨 逆风而冲\n长夜的尽头 还有微风\n\n[chorus]\n就算跌入沉沦 无人相拥\n我也要击碎 所有的平庸\n在暴风雨中 撕开苍穹\n用燃烧的光 照亮这片天空", "prompt": "modern emotional pop anthem, female Mandarin lead vocal, beginning with intimate acoustic piano, building up with driving drums and soaring rock orchestra, powerful belted vocal high notes on chorus, wide dynamic range, passionate, inspiring", "negative_prompt": ""},
-        {"case_id": "V02_seed2", "engine": "acestep_1_5_xl", "category": "ace_vocal", "scene": "现代流行爆发", "duration_s": "60", "seed": "42", "steps": "8", "bpm": "78", "key": "C major", "timesig": "4", "vocal_lang": "zh", "lyrics": "[verse]\n时钟在空白墙面 滴答走动\n那些没有回答的梦 沉在眼中\n握紧手心冰冷的雨 逆风而冲\n长夜的尽头 还有微风\n\n[chorus]\n就算跌入沉沦 无人相拥\n我也要击碎 所有的平庸\n在暴风雨中 撕开苍穹\n用燃烧的光 照亮这片天空", "prompt": "modern emotional pop anthem, female Mandarin lead vocal, beginning with intimate acoustic piano, building up with driving drums and soaring rock orchestra, powerful belted vocal high notes on chorus, wide dynamic range, passionate, inspiring", "negative_prompt": ""},
-        {"case_id": "V03_seed1", "engine": "acestep_1_5_xl", "category": "ace_vocal", "scene": "快节奏叙事", "duration_s": "45", "seed": "20261124", "steps": "8", "bpm": "108", "key": "G major", "timesig": "4", "vocal_lang": "zh", "lyrics": "[verse]\n穿过晨光照亮的街角 晨雾散开正好\n闪烁的信号灯下 脚步匆匆奔跑\n穿过喧嚣的人群 整理背包向车站靠\n列车准点启动 飞驰穿过隧道\n\n[chorus]\n车窗倒映着城市的轮廓 晨风在呼啸\n翻开崭新的一页 不必停步迟疑\n向着远方地平线 奔跑迎着晨曦\n每一声车轮轰鸣 都是前行轨迹", "prompt": "upbeat modern urban pop, male Mandarin vocal, rhythmic phrasing, crisp clean articulation, punchy acoustic rhythm guitar, bright electric bass, tight drum kit, cheerful, determined morning commute vibe", "negative_prompt": ""},
-        {"case_id": "V03_seed2", "engine": "acestep_1_5_xl", "category": "ace_vocal", "scene": "快节奏叙事", "duration_s": "45", "seed": "42", "steps": "8", "bpm": "108", "key": "G major", "timesig": "4", "vocal_lang": "zh", "lyrics": "[verse]\n穿过晨光照亮的街角 晨雾散开正好\n闪烁的信号灯下 脚步匆匆奔跑\n穿过喧嚣的人群 整理背包向车站靠\n列车准点启动 飞驰穿过隧道\n\n[chorus]\n车窗倒映着城市的轮廓 晨风在呼啸\n翻开崭新的一页 不必停步迟疑\n向着远方地平线 奔跑迎着晨曦\n每一声车轮轰鸣 都是前行轨迹", "prompt": "upbeat modern urban pop, male Mandarin vocal, rhythmic phrasing, crisp clean articulation, punchy acoustic rhythm guitar, bright electric bass, tight drum kit, cheerful, determined morning commute vibe", "negative_prompt": ""},
-
-        # S01-S06 Stable Audio SFX (6)
-        {"case_id": "S01", "engine": "stable_audio_open_1_0", "category": "stable_sfx", "scene": "雨声与远雷", "duration_s": "15", "seed": "20261124", "steps": "25", "bpm": "", "key": "", "timesig": "", "vocal_lang": "", "lyrics": "", "prompt": "natural ambient rain falling on leaves and wooden eaves, distant deep rolling thunder rumbling, calm atmospheric stormy nature sound, authentic field recording, high quality", "negative_prompt": "speech, music, clipping, buzzing, high frequency distortion"},
-        {"case_id": "S02", "engine": "stable_audio_open_1_0", "category": "stable_sfx", "scene": "森林风声与竹叶", "duration_s": "15", "seed": "20261124", "steps": "25", "bpm": "", "key": "", "timesig": "", "vocal_lang": "", "lyrics": "", "prompt": "peaceful mountain wind blowing through a dense bamboo forest, gentle rustling bamboo leaves, soft organic wood clicks, airy natural mountain atmosphere, clean foley", "negative_prompt": "plastic noise, white noise hiss, digital artifact, music, singing"},
-        {"case_id": "S03", "engine": "stable_audio_open_1_0", "category": "stable_sfx", "scene": "赛博机械低频运转", "duration_s": "15", "seed": "20261124", "steps": "25", "bpm": "", "key": "", "timesig": "", "vocal_lang": "", "lyrics": "", "prompt": "deep industrial sci-fi machinery hum, low frequency power generator drone, subtle rhythmic mechanical valve hiss, clean electromagnetic resonance, spaceship engine room ambience", "negative_prompt": "distortion, loud clipping, screeching, music, melody"},
-        {"case_id": "S04", "engine": "stable_audio_open_1_0", "category": "stable_sfx", "scene": "电影转场上升音 Riser", "duration_s": "10", "seed": "20261124", "steps": "25", "bpm": "", "key": "", "timesig": "", "vocal_lang": "", "lyrics": "", "prompt": "cinematic transition riser, slow building sonic tension, ascending pitch crescendo, airy whoosh buildup, suspense trailer sound design element, ending on abrupt cut", "negative_prompt": "muddy low end, harsh metal scraping, music, vocal"},
-        {"case_id": "S05", "engine": "stable_audio_open_1_0", "category": "stable_sfx", "scene": "重低音冲击 Hit", "duration_s": "10", "seed": "20261124", "steps": "25", "bpm": "", "key": "", "timesig": "", "vocal_lang": "", "lyrics": "", "prompt": "cinematic deep sub-bass impact hit, powerful low frequency trailer slam, clean low-end boom punch with gentle sub rumble decay, movie title accent boom sound effect", "negative_prompt": "digital clipping, distorted crackle, treble harshness, speech"},
-        {"case_id": "S06", "engine": "stable_audio_open_1_0", "category": "stable_sfx", "scene": "深夜城市底噪", "duration_s": "15", "seed": "20261124", "steps": "25", "bpm": "", "key": "", "timesig": "", "vocal_lang": "", "lyrics": "", "prompt": "late night urban apartment room tone, muffled distant city traffic hum through closed glass windows, subtle quiet air conditioning drift, dark peaceful solitude ambience", "negative_prompt": "loud horn, music, voices, hiss, clicks"},
+    ace_inst_specs = [
+        ("M01", "极简治愈钢琴", "30", "72", "F major", "healing minimalist solo piano, gentle felt piano keys, soft intimate touch, delicate melodic motifs, warm wooden resonance, natural spacious room reverb, emotional, calm, reflective, peaceful morning light, instrumental, high acoustic fidelity"),
+        ("M02", "新中式民乐", "45", "68", "G major", "traditional Chinese chamber music, new oriental aesthetics, elegant guzheng plucking with clear articulate timbre, soulful xiao bamboo flute with airy breathing dynamics, pentatonic melody, gentle erhu accents, spacious artistic white space, poetic, graceful, misty river landscape, pure acoustic instruments, no modern drums, no western synth, instrumental"),
+        ("M03", "武侠史诗管弦", "45", "96", "D minor", "cinematic wuxia epic orchestral score, heroic and melancholic, powerful Chinese battle drums percussion, poignant suona and heroic brass melody, sweeping dynamic strings crescendo, rising tension, martial arts master standing on lonely mountain peak, grand cinematic development, intense emotional climax, instrumental"),
+        ("M04", "科技纪录片脉冲电子", "45", "116", "C minor", "science and technology documentary soundtrack, modular synthesizer pulse, clean electronic arpeggios, precise steady rhythmic tick, deep controlled sub bass, crisp transient clicks, futuristic data flow, intelligent, analytical, neutral, sophisticated production, instrumental"),
+        ("M05", "暗黑悬疑铺底", "30", "60", "A minor", "dark cinematic suspense underscore, deep cello drone, uneasy bowed strings harmonics, subtle metallic sub rumble, distant clock ticking, ominous atmospheric tension, psychological thriller background, restrained dynamic, minimal melodic movement, instrumental"),
     ]
+
+    ace_vocal_specs = [
+        ("V01", "新中式抒情慢歌", "60", "68", "D minor", "[verse]\n青石板 细雨润苔痕\n阶前落花 掩过柴门\n炉上新茶 初生薄温\n静听江渚 渔火微昏\n\n[chorus]\n山色如旧 浮云自卷自舒\n不必问归途 风抚翠竹\n案前研墨 偷得半日清福\n把浮生心事 尽付草木", "Chinese traditional poetic ballad, graceful female Mandarin vocal, breathy mezzo-soprano, intimate close-mic delivery, acoustic guzheng and warm acoustic guitar, delicate strings pad, poetic melancholy, emotional depth"),
+        ("V02", "现代流行爆发", "60", "78", "C major", "[verse]\n时钟在空白墙面 滴答走动\n那些没有回答的梦 沉在眼中\n握紧手心冰冷的雨 逆风而冲\n长夜的尽头 还有微风\n\n[chorus]\n就算跌入沉沦 无人相拥\n我也要击碎 所有的平庸\n在暴风雨中 撕开苍穹\n用燃烧的光 照亮这片天空", "modern emotional pop anthem, female Mandarin lead vocal, beginning with intimate acoustic piano, building up with driving drums and soaring rock orchestra, powerful belted vocal high notes on chorus, wide dynamic range, passionate, inspiring"),
+        ("V03", "快节奏叙事", "45", "108", "G major", "[verse]\n穿过晨光照亮的街角 晨雾散开正好\n闪烁的信号灯下 脚步匆匆奔跑\n穿过喧嚣的人群 整理背包向车站靠\n列车准点启动 飞驰穿过隧道\n\n[chorus]\n车窗倒映着城市的轮廓 晨风在呼啸\n翻开崭新的一页 不必停步迟疑\n向着远方地平线 奔跑迎着晨曦\n每一声车轮轰鸣 都是前行轨迹", "upbeat modern urban pop, male Mandarin vocal, rhythmic phrasing, crisp clean articulation, punchy acoustic rhythm guitar, bright electric bass, tight drum kit, cheerful, determined morning commute vibe"),
+    ]
+
+    stable_sfx_specs = [
+        ("S01", "雨声与远雷", "15", "natural ambient rain falling on leaves and wooden eaves, distant deep rolling thunder rumbling, calm atmospheric stormy nature sound, authentic field recording, high quality", "speech, music, clipping, buzzing, high frequency distortion"),
+        ("S02", "森林风声与竹叶", "15", "peaceful mountain wind blowing through a dense bamboo forest, gentle rustling bamboo leaves, soft organic wood clicks, airy natural mountain atmosphere, clean foley", "plastic noise, white noise hiss, digital artifact, music, singing"),
+        ("S03", "赛博机械低频运转", "15", "deep industrial sci-fi machinery hum, low frequency power generator drone, subtle rhythmic mechanical valve hiss, clean electromagnetic resonance, spaceship engine room ambience", "distortion, loud clipping, screeching, music, melody"),
+        ("S04", "电影转场上升音 Riser", "10", "cinematic transition riser, slow building sonic tension, ascending pitch crescendo, airy whoosh buildup, suspense trailer sound design element, ending on abrupt cut", "muddy low end, harsh metal scraping, music, vocal"),
+        ("S05", "重低音冲击 Hit", "10", "cinematic deep sub-bass impact hit, powerful low frequency trailer slam, clean low-end boom punch with gentle sub rumble decay, movie title accent boom sound effect", "digital clipping, distorted crackle, treble harshness, speech"),
+        ("S06", "深夜城市底噪", "15", "late night urban apartment room tone, muffled distant city traffic hum through closed glass windows, subtle quiet air conditioning drift, dark peaceful solitude ambience", "loud horn, music, voices, hiss, clicks"),
+    ]
+
+    matrix_rows = []
+    for base_id, scene, dur, bpm, key, prompt in ace_inst_specs:
+        for idx, s in enumerate(seeds_6, start=1):
+            matrix_rows.append({
+                "case_id": f"{base_id}_seed{idx}", "engine": "acestep_1_5_xl",
+                "category": "ace_instrumental", "scene": scene, "duration_s": dur,
+                "seed": str(s), "steps": "8", "bpm": bpm, "key": key,
+                "timesig": "4", "vocal_lang": "en", "lyrics": "",
+                "prompt": prompt, "negative_prompt": ""
+            })
+
+    for base_id, scene, dur, bpm, key, lyrics, prompt in ace_vocal_specs:
+        for idx, s in enumerate(seeds_6, start=1):
+            matrix_rows.append({
+                "case_id": f"{base_id}_seed{idx}", "engine": "acestep_1_5_xl",
+                "category": "ace_vocal", "scene": scene, "duration_s": dur,
+                "seed": str(s), "steps": "8", "bpm": bpm, "key": key,
+                "timesig": "4", "vocal_lang": "zh", "lyrics": lyrics,
+                "prompt": prompt, "negative_prompt": ""
+            })
+
+    for base_id, scene, dur, prompt, neg in stable_sfx_specs:
+        for idx, s in enumerate(seeds_6, start=1):
+            case_id = base_id if idx == 1 else f"{base_id}_seed{idx}"
+            matrix_rows.append({
+                "case_id": case_id, "engine": "stable_audio_open_1_0",
+                "category": "stable_sfx", "scene": scene, "duration_s": dur,
+                "seed": str(s), "steps": "25", "bpm": "", "key": "",
+                "timesig": "", "vocal_lang": "", "lyrics": "",
+                "prompt": prompt, "negative_prompt": neg
+            })
 
     with open(MATRIX_CSV, "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(matrix_rows[0].keys()))
         writer.writeheader()
         writer.writerows(matrix_rows)
-    print(f"[+] Wrote 22 test matrix cases to: {MATRIX_CSV}")
+    print(f"[+] Wrote {len(matrix_rows)} test matrix cases (6 seeds per style/type) to: {MATRIX_CSV}")
 
     # 5. README.md
     readme_path = EVAL_DIR / "README.md"
@@ -279,7 +306,7 @@ def cmd_init():
 验证现有纯 CPU 商业许可音乐模型（ACE-Step 1.5 XL Turbo & Stable Audio Open 1.0）能否生产可用于正式短视频的原创配乐、人声与音效资产。
 
 ## 规格概述
-- **计划测试样本**: 22 条
+- **计划测试样本**: 84 条
   - ACE-Step 纯器乐: 10 条 (5 场景 × 2 Seeds)
   - ACE-Step 中文人声: 6 条 (3 场景 × 2 Seeds，含原创歌词)
   - Stable Audio 声音设计: 6 条 (短音效 / 环境音)
@@ -290,7 +317,7 @@ def cmd_init():
 ```
 studio_data/experiments/music_evaluation/
 ├── README.md                  # 本说明
-├── test_matrix.csv            # 22 条基线参数总表
+├── test_matrix.csv            # 84 条评测参数总表
 ├── prompts/                   # 提示词与歌词归档
 │   ├── ace_step_instrumental.md
 │   ├── ace_step_vocal.md
@@ -361,7 +388,7 @@ runtime\\ComfyUI\\.venv\\Scripts\\python.exe scripts/music_eval_runner.py qc-and
     # 7. Blank listening scores template
     blank_scores = [
         {"blind_id": f"BLIND_{i:02d}", "semantic_fit": "", "timbre_authenticity": "", "structure_completeness": "", "total_score": "", "vocal_missing_words": "", "vocal_tone_errors": "", "vocal_swallowed": "", "vocal_distortion": "", "vocal_masking": "", "lyrics_melody_fit": "", "decision": "PENDING", "notes": ""}
-        for i in range(1, 23)
+        for i in range(1, len(matrix_rows) + 1)
     ]
     with open(SCORES_CSV, "w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(blank_scores[0].keys()))
@@ -587,7 +614,7 @@ def cmd_run_all(force: bool = False):
         else:
             run_stable_sample(item)
 
-    print("\n[+] All 22 samples generation batch completed.")
+    print(f"\n[+] Generation batch completed for {len(matrix)} matrix cases.")
 
 
 # ---------------------------------------------------------------------------
@@ -773,12 +800,12 @@ def main():
     parser = argparse.ArgumentParser(description="Local-Drama-Studio Audio Evaluation V1.0 Runner")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    subparsers.add_parser("init", help="Generate 22 test matrix cases, prompts docs, reports templates, and directory tree")
+    subparsers.add_parser("init", help="Generate the 84-case test matrix, prompt docs, and report templates")
 
     probe_p = subparsers.add_parser("probe", help="Run calibration probe on M01_seed1 & S01")
     probe_p.add_argument("--force", action="store_true", help="Force regenerate probe files")
 
-    run_all_p = subparsers.add_parser("run-all", help="Serial batch generation of remaining 20 samples on CPU float32")
+    run_all_p = subparsers.add_parser("run-all", help="Serial generation of remaining samples on CPU float32")
     run_all_p.add_argument("--force", action="store_true", help="Force regenerate existing files")
 
     subparsers.add_parser("qc-and-blind", help="Execute non-destructive QC, isolate rejected files, and build blind audition set")
