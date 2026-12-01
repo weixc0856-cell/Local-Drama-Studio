@@ -1,6 +1,6 @@
 """Generate ComfyUI job files from a storyboard (no execution).
 
-Keyframes use the FLUX.3 workflow; shots use the Wan 2.2-14B I2V workflow.
+Keyframes use the FLUX.3 workflow; shots use the Wan 2.1 I2V 14B workflow.
 Running the jobs is a separate, GPU-owning step (scripts/r1_batch.py).
 """
 
@@ -139,7 +139,7 @@ def build_wan_jobs(
             raise FileNotFoundError(f"keyframe not found for {shot.shot_id} under {keyframes / shot.shot_id}")
         # 73 frames covers 3.04 s, 121 covers 5.04 s; longer targets are extended by film clips.
         # NOTE: these limits were measured on the retired Wan 2.2-5B (ADR-031) and have not
-        # been re-validated on the 14B dual-expert pipeline.
+        # been re-validated on the 14B I2V pipeline.
         shot_frames = frames or (121 if shot.duration_seconds > 3.5 else 73)
         if width % 32 or height % 32:
             raise ValueError(f"Wan width/height must be divisible by 32, got {width}x{height}")

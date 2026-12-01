@@ -174,7 +174,7 @@ projects/<project_id>/
 
 ### 6.1 本机能力边界（实测约束）
 
-- 本机已统一到 Wan2.2 **14B** I2V（ADR-031）；`WanFirstLastFrameToVideo` 首尾帧节点在本机尚未实测，不能假设可用。
+- 当前工作流使用 Wan 2.1 I2V 14B。原生首尾帧节点可通过独立 CLI 试跑，验收项包括目标落点和中段稳定性。见 [接入计划](COMFYUI_PIPELINE_UPGRADE.md)。
 - 因此 Phase 1 的连续性依靠：**关键帧继承 + 匹配剪辑 + 剪辑规则**，而不是模型级首尾帧锁定。
 - 社区的多镜头方案（如 `Wan-SVI2Pro-FLF`、`VideoChunkTools`）依赖额外节点与 14B 权重，只能作为 Phase 2 的候选，不进入当前依赖。
 

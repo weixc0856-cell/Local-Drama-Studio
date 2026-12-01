@@ -13,8 +13,8 @@
 | :--- | :--- | :--- | :--- |
 | **生图主引擎** | 写实人像、电影光影、情绪质感、东方美学 | **Z-Image Turbo**（阿里 6B 单流 DiT 蒸馏底模，8 步，CFG 1.0，**裸跑零 LoRA**） | Qwen3-4B 文本编码器常驻 CPU，Diffusion 跑在 Arc A750 |
 | **生图副引擎** | 工业机械透视、气动流线图、多语种排版 | **FLUX.3 Klein**（16 步蒸馏底模，自动开启语义扩写防短词衰减） | Qwen3-VL-4B 编码器常驻 CPU，自动触发 SBS 对比图板 |
-| **旗舰视频** | 电影级连续动态、物理光影与景深虚化 | **Wan 2.2-14B I2V**（双专家 GGUF Q4_K_M + LightX2V 6 步蒸馏 LoRA） | 64GB DDR5 内存分块交换（Block Swap），显存稳定 6.5GB |
-| **视频后处理** | 2K 无畸变超分 + 32fps 丝滑插帧 | **FFmpeg 2x Lanczos + minterpolate 双向光流运动预测** | 纯 CPU 算子，100% 杜绝 NVIDIA CUDA 专有插件 |
+| **旗舰视频** | 电影级连续动态、物理光影与景深虚化 | **Wan 2.1 I2V 14B 480p**（GGUF Q4_K_M + LightX2V 6 步蒸馏 LoRA） | 64GB DDR5 内存分块交换（Block Swap），显存稳定 6.5GB |
+| **视频后处理** | 2x 缩放与 32fps 插帧 | **FFmpeg Lanczos + minterpolate 双向光流** | 默认走 CPU。另见 [首帧、Wan 与后期接入计划](docs/COMFYUI_PIPELINE_UPGRADE.md) |
 | **商业音频** | 环境拟音、现场录音质感（雨声/街噪/夜城底噪） | **Stable Audio Open 1.0**（Stability Community License，年入<$1M 免费商用） | 纯 CPU（AVX2/OpenMP），**float32**，上限 47s / 44.1kHz，与视频渲染零冲突 |
 | **配乐与人声** | 管弦/氛围纯音乐，中文人声歌曲（人声**实测已出声、听感待人工**） | **ACE-Step 1.5 XL Turbo**（StepFun 5B DiT，**MIT / Apache 2.0 永久商用**） | 纯 CPU，**float32**，8 步；显式 bpm / 调性 / 拍号 |
 | **中文旁白** | 逐句台词与故事讲述 | **VoxCPM2**（零样本克隆，48kHz，服务端口 50000） | 纯 CPU 调度 |

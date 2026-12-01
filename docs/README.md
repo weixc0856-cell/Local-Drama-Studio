@@ -5,7 +5,7 @@
 
 ---
 
-## 1. 核心生产与架构文档（28 份）
+## 1. 核心生产与架构文档（29 份）
 
 | 文档 | 内容与定位 | 状态 |
 | :--- | :--- | :---: |
@@ -19,6 +19,7 @@
 | [Z_IMAGE_TURBO_STYLE_ATLAS.md](Z_IMAGE_TURBO_STYLE_ATLAS.md) | **Z-Image 视觉风格图谱**（38 套配方 / 7 维度词典 / 零负面提示词 / 实测工作台，自动生成） | `DECISION` |
 | [Z_IMAGE_STYLE_FINDINGS.md](Z_IMAGE_STYLE_FINDINGS.md) | **Z-Image 风格实测结论**（58 张实拍、五维评分、5 类失败模式与已验证修法、吞吐基线） | `PASS_VERIFIED` |
 | [Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md](Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md) | **2K/4K 静帧放大实测结论**（五条路线对照、真细节 vs 空放大、8 组多风格扫描、XPU 禁用 SDE 采样器、分块 VAE 契约、提示词 JSON 转义） | `PASS_VERIFIED` |
+| [COMFYUI_PIPELINE_UPGRADE.md](COMFYUI_PIPELINE_UPGRADE.md) | 姿态与深度预处理、Wan 视觉条件、RIFE 插帧和静帧超分的接入与验收 | `PARTIAL` |
 | [HEALING_STYLE_LANES_FINDINGS.md](HEALING_STYLE_LANES_FINDINGS.md) | **治愈系三车道风格实测**（写实 / 2D / 2.5D 同内容对照、seed 稳定性、服装与背影提示词缺陷） | `PENDING_REVIEW` |
 | [HEALING_AUDIO_FINDINGS.md](HEALING_AUDIO_FINDINGS.md) | **治愈系配乐/人声/环境声实测**（纯 CPU fp32、ACE-Step 显式 bpm/调性、带宽与电平测量；听感待人工） | `PENDING_REVIEW` |
 | [GOTHIC_AGING_TEST_FINDINGS.md](GOTHIC_AGING_TEST_FINDINGS.md) | **哥特奇幻"真人化"单镜头可行性测试**（参考片 BV1FFyhzSE6y 逐镜头分析、photoreal+简化魔法微动效关键帧与视频实测、粒子呼吸幅度发现） | `PENDING_REVIEW` |

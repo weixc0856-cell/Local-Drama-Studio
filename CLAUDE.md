@@ -8,7 +8,7 @@ Industrial local multi-modal short-drama and technical documentary production pi
   - `z_image_turbo` (Primary): Alibaba 6B single-stream DiT (Q4_K_M), 8 steps, CFG 1.0, euler/simple. **Zero-LoRA candid realism**, natural skin pores, East Asian bone structure.
   - `flux3_klein` (Secondary/Compare): 16 steps, mandatory prompt upsampling. Used for industrial, aerodynamic, and typography AB evaluation.
 - **Video Generation**:
-  - `wan22_14b_i2v` (Standard): 14B dual-expert GGUF (Q4_K_M) + 6-step LightX2V LoRA + 64GB DDR5 Block Swap (A750 VRAM ~6.5GB) + standard 16-channel `wan_2.1_vae`. **Wan 5B is officially RETIRED (ADR-031)**.
+  - `wan22_14b_i2v` (legacy workflow ID): Wan 2.1 I2V 14B 480p GGUF (Q4_K_M) + 6-step LightX2V LoRA + 64GB DDR5 Block Swap (A750 VRAM ~6.5GB) + standard 16-channel `wan_2.1_vae`. **Wan 5B is officially RETIRED (ADR-031)**.
   - **Widescreen Guard**: On 16:9 480P, automatically enforce medium close-up (waist-up) and shallow DoF to prevent latent token dilution.
   - Post-processing: 2x Lanczos super-res to 2K + FFmpeg minterpolate 32fps optical flow interpolation.
 - **Commercial Audio (100% Permissive Commercial License)**:

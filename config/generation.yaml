@@ -13,7 +13,7 @@ profiles:
     batch_size: 1
 
   # Wan 2.2-5B was retired (ADR-031): face collapse plus an incompatible 48-channel VAE.
-  # The only video engine is the 14B dual-expert I2V pipeline, so there is no T2V profile.
+  # The video engine uses Wan 2.1 I2V 14B, so there is no T2V profile.
   r0_video_i2v:
     model: wan_2_2_14b_i2v
     width: 480
@@ -32,7 +32,7 @@ limits:
   image_timeout_seconds: 600
   video_timeout_seconds: 1800
 
-# Verified constraints for Wan 2.2: width/height divisible by 16, frame count
+# Production constraints for Wan 2.1 I2V: width/height divisible by 32, frame count
 # 4n+1. FLUX.2 klein: 4 steps, CFG 1.0, euler/simple, no negative prompt.
 
 # Production defaults (decision 2026-11-12: 16:9 landscape is the default
