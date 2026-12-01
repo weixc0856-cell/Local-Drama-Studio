@@ -119,7 +119,8 @@ def build_filter_graph(
     inputs: list[str] = []
     graph: list[str] = []
     labels: list[str] = []
-    labels_by_track: dict[str, list[str]] = {}
+    ducking_tracks = [t for t in timeline.tracks if t.type == "bgm" and t.ducking and t.ducking.enabled]
+    triggers: dict[str, list[str]] = {track.track_id: [] for track in ducking_tracks}
     index = 0
     sample_rate = timeline.sample_rate
 
@@ -133,38 +134,27 @@ def build_filter_graph(
         index += 1
         return current
 
-    def add_event(track: AudioTrack, event: AudioEvent) -> str:
-        nonlocal index
+    def add_voice_event(track: AudioTrack, event: AudioEvent) -> None:
         path = _event_path(event, root, registry)
         source = add_input(path)
-        label = f"[e{index - 1}]"
+        label = f"[e{source}]"
+        outputs = [label]
+        for number, bgm in enumerate(ducking_tracks):
+            if bgm.ducking and track.track_id in bgm.ducking.trigger_track_ids:
+                trigger = f"[voice_{source}_duck_{number}]"
+                triggers[bgm.track_id].append(trigger)
+                outputs.append(trigger)
         gain = track.gain_db + event.gain_db
-        graph.append(f"[{source}:a]{_event_chain(event, gain, sample_rate)}{label}")
+        filters = _event_chain(event, gain, sample_rate)
+        if len(outputs) > 1:
+            filters = f"{filters},asplit={len(outputs)}"
+        graph.append(f"[{source}:a]{filters}{''.join(outputs)}")
         labels.append(label)
-        labels_by_track.setdefault(track.track_id, []).append(label)
-        return label
 
     # 1) narration + dialogue
     for track in [t for t in timeline.tracks if t.type in ("narration", "dialogue")]:
         for event in track.events:
-            add_event(track, event)
-    # A ducking trigger is the sum of the requested narration/dialogue tracks.
-    ducking_tracks = [t for t in timeline.tracks if t.type == "bgm" and t.ducking and t.ducking.enabled]
-    trigger_labels: list[str] = []
-    for bgm in ducking_tracks:
-        assert bgm.ducking is not None
-        for track_id in bgm.ducking.trigger_track_ids:
-            trigger_labels.extend(labels_by_track.get(track_id, []))
-    trigger_label: str | None = None
-    if trigger_labels:
-        if len(trigger_labels) == 1:
-            trigger_label = trigger_labels[0]
-        else:
-            trigger_label = "[duck_trigger]"
-            graph.append(
-                f"{''.join(trigger_labels)}amix=inputs={len(trigger_labels)}:"
-                f"duration=longest:normalize=0{trigger_label}"
-            )
+            add_voice_event(track, event)
 
     # 2) BGM
     for track in [t for t in timeline.tracks if t.type == "bgm"]:
@@ -178,24 +168,35 @@ def build_filter_graph(
             raise MixError(str(exc)) from exc
         source = add_input(path, loop=track.loop)
         raw = f"[bgm_raw_{source}]"
-        duration_ms = track.duration_ms or max(0, timeline.duration_ms - track.start_ms)
-        if duration_ms <= 0:
+        bgm_duration_ms = track.duration_ms or max(0, timeline.duration_ms - track.start_ms)
+        if bgm_duration_ms <= 0:
             raise MixError(f"{track.track_id}: invalid BGM duration")
-        graph.append(f"[{source}:a]{_bgm_chain(track, duration_ms / 1000.0, sample_rate)}{raw}")
+        graph.append(f"[{source}:a]{_bgm_chain(track, bgm_duration_ms / 1000.0, sample_rate)}{raw}")
         label = raw
         if track.ducking and track.ducking.enabled:
-            if trigger_label is None:
+            voice_labels = triggers[track.track_id]
+            if not voice_labels:
                 raise MixError(f"{track.track_id}: ducking requested but no trigger events")
+            trigger = voice_labels[0]
+            if len(voice_labels) > 1:
+                trigger = f"[duck_trigger_{source}]"
+                graph.append(
+                    f"{''.join(voice_labels)}amix=inputs={len(voice_labels)}:"
+                    f"duration=longest:normalize=0{trigger}"
+                )
+            # FFmpeg can end the compressed music when the sidechain reaches EOF.
+            sidechain = f"[duck_sidechain_{source}]"
+            end_samples = round((track.start_ms + bgm_duration_ms) * sample_rate / 1000)
+            graph.append(f"{trigger}apad=whole_len={end_samples}{sidechain}")
             duck = f"[bgm_duck_{source}]"
             d = track.ducking
             graph.append(
-                f"{raw}{trigger_label}sidechaincompress="
+                f"{raw}{sidechain}sidechaincompress="
                 f"threshold={d.threshold}:ratio={d.ratio}:"
                 f"attack={d.attack_ms}:release={d.release_ms}{duck}"
             )
             label = duck
         labels.append(label)
-        labels_by_track.setdefault(track.track_id, []).append(label)
 
     # 3) SFX
     for track in [t for t in timeline.tracks if t.type == "sfx"]:
@@ -214,26 +215,18 @@ def build_filter_graph(
             gain = track.gain_db + event.gain_db
             graph.append(f"[{source}:a]{_event_chain(event, gain, sample_rate)}{label}")
             labels.append(label)
-            labels_by_track.setdefault(track.track_id, []).append(label)
 
     if not labels:
         raise MixError("timeline produced no audio inputs")
     final_duration_ms = duration_ms or timeline.duration_ms
     if final_duration_ms <= 0:
         raise MixError("final mix duration must be positive")
-    duration_s = final_duration_ms / 1000.0
-    mixed = "[mixed]"
-    if len(labels) == 1:
-        graph.append(
-            f"{labels[0]}alimiter=limit=0.95,apad=whole_dur={duration_s:.3f},"
-            f"atrim=duration={duration_s:.3f}{mixed}"
-        )
-    else:
-        graph.append(
-            f"{''.join(labels)}amix=inputs={len(labels)}:duration=longest:normalize=0,"
-            f"alimiter=limit=0.95,apad=whole_dur={duration_s:.3f},"
-            f"atrim=duration={duration_s:.3f}{mixed}"
-        )
+    final_samples = round(final_duration_ms * sample_rate / 1000)
+    mix = f"amix=inputs={len(labels)}:duration=longest:normalize=0," if len(labels) > 1 else ""
+    graph.append(
+        f"{''.join(labels)}{mix}alimiter=limit=0.95,apad=whole_len={final_samples},"
+        f"atrim=end_sample={final_samples}[mixed]"
+    )
     return inputs, ";".join(graph)
 
 

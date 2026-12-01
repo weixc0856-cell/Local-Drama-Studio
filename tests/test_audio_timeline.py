@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import struct
 import wave
 from pathlib import Path
 
@@ -20,13 +22,15 @@ from drama_studio.application.voice.mix import MixError, build_filter_graph, mix
 from drama_studio.application.quality import check_audio_timeline
 
 
-def _wav(path: Path, seconds: float = 1.0, value: int = 1000) -> Path:
+def _wav(path: Path, seconds: float = 1.0, amplitude: int = 0) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
+    frames = int(48000 * seconds)
+    samples = (round(amplitude * math.sin(math.tau * index / 120)) for index in range(frames))
     with wave.open(str(path), "wb") as fh:
         fh.setnchannels(1)
         fh.setsampwidth(2)
         fh.setframerate(48000)
-        fh.writeframes(b"\x00\x00" * int(48000 * seconds))
+        fh.writeframes(struct.pack(f"<{frames}h", *samples) if amplitude else b"\x00\x00" * frames)
     return path
 
 
@@ -34,8 +38,8 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _registry(root: Path) -> Path:
-    bgm = _wav(root / "bgm.wav", 2.0)
+def _registry(root: Path, *, bgm_amplitude: int = 0) -> Path:
+    bgm = _wav(root / "bgm.wav", 2.0, bgm_amplitude)
     sfx = _wav(root / "sfx.wav", 0.5)
     payload = {
         "schema_version": "1.1",
@@ -146,6 +150,20 @@ def test_mix_timeline_renders_48k_mono(tmp_path: Path) -> None:
         assert fh.getframerate() == 48000
         assert fh.getnchannels() == 1
         assert abs(fh.getnframes() / 48000 - 2.0) < 0.1
+
+
+def test_ducked_music_continues_after_trigger_ends(tmp_path: Path) -> None:
+    plan = tmp_path / "audio_timeline.json"
+    plan.write_text(_timeline(tmp_path).model_dump_json(), encoding="utf-8")
+    registry = _registry(tmp_path, bgm_amplitude=4000)
+    output = tmp_path / "mixed.wav"
+    mix_timeline(plan, output, root=tmp_path, asset_registry_path=registry)
+
+    with wave.open(str(output), "rb") as audio:
+        assert audio.getnframes() == 96000
+        audio.setpos(86400)  # 1.8s, after both the narration and the SFX.
+        tail = audio.readframes(4800)
+    assert max(abs(value) for (value,) in struct.iter_unpack("<h", tail)) > 500
 
 
 def test_missing_asset_is_loud(tmp_path: Path) -> None:
