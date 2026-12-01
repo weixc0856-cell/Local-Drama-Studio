@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [switch]$WithComfyUI,
+    [switch]$WithControlNetAux,
     [string]$ComfyUIRef = "",
     [string]$TorchIndexUrl = "https://download.pytorch.org/whl/xpu"
 )
@@ -30,6 +31,7 @@ foreach ($d in @("logs", "projects", "workflows", "runtime")) {
 }
 
 if (-not $WithComfyUI) {
+    if ($WithControlNetAux) { throw "Use -WithControlNetAux with -WithComfyUI" }
     Write-Host "[3/4] ComfyUI install skipped (pass -WithComfyUI to build runtime/ComfyUI)"
     Write-Host "[4/4] Done"
     exit 0
@@ -84,6 +86,40 @@ Write-Host "  - extra_model_paths.yaml -> $ModelsRoot"
 $template = Get-Content -LiteralPath (Join-Path $Root "config\comfyui_extra_model_paths.yaml") -Raw
 $template.Replace('${DRAMA_MODELS_ROOT}', $ModelsRoot) |
   Set-Content -LiteralPath (Join-Path $ComfyDir "extra_model_paths.yaml") -Encoding utf8
+
+if ($WithControlNetAux) {
+    $AuxDir = Join-Path $ComfyDir "custom_nodes\comfyui_controlnet_aux"
+    $AuxRef = "c2655d2970d810d8a3d71deed204cdf416b66132"
+    if (-not (Test-Path -LiteralPath $AuxDir)) {
+        git clone --no-checkout https://github.com/Fannovel16/comfyui_controlnet_aux.git $AuxDir
+        if ($LASTEXITCODE -ne 0) { throw "ControlNet Aux clone failed" }
+        git -C $AuxDir checkout --detach $AuxRef
+        if ($LASTEXITCODE -ne 0) { throw "ControlNet Aux checkout failed" }
+    }
+    $AuxFiltered = New-TemporaryFile
+    try {
+        # Keep the installed XPU wheel set and use CPU ONNX for DWPose.
+        Get-Content -LiteralPath (Join-Path $AuxDir "requirements.txt") |
+          Where-Object { $_ -notmatch '^\s*(torch|torchvision|onnxruntime-gpu)([\s<>=!~;\[]|$)' } |
+          Set-Content -Encoding ascii -LiteralPath $AuxFiltered.FullName
+        Add-Content -LiteralPath $AuxFiltered.FullName -Value "onnxruntime"
+        uv pip install --python $ComfyPy -r $AuxFiltered.FullName
+        if ($LASTEXITCODE -ne 0) { throw "ControlNet Aux requirements install failed" }
+    } finally {
+        Remove-Item -LiteralPath $AuxFiltered.FullName
+    }
+    $AuxConfig = Join-Path $AuxDir "config.yaml"
+    if (-not (Test-Path -LiteralPath $AuxConfig)) {
+        $AuxCache = (Join-Path $ModelsRoot "annotators").Replace('\', '/')
+        $AuxCacheYaml = ConvertTo-Json -InputObject $AuxCache -Compress
+        [IO.File]::WriteAllLines($AuxConfig, [string[]]@(
+            "annotator_ckpts_path: $AuxCacheYaml",
+            'custom_temp_path: null',
+            'USE_SYMLINKS: false',
+            'EP_list: ["CPUExecutionProvider"]'
+        ), [Text.UTF8Encoding]::new($false))
+    }
+}
 
 Write-Host "[4/4] Probe PyTorch XPU"
 & $ComfyPy -c "import torch; print('torch', torch.__version__); print('xpu_available', torch.xpu.is_available()); print('device_count', torch.xpu.device_count()); [print('device', i, torch.xpu.get_device_name(i)) for i in range(torch.xpu.device_count())]"

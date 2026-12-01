@@ -8,7 +8,7 @@ Capabilities:
    - portrait | cinematic | editorial: Single-engine Z-Image Turbo (zero-LoRA candid realism)
    - industrial | aero | typography | poster: Dual-engine parallel run (Z-Image vs FLUX.3) + SBS comparison board
 2. Video Production (Standardized Wan 14B Pipeline):
-   - Wan 2.2-14B I2V (6-step LightX2V LoRA + 64GB DDR5 Block Swap)
+   - Wan 2.1 I2V 14B 480p (6-step LightX2V LoRA + 64GB DDR5 Block Swap)
    - Widescreen Guard: Auto-injects medium close-up & shallow DoF on 16:9 to avoid latent token dilution
    - Post-process: 2x Lanczos super-res to 2K + FFmpeg minterpolate 32fps optical flow interpolation
    - Commercial Audio Mux: Pure CPU Stable Audio Open 1.0 (BGM + Foley SFX) -> Master Audiovisual MP4
@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import time
+from uuid import uuid4
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -42,6 +43,7 @@ from drama_studio.application.operations.cli_task import (
     list_recent_tasks,
     read_task_log,
     record_task_completion,
+    track_comfy_submission,
     submit_async_cli,
 )
 
@@ -98,9 +100,12 @@ def check_comfy_live() -> bool:
         return False
 
 
-def submit_workflow(workflow_dict: dict) -> str:
+def submit_workflow(workflow_dict: dict, *, prompt_id: str | None = None) -> str:
     """Submit prompt workflow to ComfyUI /prompt endpoint."""
-    payload = json.dumps({"prompt": workflow_dict}).encode("utf-8")
+    request_body = {"prompt": workflow_dict}
+    if prompt_id is not None:
+        request_body["prompt_id"] = prompt_id
+    payload = json.dumps(request_body).encode("utf-8")
     req = urllib.request.Request(
         f"{COMFY_URL}/prompt",
         data=payload,
@@ -114,6 +119,13 @@ def submit_workflow(workflow_dict: dict) -> str:
         # ComfyUI names the failing node and reason only in the 400 body.
         detail = exc.read().decode("utf-8", "replace")
         raise RuntimeError(f"ComfyUI rejected workflow: {detail}") from exc
+
+
+def _submit_production_workflow(workflow: dict, task_id: str | None) -> str:
+    if task_id is None:
+        return submit_workflow(workflow)
+    with track_comfy_submission(task_id, COMFY_URL) as prompt_id:
+        return submit_workflow(workflow, prompt_id=prompt_id)
 
 
 def wait_for_completion(prompt_id: str, timeout: int = 1800, poll_interval: float = 3.0) -> dict:
@@ -178,7 +190,7 @@ def _json_escape(value: str) -> str:
 
 
 def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefix: str,
-                          timeout: int = 1800) -> Path:
+                          timeout: int = 1800, *, task_id: str | None = None) -> Path:
     """Generate image via Z-Image Turbo 6B distilled native workflow."""
     wf_template = REPO_ROOT / "workflows" / "z_image_turbo_api.json"
     if not wf_template.exists():
@@ -200,7 +212,7 @@ def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefi
         raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
-    pid = submit_workflow(wf)
+    pid = _submit_production_workflow(wf, task_id)
     hist = wait_for_completion(pid, timeout=timeout)
     imgs = retrieve_output_images(hist)
     if not imgs:
@@ -208,7 +220,10 @@ def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefi
     return imgs[-1]
 
 
-def produce_flux3_klein(prompt: str, width: int, height: int, seed: int, prefix: str) -> Path:
+def produce_flux3_klein(
+    prompt: str, width: int, height: int, seed: int, prefix: str,
+    *, task_id: str | None = None,
+) -> Path:
     """Generate image via FLUX.3 Klein distilled workflow."""
     wf_template = REPO_ROOT / "workflows" / "flux3_klein_api.json"
     if not wf_template.exists():
@@ -230,7 +245,7 @@ def produce_flux3_klein(prompt: str, width: int, height: int, seed: int, prefix:
         raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
-    pid = submit_workflow(wf)
+    pid = _submit_production_workflow(wf, task_id)
     hist = wait_for_completion(pid)
     imgs = retrieve_output_images(hist)
     if not imgs:
@@ -295,16 +310,35 @@ def handle_image_production(args):
         return
 
     try:
-        _run_image_production(args, task_id)
+        delivery = _run_image_production(args, task_id)
         if task_id:
-            record_task_completion(task_id, success=True)
+            record_task_completion(task_id, success=True, validated=delivery is None)
     except Exception as e:
         if task_id:
             record_task_completion(task_id, success=False, error=str(e), return_code=1)
         raise
 
 
-def _run_image_production(args, task_id: Optional[str] = None):
+def _verify_image_delivery(path: Path) -> None:
+    if not path.is_file() or path.stat().st_size <= 10 * 1024:
+        raise RuntimeError(f"Image delivery is missing or at most 10 KiB: {path}")
+    with Image.open(path) as img:
+        img.verify()
+
+
+def _publish_image(path: Path, write_image) -> Path:
+    # Stage beside the destination so a failed verification preserves the last delivery.
+    staged = path.with_name(f".{path.stem}.{uuid4().hex}{path.suffix}")
+    try:
+        write_image(staged)
+        _verify_image_delivery(staged)
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
+    return path
+
+
+def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
     project_id = args.project
     task_type = args.type.lower()
     prompt = args.prompt
@@ -330,28 +364,18 @@ def _run_image_production(args, task_id: Optional[str] = None):
     proj_dir = PROJECTS_DIR / project_id
     build_proj = BUILD_DIR / project_id
     deliver_proj = DELIVER_DIR / project_id
-    try:
-        for d in (proj_dir, build_proj, deliver_proj):
-            d.mkdir(parents=True, exist_ok=True)
-    except PermissionError:
-        fallback_root = REPO_ROOT / "build" / "outputs"
-        proj_dir = fallback_root / "projects" / project_id
-        build_proj = fallback_root / "build" / project_id
-        deliver_proj = fallback_root / "deliver" / project_id
-        for d in (proj_dir, build_proj, deliver_proj):
-            d.mkdir(parents=True, exist_ok=True)
-
-    dry_run = getattr(args, "dry_run", False) or not check_comfy_live()
-    if dry_run:
+    if getattr(args, "dry_run", False):
         print("[Mode] DRY-RUN / OFFLINE VERIFICATION")
         print(f"       Prompt verified: {prompt[:90]}...")
         print(f"       Resolution:      {width}x{height} | Seed: {seed}")
         print(f"       Project Output:  {deliver_proj}")
-        if not check_comfy_live():
-            print("       [Notice] ComfyUI server is offline at " + COMFY_URL + ". Output payload verified successfully.")
-        else:
-            print("       [Notice] Dry-run flag enabled. Payload validation passed.")
-        return
+        return None
+
+    if not check_comfy_live():
+        raise RuntimeError(f"ComfyUI is offline at {COMFY_URL}")
+
+    for directory in (proj_dir, build_proj, deliver_proj):
+        directory.mkdir(parents=True, exist_ok=True)
 
     print("=" * 70)
     print(f" Production Image Task · Project: {project_id} | Type: {task_type.upper()}")
@@ -361,16 +385,17 @@ def _run_image_production(args, task_id: Optional[str] = None):
     if task_type in ("portrait", "cinematic", "editorial"):
         print(f"[Route] Single-Engine Selected: Z-Image Turbo (6B DiT Native Realism)")
         prefix = f"{project_id}_{task_type}{style_tag}_z_image"
-        img_path = produce_z_image_turbo(prompt, width, height, seed, prefix)
+        img_path = produce_z_image_turbo(prompt, width, height, seed, prefix, task_id=task_id)
 
         # Deliverable
         dest_build = build_proj / f"{prefix}_{seed}.png"
         dest_deliver = deliver_proj / f"{prefix}_deliver.png"
         shutil.copy(img_path, dest_build)
-        shutil.copy(img_path, dest_deliver)
+        _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
         print(f"\n[+] Production Completed!")
         print(f"    Build Artifact:   {dest_build}")
         print(f"    Deliver Artifact: {dest_deliver}")
+        return dest_deliver
 
     # 2. Industrial / Aero / Typography / Poster -> Dual Engine AB Compare
     elif task_type in ("industrial", "aero", "typography", "poster"):
@@ -382,7 +407,7 @@ def _run_image_production(args, task_id: Optional[str] = None):
         prefix_f = f"{project_id}_{task_type}_flux3"
 
         print("\n[*] Engine 1/2: Generating Z-Image Turbo native...")
-        img_z = produce_z_image_turbo(prompt, width, height, seed, prefix_z)
+        img_z = produce_z_image_turbo(prompt, width, height, seed, prefix_z, task_id=task_id)
         saved_z = compare_build / f"{prefix_z}.png"
         shutil.copy(img_z, saved_z)
 
@@ -391,29 +416,31 @@ def _run_image_production(args, task_id: Optional[str] = None):
         flux_prompt = prompt
         if len(prompt.split()) < 15:
             flux_prompt += ", professional studio lighting, highly detailed, masterwork, sharp focus"
-        img_f = produce_flux3_klein(flux_prompt, width, height, seed, prefix_f)
+        img_f = produce_flux3_klein(flux_prompt, width, height, seed, prefix_f, task_id=task_id)
         saved_f = compare_build / f"{prefix_f}.png"
         shutil.copy(img_f, saved_f)
 
         sbs_path = deliver_proj / f"{project_id}_{task_type}_sbs_comparison.png"
-        create_sbs_comparison_board(
-            saved_z, saved_f, sbs_path,
+        _publish_image(sbs_path, lambda path: create_sbs_comparison_board(
+            saved_z, saved_f, path,
             title_left="Z-Image Turbo (Native 6B DiT)",
             title_right="FLUX.3 Klein (16-step Distilled)",
             prompt_text=prompt
-        )
+        ))
         print(f"\n[+] Dual Engine AB Comparison Completed!")
         print(f"    Engine A:    {saved_z}")
         print(f"    Engine B:    {saved_f}")
         print(f"    Deliver SBS: {sbs_path}")
+        return sbs_path
 
     else:
         print(f"[Route] Default fallback to Z-Image Turbo for {task_type}")
         prefix = f"{project_id}_{task_type}"
-        img_path = produce_z_image_turbo(prompt, width, height, seed, prefix)
+        img_path = produce_z_image_turbo(prompt, width, height, seed, prefix, task_id=task_id)
         dest_deliver = deliver_proj / f"{prefix}_deliver.png"
-        shutil.copy(img_path, dest_deliver)
+        _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
         print(f"[+] Delivered: {dest_deliver}")
+        return dest_deliver
 
 
 # ==============================================================================
@@ -449,19 +476,57 @@ def handle_video_production(args):
         raise
 
 
+def _wan_frame_count(value: str) -> int:
+    frames = int(value)
+    if frames < 5 or (frames - 1) % 4:
+        raise ValueError("Wan frame count must be 4n+1 and at least 5")
+    return frames
+
+
+def _apply_wan_conditioning(workflow, vision_model: str, end_image: str | None):
+    conditioning = workflow["9"]
+    inputs = conditioning["inputs"]
+    if end_image:
+        workflow["13"] = {"class_type": "LoadImage", "inputs": {"image": end_image}}
+        conditioning["class_type"] = "WanFirstLastFrameToVideo"
+        inputs["end_image"] = ["13", 0]
+    if vision_model:
+        workflow["14"] = {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": vision_model}}
+        workflow["15"] = {
+            "class_type": "CLIPVisionEncode",
+            "inputs": {"clip_vision": ["14", 0], "image": inputs["start_image"], "crop": "center"},
+        }
+        inputs["clip_vision_start_image" if end_image else "clip_vision_output"] = ["15", 0]
+        if end_image:
+            workflow["16"] = {
+                "class_type": "CLIPVisionEncode",
+                "inputs": {"clip_vision": ["14", 0], "image": inputs["end_image"], "crop": "center"},
+            }
+            inputs["clip_vision_end_image"] = ["16", 0]
+
+
 def _run_video_production(args, task_id: Optional[str] = None):
     project_id = args.project
     anchor_image_path = Path(args.image)
+    end_image_path = Path(args.end_image) if getattr(args, "end_image", None) else None
+    frame_count = getattr(args, "frames", 49)
+    seed = getattr(args, "seed", None)
+    if seed is None:
+        seed = int(time.time()) % 1000000
     aspect = args.aspect.strip()
     prompt = args.prompt or "cinematic movie scene, subtle natural motion, photorealistic film grain, 35mm photography"
 
     if not anchor_image_path.exists():
         raise FileNotFoundError(f"Anchor image not found: {anchor_image_path}")
+    if end_image_path is not None and not end_image_path.is_file():
+        raise FileNotFoundError(f"End image not found: {end_image_path}")
 
-    build_proj = BUILD_DIR / project_id
-    deliver_proj = DELIVER_DIR / project_id
-    for d in (build_proj, deliver_proj):
-        d.mkdir(parents=True, exist_ok=True)
+    # ComfyUI queues resolve LoadImage paths at execution time.
+    job_id = uuid4().hex
+    build_proj = BUILD_DIR / project_id / job_id
+    deliver_proj = DELIVER_DIR / project_id / job_id
+    for directory in (build_proj, deliver_proj):
+        directory.mkdir(parents=True)
 
     print("=" * 70)
     print(f" Production Video Task · Project: {project_id} | Aspect: {aspect}")
@@ -484,12 +549,17 @@ def _run_video_production(args, task_id: Optional[str] = None):
         print("[Aspect] 9:16 vertical portrait mode selected: 480x832 (Upscaled to 960x1664 2K)")
 
     # Prepare anchor keyframe inside ComfyUI input
-    COMFY_INPUT.mkdir(parents=True, exist_ok=True)
-    comfy_anchor = COMFY_INPUT / f"{project_id}_anchor_{raw_w}x{raw_h}.png"
-    im = Image.open(anchor_image_path)
-    im_resized = im.resize((raw_w, raw_h), Image.Resampling.LANCZOS)
-    im_resized.save(comfy_anchor)
+    input_dir = COMFY_INPUT / "wan" / job_id
+    input_dir.mkdir(parents=True)
+    comfy_anchor = input_dir / "anchor.png"
+    with Image.open(anchor_image_path) as im:
+        im.resize((raw_w, raw_h), Image.Resampling.LANCZOS).save(comfy_anchor)
     print(f"[Anchor] Keyframe prepared -> {comfy_anchor.name} ({raw_w}x{raw_h})")
+    comfy_end = None
+    if end_image_path is not None:
+        comfy_end = input_dir / "end.png"
+        with Image.open(end_image_path) as im:
+            im.resize((raw_w, raw_h), Image.Resampling.LANCZOS).save(comfy_end)
 
     # Workflow submission
     wf_template = REPO_ROOT / "workflows" / "wan22_14b_i2v_api.json"
@@ -500,21 +570,23 @@ def _run_video_production(args, task_id: Optional[str] = None):
     subs = {
         "{{positive_prompt}}": prompt,
         "{{negative_prompt}}": "blur, distort, low quality, erratic jerking",
-        "{{input_image}}": comfy_anchor.name,
+        "{{input_image}}": comfy_anchor.relative_to(COMFY_INPUT).as_posix(),
         "{{width}}": str(raw_w),
         "{{height}}": str(raw_h),
-        "{{frames}}": "49",
-        "{{seed}}": str(int(time.time()) % 1000000),
+        "{{frames}}": str(frame_count),
+        "{{seed}}": str(seed),
         "{{steps}}": "6",
         "{{cfg}}": "1.0",
         "{{shift}}": "5.0",
-        "{{filename_prefix}}": f"{project_id}_wan14b",
+        "{{filename_prefix}}": f"wan/{job_id}/{project_id}_wan14b",
     }
     for k, v in subs.items():
         raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
-    pid = submit_workflow(wf)
+    end_input = comfy_end.relative_to(COMFY_INPUT).as_posix() if comfy_end else None
+    _apply_wan_conditioning(wf, getattr(args, "clip_vision", ""), end_input)
+    pid = _submit_production_workflow(wf, task_id)
     hist = wait_for_completion(pid, timeout=3600)
     frames = retrieve_output_images(hist)
     if not frames:
@@ -527,9 +599,7 @@ def _run_video_production(args, task_id: Optional[str] = None):
     post_mp4 = deliver_proj / f"{project_id}_32fps_2k.mp4"
 
     temp_seq = build_proj / "temp_seq"
-    if temp_seq.exists():
-        shutil.rmtree(temp_seq)
-    temp_seq.mkdir(parents=True, exist_ok=True)
+    temp_seq.mkdir()
 
     for idx, f in enumerate(frames):
         shutil.copy(f, temp_seq / f"frame_{idx:05d}.png")
@@ -545,10 +615,14 @@ def _run_video_production(args, task_id: Optional[str] = None):
     print(f"[FFmpeg] 16fps raw video assembled -> {raw_mp4.name}")
 
     # 2. 2x Lanczos Super-Res + 32fps Optical Flow Interpolation
-    vf = f"scale={post_w}:{post_h}:flags=lanczos,minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+    vf = (
+        f"scale={post_w}:{post_h}:flags=lanczos,tpad=stop_mode=clone:stop=2,"
+        "minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+    )
     cmd_post = [
         "ffmpeg", "-y", "-i", str(raw_mp4),
-        "-vf", vf, "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p",
+        "-vf", vf, "-frames:v", str(len(frames) * 2), "-video_track_timescale", "32",
+        "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p",
         str(post_mp4)
     ]
     print(f"[FFmpeg] Processing 2x Lanczos Super-Res + 32fps optical flow interpolation...")
@@ -573,7 +647,7 @@ def _run_video_production(args, task_id: Optional[str] = None):
             "-filter_complex", "[1:a]volume=0.7[aout]",
             "-map", "0:v", "-map", "[aout]",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-            "-shortest",
+            "-shortest", "-video_track_timescale", "32",
             str(master_mp4)
         ]
         subprocess.run(cmd_mux, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -661,7 +735,8 @@ def handle_task(args):
     elif action == "log":
         content = read_task_log(args.task_id, tail_lines=args.tail)
         print(f"\n--- Log for {args.task_id} (Tail {args.tail} lines) ---")
-        print(content)
+        encoding = sys.stdout.encoding or "utf-8"
+        print(content.encode(encoding, errors="backslashreplace").decode(encoding))
         print("--- End of Log ---\n")
 
     elif action == "cancel":
@@ -716,6 +791,11 @@ def main():
     p_vid = subparsers.add_parser("video", help="Produce Wan 14B video from keyframe")
     p_vid.add_argument("--project", required=True, help="Project Identifier")
     p_vid.add_argument("--image", required=True, help="Path to anchor keyframe image")
+    p_vid.add_argument("--end-image", help="Optional target keyframe for experimental first/last conditioning")
+    p_vid.add_argument("--clip-vision", nargs="?", const="clip_vision_h.safetensors", default="",
+                       help="Enable optional Wan image embedding, with an optional model filename")
+    p_vid.add_argument("--frames", type=_wan_frame_count, default=49, help="Frame count (4n+1)")
+    p_vid.add_argument("--seed", type=int, help="Fixed seed for repeatable comparisons")
     p_vid.add_argument("--aspect", required=True, choices=["9:16", "16:9"], help="Video aspect ratio")
     p_vid.add_argument("--prompt", default="", help="Optional video motion prompt")
     p_vid.add_argument("--bgm", default="", help="Optional background music file")

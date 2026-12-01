@@ -15,11 +15,16 @@ import os
 import signal
 import subprocess
 import sys
+import time
+import urllib.request
 import uuid
+from contextlib import contextmanager
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from drama_studio.config import find_project_root
+from drama_studio.infrastructure.locks import FileLock, LockHeld, _pid_alive
 
 REPO_ROOT = find_project_root()
 
@@ -48,9 +53,8 @@ def get_tasks_dir() -> Path:
     try:
         tasks_dir.mkdir(parents=True, exist_ok=True)
         # Test write permission
-        test_file = tasks_dir / ".perm_check"
-        test_file.touch()
-        test_file.unlink(missing_ok=True)
+        with NamedTemporaryFile(dir=tasks_dir):
+            pass
         return tasks_dir
     except (PermissionError, OSError):
         # Fallback to in-repo build/tasks
@@ -61,35 +65,7 @@ def get_tasks_dir() -> Path:
 
 def is_pid_alive(pid: int) -> bool:
     """Check if process with given PID is currently active."""
-    if pid <= 0:
-        return False
-    if sys.platform == "win32":
-        try:
-            import ctypes
-            kernel32 = ctypes.windll.kernel32
-            handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
-            if handle:
-                kernel32.CloseHandle(handle)
-                return True
-            return False
-        except Exception:
-            # Fallback to tasklist
-            try:
-                out = subprocess.check_output(
-                    f'tasklist /fi "PID eq {pid}" /fo csv /nh',
-                    shell=True,
-                    stderr=subprocess.DEVNULL,
-                    text=True,
-                )
-                return str(pid) in out
-            except Exception:
-                return False
-    else:
-        try:
-            os.kill(pid, 0)
-            return True
-        except (OSError, ProcessLookupError):
-            return False
+    return _pid_alive(pid)
 
 
 def kill_pid_tree(pid: int) -> bool:
@@ -171,6 +147,8 @@ def submit_async_cli(
         encoding="utf-8",
     )
 
+    # The worker may finish before the launcher returns from Popen.
+    _write_metadata(json_path, meta)
     # Spawn background process
     creationflags = 0
     if sys.platform == "win32":
@@ -183,17 +161,86 @@ def submit_async_cli(
             cwd=str(REPO_ROOT),
             stdout=log_fh,
             stderr=subprocess.STDOUT,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8:backslashreplace", "PYTHONUNBUFFERED": "1"},
             creationflags=creationflags,
             close_fds=(sys.platform != "win32"),
         )
+    except OSError as exc:
+        record_task_completion(task_id, success=False, error=str(exc), return_code=1)
+        raise
     finally:
         log_fh.close()
 
-    meta["pid"] = proc.pid
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, ensure_ascii=False, indent=2)
-
+    with _task_lock(json_path):
+        meta = _read_metadata(json_path) or meta
+        meta["pid"] = proc.pid
+        _write_metadata(json_path, meta)
     return meta
+
+
+@contextmanager
+def _task_lock(path: Path):
+    lock = FileLock(path.with_suffix(".lock"), name=path.stem)
+    deadline = time.monotonic() + 45
+    while True:
+        try:
+            lock.acquire()
+            break
+        except LockHeld:
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"Timed out acquiring CLI task lock: {path.stem}")
+            time.sleep(0.05)
+    try:
+        yield
+    finally:
+        lock.release()
+
+
+def _read_metadata(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _write_metadata(path: Path, meta: dict) -> None:
+    temp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        temp.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+        for attempt in range(5):
+            try:
+                temp.replace(path)
+                break
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.025)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+@contextmanager
+def track_comfy_submission(task_id: str, url: str):
+    path = get_tasks_dir() / f"{task_id}.json"
+    with _task_lock(path):
+        meta = _read_metadata(path)
+        if not meta or meta["status"] != "RUNNING":
+            raise RuntimeError(f"Task is no longer accepting submissions: {task_id}")
+        prompt_id = str(uuid.uuid4())
+        meta.update(comfy_prompt_id=prompt_id, comfy_url=url)
+        _write_metadata(path, meta)
+        # Hold the lock until ComfyUI acknowledges submission so cancel cannot
+        # delete the queue entry before the request has been sent.
+        yield prompt_id
+
+
+def _finish(meta: dict, status: str, error: str | None, return_code: int) -> None:
+    meta.update(
+        status=status,
+        finished_at=datetime.datetime.now().isoformat(),
+        return_code=return_code,
+        error=error,
+    )
 
 
 def record_task_completion(
@@ -201,61 +248,29 @@ def record_task_completion(
     success: bool,
     error: Optional[str] = None,
     return_code: int = 0,
+    *,
+    validated: bool = False,
 ) -> None:
-    """Record task completion into metadata file."""
-    tasks_dir = get_tasks_dir()
-    json_path = tasks_dir / f"{task_id}.json"
-    if not json_path.exists():
-        return
-    try:
-        with open(json_path, "r", encoding="utf-8") as f:
-            meta = json.load(f)
-        meta["status"] = "COMPLETED" if success else "FAILED"
-        meta["finished_at"] = datetime.datetime.now().isoformat()
-        meta["return_code"] = return_code
-        meta["error"] = error
-        with open(json_path, "w", encoding="utf-8") as f:
-            json.dump(meta, f, ensure_ascii=False, indent=2)
-    except Exception as e:
-        print(f"[Warn] Failed to record task completion for {task_id}: {e}", file=sys.stderr)
+    """Record the worker's final outcome without overwriting cancellation."""
+    path = get_tasks_dir() / f"{task_id}.json"
+    with _task_lock(path):
+        meta = _read_metadata(path)
+        if meta and meta.get("status") == "RUNNING":
+            status = ("VALIDATED" if validated else "COMPLETED") if success else "FAILED"
+            _finish(meta, status, error, return_code)
+            _write_metadata(path, meta)
 
 
 def get_task_status(task_id: str) -> Optional[dict[str, Any]]:
-    """Retrieve up-to-date task status with active PID check."""
-    tasks_dir = get_tasks_dir()
-    json_path = tasks_dir / f"{task_id}.json"
-    if not json_path.exists():
-        return None
-    try:
-        with open(json_path, "r", encoding="utf-8") as f:
-            meta = json.load(f)
-    except Exception:
-        return None
-
-    # If recorded as RUNNING, check if process died unexpectedly
-    if meta.get("status") == "RUNNING":
-        pid = meta.get("pid")
-        if pid and not is_pid_alive(pid):
-            # Process terminated, check log for completion signs
-            log_path = Path(meta.get("log_path", ""))
-            completed_cleanly = False
-            if log_path.exists():
-                try:
-                    last_bytes = log_path.read_bytes()[-2000:].decode("utf-8", "ignore")
-                    if "[+] Production Completed!" in last_bytes or "[+] Video Pipeline Delivery Complete!" in last_bytes:
-                        completed_cleanly = True
-                except Exception:
-                    pass
-            meta["status"] = "COMPLETED" if completed_cleanly else "FAILED"
-            meta["finished_at"] = datetime.datetime.now().isoformat()
-            if not completed_cleanly:
-                meta["error"] = "Process terminated unexpectedly"
-            try:
-                with open(json_path, "w", encoding="utf-8") as f:
-                    json.dump(meta, f, ensure_ascii=False, indent=2)
-            except Exception:
-                pass
-
+    """Read the outcome and detect workers that exited without reporting one."""
+    path = get_tasks_dir() / f"{task_id}.json"
+    meta = _read_metadata(path)
+    if meta and meta.get("status") == "RUNNING" and meta.get("pid") and not is_pid_alive(meta["pid"]):
+        with _task_lock(path):
+            meta = _read_metadata(path)
+            if meta and meta.get("status") == "RUNNING":
+                _finish(meta, "FAILED", "Process terminated without reporting a result", 1)
+                _write_metadata(path, meta)
     return meta
 
 
@@ -290,14 +305,44 @@ def read_task_log(task_id: str, tail_lines: int = 50) -> str:
 
 
 def cancel_task_by_id(task_id: str) -> bool:
-    """Cancel a running task by killing its process tree."""
-    meta = get_task_status(task_id)
-    if not meta or meta.get("status") != "RUNNING":
-        return False
-    pid = meta.get("pid")
-    if not pid:
-        return False
-    success = kill_pid_tree(pid)
-    if success:
-        record_task_completion(task_id, success=False, error="Cancelled by user/task command", return_code=-1)
-    return success
+    """Stop the worker and cancel only the recorded ComfyUI prompt."""
+    path = get_tasks_dir() / f"{task_id}.json"
+    with _task_lock(path):
+        meta = _read_metadata(path)
+        if not meta:
+            return False
+        status = meta.get("status")
+        prompt_id = meta.get("comfy_prompt_id")
+        if status not in ("RUNNING", "CANCELLING") and not (status == "FAILED" and prompt_id):
+            return False
+        pid = meta.get("pid")
+        if status == "RUNNING" and pid and is_pid_alive(pid) and not kill_pid_tree(pid):
+            return False
+        if status == "RUNNING" and not pid:
+            return False
+
+        if prompt_id:
+            meta.update(status="CANCELLING", error=None)
+            _write_metadata(path, meta)
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            endpoints = (
+                ("/queue", {"delete": [prompt_id]}),
+                ("/interrupt", {"prompt_id": prompt_id}),
+            )
+            try:
+                for endpoint, body in endpoints:
+                    request = urllib.request.Request(
+                        meta["comfy_url"].rstrip("/") + endpoint,
+                        data=json.dumps(body).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                    )
+                    with opener.open(request, timeout=5):
+                        pass
+            except OSError as exc:
+                meta["error"] = f"ComfyUI cancellation not confirmed: {exc}"
+                _write_metadata(path, meta)
+                return False
+
+        _finish(meta, "CANCELLED", "Cancelled by user/task command", -1)
+        _write_metadata(path, meta)
+    return True

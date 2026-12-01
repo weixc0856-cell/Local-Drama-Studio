@@ -540,7 +540,9 @@ class WorkspaceStore:
         with self.connect() as conn:
             cur = conn.execute(
                 "UPDATE tasks SET status = 'RUNNING', started_at = ?"
-                " WHERE id = ? AND status = 'PENDING'",
+                " WHERE id = ? AND status = 'PENDING'"
+                " AND NOT EXISTS (SELECT 1 FROM tasks AS active"
+                " WHERE active.lock_key = tasks.lock_key AND active.status = 'RUNNING')",
                 (started_at or now_iso(), task_id),
             )
             return cur.rowcount == 1
@@ -584,12 +586,12 @@ class WorkspaceStore:
             return conn.execute("SELECT COUNT(*) FROM tasks WHERE status = ?", (status,)).fetchone()[0]
 
     def recover_stale_tasks(self) -> int:
-        """Mark tasks left RUNNING by a previous server process as interrupted."""
+        """Finalize tasks left unfinished by the previous server process."""
         with self.connect() as conn:
             cur = conn.execute(
                 "UPDATE tasks SET status = 'FAILED', finished_at = ?,"
                 " error = COALESCE(error, '服务重启时任务仍在运行，已标记为中断')"
-                " WHERE status = 'RUNNING'",
+                " WHERE status IN ('PENDING', 'RUNNING')",
                 (now_iso(),),
             )
             return cur.rowcount

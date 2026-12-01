@@ -1775,7 +1775,7 @@ TASK_KINDS: dict[str, TaskKind] = {
     "film.wan": TaskKind(
         key="film.wan",
         label="影视 Wan 镜头生成",
-        description="执行 projects/<id>/jobs/shots/jobs.json（Wan 2.2-14B I2V）；可选 --only 单镜头。",
+        description="执行 projects/<id>/jobs/shots/jobs.json（Wan 2.1 I2V 14B）；可选 --only 单镜头。",
         cost="576x1024 / 121 帧约 36 分钟/镜",
         safety="只写项目 shots/<shot_id>/；GPU 单飞锁；不自动编码",
         params_model=FilmGenParams,
@@ -2185,8 +2185,9 @@ _STORE_REF: list[WorkspaceStore] = []
 
 
 class TaskRunner:
-    def __init__(self, store: WorkspaceStore) -> None:
+    def __init__(self, store: WorkspaceStore, *, execution_timeout: float = 24 * 60 * 60) -> None:
         self.store = store
+        self.execution_timeout = execution_timeout
         self._procs: dict[str, asyncio.subprocess.Process] = {}
         self._cancelled: set[str] = set()
         self._tasks: dict[str, asyncio.Task[None]] = {}
@@ -2256,8 +2257,14 @@ class TaskRunner:
 
         self.store.insert_task(task)
         loop = asyncio.get_running_loop()
-        self._tasks[task_id] = loop.create_task(self._execute(task_id, kind, params))
+        task_future = loop.create_task(self._execute(task_id, kind, params))
+        self._tasks[task_id] = task_future
+        task_future.add_done_callback(lambda done: self._forget_task(task_id))
         return self.store.get_task(task_id) or task
+
+    def _forget_task(self, task_id: str) -> None:
+        self._tasks.pop(task_id, None)
+        self._cancelled.discard(task_id)
 
     async def cancel(self, task_id: str) -> dict[str, Any]:
         task = self.store.get_task(task_id)
@@ -2300,6 +2307,25 @@ class TaskRunner:
     # ---------------- execution ----------------
 
     async def _execute(self, task_id: str, kind: TaskKind, params: BaseModel) -> None:
+        try:
+            await self._run_task(task_id, kind, params)
+        except (Exception, asyncio.CancelledError) as exc:
+            proc = self._procs.pop(task_id, None)
+            if proc and proc.returncode is None:
+                _kill_tree(proc.pid)
+                try:
+                    await asyncio.wait_for(proc.wait(), timeout=10)
+                except TimeoutError:
+                    pass
+            if task_id not in self._cancelled:
+                self.store.update_task(
+                    task_id, status=FAILED, finished_at=now_iso(),
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+            if isinstance(exc, asyncio.CancelledError):
+                raise
+
+    async def _run_task(self, task_id: str, kind: TaskKind, params: BaseModel) -> None:
         if task_id in self._cancelled:
             return
 
@@ -2310,6 +2336,12 @@ class TaskRunner:
         # Conditional transition: if cancel() already moved the task to
         # CANCELLED, this returns False and no process is ever launched.
         if not self.store.mark_running(task_id, now_iso()):
+            current = self.store.get_task(task_id)
+            if current and current["status"] == PENDING:
+                self.store.update_task(
+                    task_id, status=BLOCKED, finished_at=now_iso(),
+                    error="?????????",
+                )
             return
 
         if kind.handler is not None:
@@ -2389,18 +2421,14 @@ class TaskRunner:
                 self._procs.pop(task_id, None)
             return
 
-        try:
+        async with asyncio.timeout(self.execution_timeout):
             assert proc.stdout is not None
             with log_path.open("a", encoding="utf-8") as fh:
-                while True:
-                    line = await proc.stdout.readline()
-                    if not line:
-                        break
+                while line := await proc.stdout.readline():
                     fh.write(line.decode("utf-8", "replace"))
                     fh.flush()
             exit_code = await proc.wait()
-        finally:
-            self._procs.pop(task_id, None)
+        self._procs.pop(task_id, None)
 
         if task_id in self._cancelled:
             return

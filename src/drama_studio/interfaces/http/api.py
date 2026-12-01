@@ -28,7 +28,7 @@ _runner = TaskRunner(_store)
 async def _lifespan(_: FastAPI):
     recovered = _store.recover_stale_tasks()
     if recovered:
-        print(f"[workspace] marked {recovered} stale RUNNING task(s) as interrupted")
+        print(f"[workspace] marked {recovered} unfinished task(s) as interrupted")
     yield
 
 

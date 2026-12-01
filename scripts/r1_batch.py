@@ -8,8 +8,7 @@ No new dependencies. Run with the project venv:
 
     .venv\\Scripts\\python.exe scripts\\r1_batch.py --jobs experiments/r1/jobs.json
 
-A job is considered done only when job.json says success AND every recorded
-output still exists with the same sha256.
+A job can resume when its input fingerprint and recorded output hashes match.
 """
 
 from __future__ import annotations
@@ -60,13 +59,34 @@ def write_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def job_is_done(job: dict) -> bool:
+def input_fingerprint(job: dict, workflow_sha: str, params: dict, reference: dict | None) -> str:
+    # Canonical JSON covers prompt variants, seeds, and model overrides. The
+    # workflow hash also covers model selections embedded directly in the graph.
+    inputs = {
+        "params": params,
+        "model": job.get("model"),
+        "workflow_version": job.get("workflow_version"),
+        "workflow_sha256": workflow_sha,
+        "reference_sha256": reference["sha256"] if reference else None,
+    }
+    canonical = json.dumps(inputs, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def job_is_done(job: dict, *, fingerprint: str | None = None) -> bool:
     out_dir = resolve_job_path(job["out"])
     meta_path = out_dir / "job.json"
     if not meta_path.is_file():
         return False
     meta = read_json(meta_path)
     if meta.get("status") != "success":
+        return False
+    if fingerprint is None:
+        fingerprint = input_fingerprint(
+            job, sha256(resolve_job_path(job["workflow"])), read_json(resolve_job_path(job["params"])),
+            resolve_reference(job),
+        )
+    if meta.get("input_fingerprint") != fingerprint:
         return False
     for item in meta.get("outputs", []):
         path = Path(item["path"])
@@ -75,7 +95,7 @@ def job_is_done(job: dict) -> bool:
     return bool(meta.get("outputs"))
 
 
-def stage_reference(job: dict) -> dict | None:
+def resolve_reference(job: dict) -> dict | None:
     ref = job.get("reference")
     if not ref:
         return None
@@ -92,9 +112,6 @@ def stage_reference(job: dict) -> dict | None:
         raise FileNotFoundError(
             f"reference image not found for {job['id']} "
             f"(selector={ref.get('selector')!r}, pinned={pinned!r})")
-    COMFY_INPUT.mkdir(parents=True, exist_ok=True)
-    target = COMFY_INPUT / ref["input_name"]
-    shutil.copy2(source, target)
     resolved_sha = sha256(source)
     pinned_sha = ref.get("pinned_sha256")
     return {
@@ -107,6 +124,12 @@ def stage_reference(job: dict) -> dict | None:
     }
 
 
+def stage_reference(reference: dict) -> None:
+    target = COMFY_INPUT / reference["input_name"]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(reference["source"], target)
+
+
 def run_job(job: dict, force: bool = False, timeout: int = 1800) -> dict:
     job_id = job["id"]
     out_dir = resolve_job_path(job["out"])
@@ -114,13 +137,16 @@ def run_job(job: dict, force: bool = False, timeout: int = 1800) -> dict:
     workflow = resolve_job_path(job["workflow"])
     params_path = resolve_job_path(job["params"])
 
-    if not force and job_is_done(job):
+    workflow_sha = sha256(workflow)
+    params = read_json(params_path)
+    reference = resolve_reference(job)
+    fingerprint = input_fingerprint(job, workflow_sha, params, reference)
+    if not force and job_is_done(job, fingerprint=fingerprint):
         meta = read_json(out_dir / "job.json")
         return {"id": job_id, "status": "skipped", "attempts": meta.get("attempts", 0)}
 
-    workflow_sha = sha256(workflow)
-    params = read_json(params_path)
-    reference = stage_reference(job)
+    if reference:
+        stage_reference(reference)
     last_error = ""
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -169,6 +195,7 @@ def run_job(job: dict, force: bool = False, timeout: int = 1800) -> dict:
                 "attempts": attempt,
                 "workflow": str(workflow),
                 "workflow_sha256": workflow_sha,
+                "input_fingerprint": fingerprint,
                 "params": params,
                 "reference": reference,
                 "prompt_id": run.get("prompt_id"),
