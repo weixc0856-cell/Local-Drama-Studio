@@ -32,7 +32,6 @@ flowchart TD
         CLI["统一生产入口 CLI<br><b>src/produce.py</b>"]
         CFG["路径与管线配置<br><b>config/*.yaml</b>"]
         WF["工作流模板库<br><b>workflows/*.json</b>"]
-        JUNCTION["Windows 目录联接<br><b>studio_data/ (mklink /J)</b>"]
     end
 
     subgraph PhysicalRoot["物理内容产物根 (DRAMA_OUTPUT_ROOT - Git 彻底忽略)"]
@@ -44,8 +43,7 @@ flowchart TD
 
     CLI --> CFG
     CLI --> WF
-    JUNCTION === PhysicalRoot
-    CLI -->|"透明读写"| JUNCTION
+    CFG -->|"DRAMA_OUTPUT_ROOT 或本机路径配置"| PhysicalRoot
 ```
 
 ---
@@ -55,21 +53,23 @@ flowchart TD
 系统提供了一站式生产入口，内置自动化场景路由与画幅保护策略：
 
 ```powershell
-# 1. 检查物理路径、目录联接、ComfyUI 服务与模型状态
+# 1. 检查产出根、ComfyUI 服务与模型状态
 python src/produce.py status
+$studio = (python -c "from drama_studio.paths import output_root; print(output_root())")
+$anchor = Join-Path $studio 'deliver/demo01/anchor.png'
 
 # 2. 直出 Z-Image 电影写实人像（写实人像、情绪短片自动走 Z-Image Turbo 裸跑）
-python src/produce.py image --project demo01 --type portrait --prompt "A candid 35mm film portrait of a 25yo East Asian woman in rainy Tokyo, authentic skin pores, cinematic bokeh"
+python src/produce.py image --project demo01 --type portrait --prompt "A candid 35mm film portrait of a 25yo East Asian woman in rainy Tokyo, authentic skin pores, cinematic bokeh" --async
 
 # 3. 双引擎比拼模式（工业风洞、机械结构、课件排版自动触发双跑，生成 2030x877 SBS 择优图板）
-python src/produce.py image --project car01 --type industrial --prompt "Engineering cutaway diagram of a high-performance twin-turbo V8 engine, technical illustration, labeled components"
+python src/produce.py image --project car01 --type industrial --prompt "Engineering cutaway diagram of a high-performance twin-turbo V8 engine, technical illustration, labeled components" --async
 
 # 4. Wan 14B 视频端到端生产（内置 16:9 景别防糊保护 + 2K 超分 + 32fps 光流补帧 + 商业音频混流）
-python src/produce.py video --project demo01 --image "studio_data/deliver/demo01/anchor.png" --aspect 16:9
+python src/produce.py video --project demo01 --image $anchor --aspect 16:9 --async
 
 # 5. 用风格图谱配方出图（38 套配方，7 维度组合，零负面提示词）
 python src/produce.py atlas list -c C
-python src/produce.py image --project demo01 --type portrait --style editorial_fashion --subject "a 25yo East Asian woman"
+python src/produce.py image --project demo01 --type portrait --style editorial_fashion --subject "a 25yo East Asian woman" --async
 ```
 
 ### 异步提交与任务管理（Phase B）
@@ -79,7 +79,7 @@ python src/produce.py image --project demo01 --type portrait --style editorial_f
 ```powershell
 # 提交即返回，拿到 task_id
 python src/produce.py image --project demo01 --type portrait --prompt "..." --async
-python src/produce.py video --project demo01 --image "studio_data/deliver/demo01/anchor.png" --aspect 9:16 --async
+python src/produce.py video --project demo01 --image $anchor --aspect 9:16 --async
 
 # 查询：列表 / 状态 / 日志尾部 / 取消
 python src/produce.py task list --limit 20
@@ -88,7 +88,7 @@ python src/produce.py task log <task_id> --tail 50
 python src/produce.py task cancel <task_id>
 ```
 
-任务台账写在产物根 `tasks/`（不可写时回落到仓库 `build/tasks/`，已 Git 忽略）。AI 工具侧的 `token_guard` 钩子会**拒绝**前台的 `image`/`video` 与 `atlas benchmark --live`，强制走 `--async` 或后台执行，避免长任务把上下文挂死。
+任务台账写在产物根 `tasks/`。任务目录不可写时提交报错，子进程不会启动。AI 工具侧的 `token_guard` 钩子会**拒绝**前台的 `image`/`video` 与 `atlas benchmark --live`，强制走 `--async` 或后台执行，避免长任务把上下文挂死。
 
 ---
 
@@ -134,7 +134,7 @@ python src/produce.py task cancel <task_id>
 | `config/z_image_styles.yaml` | 规范 | Z-Image 风格图谱：38 套配方 × 7 维度，零负面提示词 |
 | `scripts/` | 工具 | 实验与评测脚本、图板拼合、Token 审计；`scripts/hooks/` 为 Claude / Codex 的 token 守卫 |
 | `workflows/` | 模版 | ComfyUI API 格式工作流（`z_image_turbo_api.json`, `flux3_klein_api.json`, `wan22_14b_i2v_api.json`） |
-| `studio_data/` | 联接 | Windows 目录联接（映射本地产物根 DRAMA_OUTPUT_ROOT，Git 忽略） |
+| `<DRAMA_OUTPUT_ROOT>/assets/` | 本机资产 | 配音参考音、配乐、音效和字体文件，登记表和许可证保存在源码仓 |
 | `docs/` | 规范 | 架构决策 (ADR)、全维评测报告、横屏规范与拍摄指南 |
 
 ---

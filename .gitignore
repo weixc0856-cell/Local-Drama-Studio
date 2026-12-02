@@ -10,8 +10,12 @@
 
 # Any local output root placed inside the checkout by mistake
 outputs/
-# cli_task.py falls back here when the output root is not writable
+# Legacy output directories and local workspace state
 build/
+/src/studio_data/
+*.db
+*.db-shm
+*.db-wal
 # Tracked: development workflow (code, config, docs, tests,
 # scripts, workflows, font manifest/licenses).
 # Local only: generated evidence, real project cases, media,
@@ -51,14 +55,38 @@ assets/keyframes/
 assets/vertical/
 assets/visual_style/
 
-# Large generated media anywhere in the workflow
+# Media binaries anywhere in the workflow
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.tif
+*.tiff
 *.mp4
 *.mov
+*.webm
+*.avi
+*.mkv
 *.wav
+*.mp3
+*.m4a
+*.aac
+*.aif
+*.aiff
+*.flac
+*.ogg
+*.opus
+*.wma
 
 # Font binaries are fetched by scripts/fetch_fonts.py; manifest/README/LICENSE are tracked
-assets/fonts/**/*.otf
-assets/fonts/**/*.ttf
+*.otf
+*.ttf
+*.otc
+*.ttc
+*.woff
+*.woff2
 assets/fonts/**/*.zip
 assets/fonts/**/*.tar.gz
 
@@ -74,12 +102,6 @@ literary_intelligence/runs/
 # OS
 Thumbs.db
 desktop.ini
-
-# External CC0 BGM source files stay local; manifest keeps hashes
-assets/audio/bgm/keynata/*.mp3
-
-# Reference-board candidate images stay local; manifests and jobs are tracked.
-config/style_packs/*/*/reference_board/candidates/**/*.png
 
 # Reference-board generation output dirs (01, 02, ...): keep jobs/params/manifest only
 config/style_packs/*/*/reference_board/candidates/[0-9][0-9]/
@@ -102,10 +124,9 @@ config/local-paths.yaml
 # Claude Code per-machine overrides (project settings.json is tracked)
 .claude/settings.local.json
 
-# Physical content output junction
-studio_data/
+# Legacy Windows directory junction or checkout-local output directory
+/studio_data
 
-# Additional binary and audio formats
+# Additional binary formats
 *.bin
-*.flac
 

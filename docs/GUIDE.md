@@ -77,7 +77,7 @@ config.py        设置加载
 | `scripts\tts_qa.py` | ASR 代理（VoxCPM venv） |
 | `scripts\check_repo_hygiene.py` | 仓库卫生守门（CI） |
 
-`produce.py` 的生成任务默认前台阻塞（单图约 200s）。`--async` / `-a` 立即返回 `task_id`，台账写在 `<DRAMA_OUTPUT_ROOT>/tasks/`，产出根不可写时回落到仓库 `build/tasks/`（已 Git 忽略）。`scripts/hooks/token_guard.py`（Claude）与 `codex_token_guard.py`（Codex）会拒绝前台的 `image`/`video` 与 `atlas benchmark --live`，逃生口是 `# token-guard: allow-foreground`。
+`produce.py` 的生成任务默认前台阻塞（单图约 200s）。`--async` / `-a` 立即返回 `task_id`，台账写在 `<DRAMA_OUTPUT_ROOT>/tasks/`。任务目录不可写时提交报错，子进程不会启动。`scripts/hooks/token_guard.py`（Claude）与 `codex_token_guard.py`（Codex）会拒绝前台的 `image`/`video` 与 `atlas benchmark --live`，逃生口是 `# token-guard: allow-foreground`。
 
 工作台 API（节选）：`/api/health`、`/api/overview`、`/api/projects`、`/api/episodes/{id}/workflow`、`/api/styles`、`/api/tasks`、`/api/tasks/kinds`、`/api/tasks/{id}/log`、`/api/media/{path}`、`/api/thumb/{path}`、`/api/env`、`/api/assets`。写入只走任务注册表，没有任意 shell / 任意路径。
 
@@ -117,7 +117,7 @@ curl.exe -s -m 3 http://127.0.0.1:50000/health
 
 | 现象 | 处理 |
 |---|---|
-| ComfyUI 起不来 | 看 `logs\comfyui.err.log`；确认 `runtime\ComfyUI\.venv`；不要重复启动；`stop.ps1` 只杀本项目进程树 |
+| ComfyUI 起不来 | 看 `<DRAMA_OUTPUT_ROOT>/logs/comfyui/*.err.log`；确认 `runtime\ComfyUI\.venv`；不要重复启动；`stop.ps1` 只杀本项目进程树 |
 | XPU 不可用 | `runtime\ComfyUI\.venv\Scripts\python.exe -c "import torch; print(torch.xpu.is_available())"`；不要装 CUDA 版 |
 | ComfyUI 直接崩退（无 Python 异常） | 查采样器：`*_sde` 在 Intel XPU 上触发 `BatchedBrownianTree.sort` 段错误；改 `dpmpp_2m` + `beta`（ADR-033） |
 | 放大报 VAE 参数错 | 分块 VAE 即使是图像 VAE 也要 `temporal_size=64` / `temporal_overlap=8` |

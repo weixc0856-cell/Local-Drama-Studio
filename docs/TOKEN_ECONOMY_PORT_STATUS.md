@@ -57,7 +57,7 @@
 
 ## 5. 阶段 B（已落地）
 
-前置已满足：`produce.py image/video` 新增 `--async` / `-a`「提交即返回」入口，返回 `task_id`；配套 `task list|status|log|cancel` 查询，台账在 `<DRAMA_OUTPUT_ROOT>/tasks/`（不可写时回落仓库 `build/tasks/`，已 Git 忽略），实现在 `src/drama_studio/application/operations/cli_task.py`。守卫①随之在 shell handler 启用。
+前置已满足：`produce.py image/video` 新增 `--async` / `-a`「提交即返回」入口，返回 `task_id`；配套 `task list|status|log|cancel` 查询，台账在 `<DRAMA_OUTPUT_ROOT>/tasks/`（目录不可写时提交失败），实现在 `src/drama_studio/application/operations/cli_task.py`。守卫①随之在 shell handler 启用。
 
 **尚未量化节省**：同 §4，需要一段可比工作用 `scripts/token_audit.py --app codex --days N` 做每阶段 equiv 对照，没有对照不声称省了多少。
 
