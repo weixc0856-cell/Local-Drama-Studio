@@ -15,20 +15,22 @@ import urllib.request
 from pathlib import Path
 from PIL import Image
 
+from drama_studio.paths import artifact_directory, output_location
+
 BASE_URL = "http://127.0.0.1:8188"
 WF_SINGLE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = ROOT / "experiments" / "luoshenfu_style_1_gongbi"
+OUTPUT_DIR = output_location("experiments", "luoshenfu_style_1_gongbi")
 SCENES_DIR = OUTPUT_DIR / "scenes"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+ARTIFACTS_DIR = artifact_directory()
 
-VOICE_AUDIO = ROOT / "experiments" / "luoshenfu_style_comparison" / "tts" / "audition_yunxi.mp3"
-BGM = ROOT / "assets" / "audio" / "bgm" / "commons" / "serenity_guitar.wav"
-WATER = ROOT / "assets" / "audio" / "sfx" / "sfx_water_flow_20s.wav"
-WIND = ROOT / "assets" / "audio" / "sfx" / "sfx_wind_soft_30s.wav"
-CHIME = ROOT / "assets" / "audio" / "sfx" / "sfx_chime_single_6s.wav"
-SUBTITLES_SRT = ROOT / "experiments" / "luoshenfu_style_comparison" / "scenes" / "subtitles.srt"
+VOICE_AUDIO = output_location("experiments", "luoshenfu_style_comparison", "tts", "audition_yunxi.mp3")
+BGM = output_location("assets", "audio", "bgm", "commons", "serenity_guitar.wav")
+WATER = output_location("assets", "audio", "sfx", "sfx_water_flow_20s.wav")
+WIND = output_location("assets", "audio", "sfx", "sfx_wind_soft_30s.wav")
+CHIME = output_location("assets", "audio", "sfx", "sfx_chime_single_6s.wav")
+SUBTITLES_SRT = output_location("experiments", "luoshenfu_style_comparison", "scenes", "subtitles.srt")
 
 OUT_MP4 = OUTPUT_DIR / "luoshenfu_gongbi_23s.mp4"
 ART_MP4 = ARTIFACTS_DIR / "luoshenfu_gongbi_23s.mp4"

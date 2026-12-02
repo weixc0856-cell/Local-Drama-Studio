@@ -20,6 +20,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e . pytest
       - name: Generate test assets
+        env:
+          DRAMA_OUTPUT_ROOT: ${{ runner.temp }}/drama-output
         run: python scripts/make_ir.py --out assets/audio/ir/synthetic_hall_0.9s.wav
       - name: Repo hygiene (no artifacts in the checkout)
         env:

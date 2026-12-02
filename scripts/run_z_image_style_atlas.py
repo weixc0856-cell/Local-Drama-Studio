@@ -47,7 +47,7 @@ from drama_studio.domain.style.z_image_atlas import (  # noqa: E402
     ZImageVocabulary,
     compile_style_mix,
 )
-from drama_studio.paths import output_root  # noqa: E402
+from drama_studio.paths import output_dir, output_location  # noqa: E402
 
 SIZE_PRESETS = {
     "square": (1024, 1024),
@@ -131,12 +131,7 @@ def looks_like_connection_error(exc: Exception) -> bool:
 
 
 def default_run_root() -> Path:
-    try:
-        root = output_root() / "experiments" / "z_image_styles"
-    except Exception:
-        root = REPO_ROOT / "build" / "experiments" / "z_image_styles"
-    root.mkdir(parents=True, exist_ok=True)
-    return root
+    return output_dir("experiments", "z_image_styles")
 
 
 def format_table(rows: list[list[str]], headers: list[str]) -> str:
@@ -510,8 +505,8 @@ def cmd_benchmark(args):
 def _load_font(size: int):
     from PIL import ImageFont
     candidates = [
-        REPO_ROOT / "assets" / "fonts" / "source-han-sans-cn" / "SourceHanSansCN-Medium.otf",
-        REPO_ROOT / "assets" / "fonts" / "source-han-sans-cn" / "SourceHanSansCN-Regular.otf",
+        output_location("assets", "fonts", "source-han-sans-cn", "SourceHanSansCN-Medium.otf"),
+        output_location("assets", "fonts", "source-han-sans-cn", "SourceHanSansCN-Regular.otf"),
     ]
     for c in candidates:
         if c.exists():

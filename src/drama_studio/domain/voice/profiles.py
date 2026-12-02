@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
+
+from drama_studio.paths import is_shared_asset, resolve_asset
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 VoiceStatus = Literal["DRAFT", "TECHNICALLY_VALIDATED", "LICENSE_VERIFIED",
@@ -258,12 +260,12 @@ def resolve_voice(profile: VoiceProfile, root: Path,
     prompt_sha: str | None = None
     if profile.tts_mode == "zero_shot":
         assert profile.prompt_audio is not None
-        prompt_path = Path(profile.prompt_audio)
-        prompt_path = prompt_path if prompt_path.is_absolute() else (Path(root) / prompt_path)
+        declared = Path(profile.prompt_audio)
+        prompt_path = resolve_asset(declared, Path(root))
         if not prompt_path.is_file():
             raise VoiceProfileError(
                 f"{profile.profile_id}: reference audio not found: {prompt_path}")
-        prompt_audio = _relative(prompt_path, Path(root))
+        prompt_audio = declared.as_posix() if is_shared_asset(declared) else _relative(prompt_path, Path(root))
         prompt_sha = _sha256(prompt_path)
     return ResolvedVoice(
         profile_id=profile.profile_id,

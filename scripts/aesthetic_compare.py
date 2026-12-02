@@ -27,6 +27,7 @@ from drama_studio.domain.aesthetics import design_for_quality, load_plan
 from drama_studio.config import find_project_root
 from drama_studio.application.quality import check_aesthetic_risk, check_image
 from drama_studio.domain.style.presets import load_style_presets
+from drama_studio.paths import output_location
 
 ROOT = find_project_root()
 THUMB = (360, 640)
@@ -35,8 +36,8 @@ LABEL_H = 34
 
 def _font(size: int = 20) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     candidates = [
-        ROOT / "assets" / "fonts" / "source-han-sans-cn" / "SourceHanSansCN-Regular.otf",
-        ROOT / "assets" / "fonts" / "source-han-sans-cn" / "SourceHanSansCN-Medium.otf",
+        output_location("assets", "fonts", "source-han-sans-cn", "SourceHanSansCN-Regular.otf"),
+        output_location("assets", "fonts", "source-han-sans-cn", "SourceHanSansCN-Medium.otf"),
     ]
     for path in candidates:
         if path.is_file():

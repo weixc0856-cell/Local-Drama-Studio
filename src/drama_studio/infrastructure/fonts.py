@@ -15,6 +15,7 @@ from pathlib import Path
 import yaml
 
 from drama_studio.config import find_project_root
+from drama_studio.paths import resolve_asset
 
 
 class FontConfigurationError(RuntimeError):
@@ -112,7 +113,7 @@ def load_font_config(root: Path | None = None) -> FontConfig:
             )
         for weight_data in item.get("selected_weights", []):
             weight = weight_data["weight"].lower()
-            path = (root / weight_data["file"]).resolve()
+            path = resolve_asset(weight_data["file"], root).resolve()
             if not path.is_file():
                 raise FontConfigurationError(
                     f"Configured font missing: {font_key}/{weight}: {path}"

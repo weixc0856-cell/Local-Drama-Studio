@@ -15,19 +15,21 @@ import urllib.request
 from pathlib import Path
 from PIL import Image
 
+from drama_studio.paths import artifact_directory, output_location
+
 BASE_URL = "http://127.0.0.1:8188"
 WF_SINGLE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-EP1_DIR = ROOT / "experiments" / "luoshenfu_true_ep01"
+EP1_DIR = output_location("experiments", "luoshenfu_true_ep01")
 SCENES_DIR = EP1_DIR / "scenes"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+ARTIFACTS_DIR = artifact_directory()
 
 VOICE_AUDIO = EP1_DIR / "tts" / "true_ep01_narration_yunxi.mp3"
-BGM = ROOT / "assets" / "audio" / "bgm" / "commons" / "serenity_guitar.wav"
-WATER = ROOT / "assets" / "audio" / "sfx" / "sfx_water_flow_20s.wav"
-WIND = ROOT / "assets" / "audio" / "sfx" / "sfx_wind_soft_30s.wav"
-CHIME = ROOT / "assets" / "audio" / "sfx" / "sfx_chime_single_6s.wav"
+BGM = output_location("assets", "audio", "bgm", "commons", "serenity_guitar.wav")
+WATER = output_location("assets", "audio", "sfx", "sfx_water_flow_20s.wav")
+WIND = output_location("assets", "audio", "sfx", "sfx_wind_soft_30s.wav")
+CHIME = output_location("assets", "audio", "sfx", "sfx_chime_single_6s.wav")
 
 OUT_MP4 = EP1_DIR / "luoshenfu_ep01_full_master_55s.mp4"
 ART_MP4 = ARTIFACTS_DIR / "luoshenfu_ep01_full_master_55s.mp4"
@@ -72,7 +74,7 @@ SCENES = [
     {
         "id": "Shot_01_dusk_vast",
         "title": "01【洛水暮色】黄昏将及，残阳如血",
-        "pre_existing": ROOT / "experiments" / "luoshenfu_style_1_gongbi" / "scenes" / "S01_gongbi_dusk.png",
+        "pre_existing": output_location("experiments", "luoshenfu_style_1_gongbi", "scenes", "S01_gongbi_dusk.png"),
         "params": None
     },
     {
@@ -99,7 +101,7 @@ SCENES = [
     {
         "id": "Shot_03_scholar_stroll",
         "title": "03【漫步水湄】容与阳林，流眄洛川",
-        "pre_existing": ROOT / "experiments" / "luoshenfu_style_1_gongbi" / "scenes" / "S02_gongbi_scholar.png",
+        "pre_existing": output_location("experiments", "luoshenfu_style_1_gongbi", "scenes", "S02_gongbi_scholar.png"),
         "params": None
     },
     {
@@ -187,7 +189,7 @@ SCENES = [
     {
         "id": "Shot_08_goddess_full",
         "title": "08【翩若惊鸿】翩若惊鸿，婉若游龙",
-        "pre_existing": ROOT / "experiments" / "luoshenfu_style_1_gongbi" / "scenes" / "S03_gongbi_arrival.png",
+        "pre_existing": output_location("experiments", "luoshenfu_style_1_gongbi", "scenes", "S03_gongbi_arrival.png"),
         "params": None
     },
     {
@@ -234,7 +236,7 @@ SCENES = [
     {
         "id": "Shot_11_lotus_portrait",
         "title": "11【灼若芙蕖】迫而察之，灼若芙蕖",
-        "pre_existing": ROOT / "experiments" / "luoshenfu_style_1_gongbi" / "scenes" / "S04_gongbi_portrait.png",
+        "pre_existing": output_location("experiments", "luoshenfu_style_1_gongbi", "scenes", "S04_gongbi_portrait.png"),
         "params": None
     },
     {

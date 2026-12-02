@@ -2,6 +2,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from drama_studio.paths import resolve_asset
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets/fonts/font_manifest.json"
 
@@ -58,7 +60,7 @@ def test_fetch_script_exists() -> None:
 def test_installed_fonts_match_manifest_when_present() -> None:
     for font in _manifest()["fonts"]:
         for item in font["selected_weights"]:
-            path = (ROOT / item["file"]).resolve()
+            path = resolve_asset(item["file"], ROOT)
             if not path.is_file():
                 continue
             digest = hashlib.sha256(path.read_bytes()).hexdigest()

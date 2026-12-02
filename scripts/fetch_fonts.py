@@ -19,9 +19,11 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from drama_studio.paths import output_location, resolve_asset
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets" / "fonts" / "font_manifest.json"
-CACHE = ROOT / "logs" / "font_download"
+CACHE = output_location("logs", "font_download")
 USER_AGENT = "Local-Drama-Studio-font-fetch/1.0"
 
 
@@ -49,7 +51,7 @@ def expected_files(font: dict) -> list[dict]:
 def missing_or_bad(font: dict) -> list[str]:
     problems: list[str] = []
     for item in expected_files(font):
-        path = (ROOT / item["file"]).resolve()
+        path = resolve_asset(item["file"], ROOT).resolve()
         if not path.is_file():
             problems.append(f"missing {item['file']}")
         elif sha256(path) != item["sha256"]:
@@ -75,7 +77,7 @@ def extract(font: dict, archive: Path) -> None:
             matches = [name for name in names if Path(name).name == basename]
             if not matches:
                 raise SystemExit(f"{basename} not found in {archive.name}")
-            target = (ROOT / item["file"]).resolve()
+            target = resolve_asset(item["file"], ROOT).resolve()
             target.parent.mkdir(parents=True, exist_ok=True)
             with zf.open(matches[0]) as src, target.open("wb") as dst:
                 shutil.copyfileobj(src, dst)
@@ -104,7 +106,7 @@ def ensure_direct_weights(font: dict, *, force: bool = False) -> None:
         url = item.get("url")
         if not url:
             raise SystemExit(f"{font['asset_id']}: weight {item['weight']} has no url")
-        target = (ROOT / item["file"]).resolve()
+        target = resolve_asset(item["file"], ROOT).resolve()
         if not force and target.is_file() and sha256(target) == item["sha256"]:
             continue
         download(url, target)
@@ -163,7 +165,7 @@ def main() -> int:
 
     ROOT = args.root.resolve()
     MANIFEST = ROOT / "assets" / "fonts" / "font_manifest.json"
-    CACHE = ROOT / "logs" / "font_download"
+    CACHE = output_location("logs", "font_download")
 
     manifest = load_manifest()
     problems = 0

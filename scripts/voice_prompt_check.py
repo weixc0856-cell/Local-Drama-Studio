@@ -22,6 +22,8 @@ import math
 import subprocess
 import sys
 import tempfile
+
+from drama_studio.paths import resolve_asset
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -283,9 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     p_clean.add_argument("--method", choices=["anlmdn", "afftdn"], default="anlmdn")
     args = parser.parse_args(argv)
 
-    source = Path(args.source)
-    if not source.is_absolute():
-        source = ROOT / source
+    source = resolve_asset(args.source, ROOT)
     if not source.is_file():
         print(json.dumps({"ok": False, "error": f"not found: {source}"}, ensure_ascii=False))
         return 2
@@ -297,9 +297,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     report = describe(source)
-    target = Path(args.out)
-    if not target.is_absolute():
-        target = ROOT / target
+    target = resolve_asset(args.out, ROOT)
     noise = args.noise_floor if args.noise_floor is not None else report["noise_floor_dbfs"]
     result = clean(source, target, noise_floor_db=noise,
                    target_lufs=args.target_lufs, denoise_db=args.denoise_db,

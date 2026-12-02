@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from drama_studio.paths import output_root, output_path
+from drama_studio.paths import output_root, output_path, resolve_asset
 from drama_studio.application.voice.zeroshot import DEFAULT_BASE, synthesize  # noqa: E402
 
 # Disyllabic words, not isolated syllables: on a bare syllable Whisper normalises
@@ -98,14 +98,14 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     voices: dict[str, Path] = {}
 
-    prompt = ROOT / args.prompt
+    prompt = resolve_asset(args.prompt, ROOT)
     result = synthesize(TEXT, prompt_wav=prompt, prompt_text=PROMPT_TEXT,
                         out_wav=out / "clone_clean.wav", speed=args.speed,
                         base=DEFAULT_BASE)
     voices["clone_clean"] = result.path
 
     if args.prompt_original:
-        original = ROOT / args.prompt_original
+        original = resolve_asset(args.prompt_original, ROOT)
         result = synthesize(TEXT, prompt_wav=original, prompt_text=PROMPT_TEXT,
                             out_wav=out / "clone_original.wav", speed=args.speed,
                             base=DEFAULT_BASE)

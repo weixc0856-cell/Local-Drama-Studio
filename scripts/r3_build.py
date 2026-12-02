@@ -291,12 +291,12 @@ def main() -> int:
         input_index = 0
         if header:
             base_leading = max(0, leading_ms - header_offset_ms)
-            inputs += ["-i", str(ROOT / header["file"])]
+            inputs += ["-i", str(resolve_artifact(header["file"]))]
             filters.append(f"[{input_index}:a]adelay={base_leading}|{base_leading}[ahdr]")
             labels.append("[ahdr]")
             input_index += 1
         for i, line in enumerate(lines, start=1):
-            inputs += ["-i", str(ROOT / line["file"])]
+            inputs += ["-i", str(resolve_artifact(line["file"]))]
             delay = starts_ms[i - 1]
             filters.append(f"[{input_index}:a]adelay={delay}|{delay}[a{i}]")
             labels.append(f"[a{i}]")

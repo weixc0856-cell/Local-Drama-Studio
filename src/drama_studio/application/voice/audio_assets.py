@@ -19,9 +19,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from drama_studio.paths import resolve_asset
+
 AssetStatus = Literal["DISCOVERED", "TECHNICALLY_VALIDATED", "LICENSE_VERIFIED",
                       "VERIFIED", "APPROVED", "PENDING", "PENDING_REVIEW",
-                      "REJECTED", "BLOCKED", "REVOKED", "UNKNOWN"]
+                      "OWNER_APPROVED", "REJECTED", "BLOCKED", "REVOKED", "UNKNOWN"]
 
 READY_STATUSES = {"VERIFIED", "APPROVED"}
 
@@ -89,8 +91,7 @@ class AudioAssetRegistry(BaseModel):
                 f"{asset_id}: status={asset.status}, commercial_allowed={asset.commercial_allowed}; "
                 "only VERIFIED/APPROVED assets may enter a production mix"
             )
-        path = Path(asset.path)
-        path = path if path.is_absolute() else (root / path)
+        path = resolve_asset(asset.path, root)
         if not path.is_file():
             raise AudioAssetError(f"{asset_id}: file not found: {path}")
         if asset.sha256:

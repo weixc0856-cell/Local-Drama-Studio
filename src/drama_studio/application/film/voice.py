@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 
 from drama_studio.config import load_audio, load_settings
+from drama_studio.paths import resolve_asset
 from drama_studio.domain.voice.profiles import VoiceProfileError, load_library, resolve_voice
 from drama_studio.application.voice.zeroshot import synthesize as zeroshot_synthesize
 from drama_studio.application.film import audio as audio_contract
@@ -141,7 +142,7 @@ def synthesize_narration(
                 raise FilmVoiceError(
                     f"{segment.id}: profile {resolved.profile_id} is {resolved.tts_mode}; "
                     "the VoxCPM2 runtime is zero-shot only")
-            prompt_audio = root / str(resolved.prompt_audio)
+            prompt_audio = resolve_asset(str(resolved.prompt_audio), root)
             prompt_text = str(resolved.prompt_text or "")
             profile_id = resolved.profile_id
             speed = segment.speed if segment.speed != 1.0 else (resolved.speed or 1.0)
@@ -151,7 +152,7 @@ def synthesize_narration(
         else:
             if legacy is None:
                 raise FilmVoiceError(f"{segment.id}: no voice profile and no legacy reference")
-            prompt_audio = root / legacy[0]
+            prompt_audio = resolve_asset(legacy[0], root)
             prompt_text = legacy[1]
             profile_id = None
             speed = segment.speed

@@ -23,6 +23,7 @@ from typing import Any
 import httpx
 
 from drama_studio.config import load_audio, load_settings
+from drama_studio.paths import resolve_asset
 from drama_studio.domain.voice.profiles import ResolvedVoice, VoiceCastFile, VoiceLibrary, VoiceProfileError, cast_sha256, load_library, load_voice_cast, resolve_voice, validate_one_backend
 from drama_studio.domain.voice.pronunciation import Lexicon, build_report, line_layers, load_lexicon
 from drama_studio.domain.voice.recitation import ModeSpec, breath_text, mode_spec, plan_line
@@ -532,7 +533,7 @@ def synthesize_narration(
         prompt_sha256 = default_cast.prompt_sha256
         prompt_text = str(default_cast.prompt_text or "")
         if default_cast.prompt_audio:
-            prompt_path = root / default_cast.prompt_audio
+            prompt_path = resolve_asset(default_cast.prompt_audio, root)
         voice_profiles = tuple(sorted({c.profile_id for c in [default_cast, header_cast, *line_casts]}))
     else:
         chosen_tts_mode = (_normalize_tts_mode(requested_tts_mode)
@@ -541,8 +542,7 @@ def synthesize_narration(
             prompt_text = str(zero_cfg.get("prompt_text") or "").strip()
             if not prompt_text:
                 raise TTSError("zero-shot 模式需要 tts.zero_shot.prompt_text，且必须与参考音逐字一致")
-            prompt_path = Path(str(zero_cfg.get("prompt_audio") or ""))
-            prompt_path = prompt_path if prompt_path.is_absolute() else (root / prompt_path)
+            prompt_path = resolve_asset(str(zero_cfg.get("prompt_audio") or ""), root)
             if not prompt_path.is_file():
                 raise TTSError(f"zero-shot 参考音不存在：{prompt_path}")
             prompt_sha256 = sha256(prompt_path)
@@ -621,7 +621,7 @@ def synthesize_narration(
             if cast.tts_mode != "zero_shot":
                 return None, ""
             assert cast.prompt_audio is not None
-            return root / cast.prompt_audio, str(cast.prompt_text or "")
+            return resolve_asset(cast.prompt_audio, root), str(cast.prompt_text or "")
 
         entries: list[dict[str, Any]] = []
         synth_total = 0.0

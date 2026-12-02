@@ -20,6 +20,7 @@ from typing import Any
 
 from drama_studio.application.voice.audio_assets import AudioAssetError, AudioAssetRegistry, load_registry
 from drama_studio.application.voice.audio_timeline import AudioEvent, AudioTimeline, AudioTrack, TimelineError, load_timeline
+from drama_studio.paths import resolve_asset
 
 
 class MixError(RuntimeError):
@@ -45,8 +46,7 @@ def _rel(path: Path, root: Path) -> str:
 
 def _event_path(event: AudioEvent, root: Path, registry: AudioAssetRegistry | None) -> Path:
     if event.path:
-        path = Path(event.path)
-        path = path if path.is_absolute() else (root / path)
+        path = resolve_asset(event.path, root)
         if not path.is_file():
             raise MixError(f"{event.event_id}: file not found: {path}")
         return path

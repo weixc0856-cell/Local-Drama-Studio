@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from drama_studio.infrastructure.fonts import FontConfigurationError, load_font_config
+from drama_studio.paths import resolve_asset
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "assets/fonts/font_manifest.json"
@@ -14,7 +15,8 @@ def _fonts_installed() -> bool:
     import json
 
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    return all((ROOT / item["file"]).is_file() for font in data["fonts"] for item in font["selected_weights"])
+    return all(resolve_asset(item["file"], ROOT).is_file()
+               for font in data["fonts"] for item in font["selected_weights"])
 
 
 pytestmark = pytest.mark.skipif(
@@ -77,7 +79,7 @@ roles:
 
 
 def test_font_hash_mismatch_fails_loudly(tmp_path: Path) -> None:
-    actual = (Path(__file__).resolve().parents[1] / "assets/fonts/source-han-sans-cn/SourceHanSansCN-Regular.otf").resolve()
+    actual = resolve_asset("assets/fonts/source-han-sans-cn/SourceHanSansCN-Regular.otf", ROOT)
     (tmp_path / "config").mkdir()
     (tmp_path / "assets/fonts").mkdir(parents=True)
     manifest = {

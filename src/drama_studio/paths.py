@@ -105,11 +105,44 @@ def output_dir(*parts: str) -> Path:
 
 
 REPO_PREFIXES = ("assets/", "workflows/", "literary_intelligence/corpus")
+SHARED_ASSET_SUFFIXES = {
+    "audio": {".aac", ".aif", ".aiff", ".flac", ".m4a", ".mp3", ".ogg", ".opus", ".wav", ".wma"},
+    "fonts": {".gz", ".otc", ".otf", ".ttc", ".ttf", ".woff", ".woff2", ".zip"},
+}
+
+
+def is_shared_asset(value: str | Path) -> bool:
+    """Identify audio and font binaries while keeping manifests in the repo."""
+    path = Path(value)
+    parts = tuple(part.lower() for part in path.parts)
+    return (len(parts) >= 3 and parts[0] == "assets"
+            and path.suffix.lower() in SHARED_ASSET_SUFFIXES.get(parts[1], ()))
+
+
+def resolve_asset(value: str | Path, root: Path) -> Path:
+    """Resolve shared binaries externally while preserving explicit fixture roots."""
+    path = Path(value)
+    if path.is_absolute():
+        return path
+    if is_shared_asset(path):
+        resolved = root.resolve()
+        if resolved == repo_root().resolve():
+            return output_location(*path.parts)
+        local = root / path
+        if not local.exists():
+            try:
+                workspace = output_root()
+            except ValueError:
+                return local
+            if resolved.is_relative_to(workspace):
+                return output_location(*path.parts)
+    return root / path
 
 
 def is_repo_path(rel_path: str) -> bool:
     """True when a virtual path points at declared inputs, not generated output."""
-    return str(rel_path).replace("\\", "/").startswith(REPO_PREFIXES)
+    value = str(rel_path).replace("\\", "/")
+    return value.startswith(REPO_PREFIXES) and not is_shared_asset(value)
 
 
 def config_root(root: Path | None = None) -> Path:

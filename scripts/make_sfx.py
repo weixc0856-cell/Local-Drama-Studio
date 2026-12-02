@@ -12,6 +12,7 @@ import hashlib
 import json
 import subprocess
 import wave
+from drama_studio.paths import output_path
 from pathlib import Path
 
 
@@ -73,7 +74,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Rebuild self-generated SFX beds")
     parser.add_argument("--out-dir", default="assets/audio/sfx")
     args = parser.parse_args()
-    print(json.dumps(build(Path(args.out_dir)), ensure_ascii=False, indent=2))
+    print(json.dumps(build(output_path(args.out_dir)), ensure_ascii=False, indent=2))
     return 0
 
 

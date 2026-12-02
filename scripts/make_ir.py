@@ -16,6 +16,7 @@ import json
 import math
 import random
 import wave
+from drama_studio.paths import output_path
 from pathlib import Path
 
 
@@ -78,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--rt60", type=float, default=1.6)
     args = parser.parse_args(argv)
-    print(json.dumps(make_ir(Path(args.out), seconds=args.seconds, seed=args.seed,
+    print(json.dumps(make_ir(output_path(args.out), seconds=args.seconds, seed=args.seed,
                             rt60=args.rt60), ensure_ascii=False, indent=2))
     return 0
 

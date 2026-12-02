@@ -33,8 +33,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-FONT_DIR = REPO_ROOT / "assets" / "fonts"
+from drama_studio.paths import output_location
+
+FONT_DIR = output_location("assets", "fonts")
 
 FONTS = {
     "source_han_serif": {

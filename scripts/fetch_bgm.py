@@ -13,6 +13,7 @@ import hashlib
 import json
 import subprocess
 import wave
+from drama_studio.paths import output_location, output_path
 from pathlib import Path
 
 KEYNATA_FILTER = ("highpass=f=70,equalizer=f=180:t=q:w=1.5:g=-3,"
@@ -83,7 +84,7 @@ def main() -> int:
     args = parser.parse_args()
     tracks = TRACKS if args.set == "keynata" else WARM_TRACKS
     filters = KEYNATA_FILTER if args.set == "keynata" else WARM_FILTER
-    out = Path(args.out_dir or f"assets/audio/bgm/{args.set}")
+    out = output_path(args.out_dir) if args.out_dir else output_location("assets", "audio", "bgm", args.set)
     out.mkdir(parents=True, exist_ok=True)
     results = []
     for name, spec in tracks.items():

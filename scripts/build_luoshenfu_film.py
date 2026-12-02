@@ -9,10 +9,12 @@ import os
 import subprocess
 from pathlib import Path
 
+from drama_studio.paths import artifact_directory, output_location
+
 ROOT = Path(__file__).resolve().parent.parent
-SCENES_DIR = ROOT / "experiments" / "luoshenfu_style_comparison" / "scenes"
-TTS_DIR = ROOT / "experiments" / "luoshenfu_style_comparison" / "tts"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+SCENES_DIR = output_location("experiments", "luoshenfu_style_comparison", "scenes")
+TTS_DIR = output_location("experiments", "luoshenfu_style_comparison", "tts")
+ARTIFACTS_DIR = artifact_directory()
 
 S01_IMG = SCENES_DIR / "S01_luo_river_dusk.png"
 S02_IMG = SCENES_DIR / "S02_scholar_rocks.png"
@@ -21,12 +23,12 @@ S04_IMG = SCENES_DIR / "S04_goddess_portrait.png"
 S05_IMG = SCENES_DIR / "S05_parting_sorrow.png"
 
 VOICE_AUDIO = TTS_DIR / "audition_yunxi.mp3"
-BGM = ROOT / "assets" / "audio" / "bgm" / "commons" / "serenity_guitar.wav"
-WATER = ROOT / "assets" / "audio" / "sfx" / "sfx_water_flow_20s.wav"
-WIND = ROOT / "assets" / "audio" / "sfx" / "sfx_wind_soft_30s.wav"
-CHIME = ROOT / "assets" / "audio" / "sfx" / "sfx_chime_single_6s.wav"
+BGM = output_location("assets", "audio", "bgm", "commons", "serenity_guitar.wav")
+WATER = output_location("assets", "audio", "sfx", "sfx_water_flow_20s.wav")
+WIND = output_location("assets", "audio", "sfx", "sfx_wind_soft_30s.wav")
+CHIME = output_location("assets", "audio", "sfx", "sfx_chime_single_6s.wav")
 
-OUT_MP4 = ROOT / "experiments" / "luoshenfu_style_comparison" / "luoshenfu_prologue_23s.mp4"
+OUT_MP4 = output_location("experiments", "luoshenfu_style_comparison", "luoshenfu_prologue_23s.mp4")
 ART_MP4 = ARTIFACTS_DIR / "luoshenfu_prologue_23s.mp4"
 
 FPS = 24

@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from drama_studio.paths import output_root
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RENDERER = REPO_ROOT / "scripts" / "render_title_card.py"
 MANIFEST = REPO_ROOT / "assets" / "fonts" / "font_manifest.json"
@@ -30,7 +32,7 @@ def test_manifest_records_every_renderer_font():
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     registered = {w["file"] for f in data["fonts"] for w in f["selected_weights"]}
     for spec in list(r.FONTS.values()) + list(r.LATIN_FONTS.values()):
-        rel = spec["path"].relative_to(REPO_ROOT).as_posix()
+        rel = spec["path"].relative_to(output_root()).as_posix()
         assert rel in registered, f"{rel} is used by the renderer but absent from the font manifest"
 
 

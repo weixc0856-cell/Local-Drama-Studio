@@ -35,6 +35,8 @@ from typing import Any
 
 import yaml
 
+from drama_studio.paths import resolve_asset
+
 DEFAULT_IR = "assets/audio/ir/synthetic_hall_0.9s.wav"
 LOUDNORM_JSON = re.compile(r"\{[^{}]*\"input_i\"[^{}]*\}", re.S)
 
@@ -270,9 +272,7 @@ def master(vocal_wav: Path, out_wav: Path, *, root: Path | None = None,
     vocal_wav = Path(vocal_wav)
     if not vocal_wav.is_file():
         raise SoundscapeError(f"干音不存在：{vocal_wav}")
-    ir_path = Path(settings.ir)
-    if not ir_path.is_absolute():
-        ir_path = root / ir_path
+    ir_path = resolve_asset(settings.ir, root)
     if not ir_path.is_file():
         return SoundscapeResult(
             FAIL, None, settings,
@@ -289,8 +289,7 @@ def master(vocal_wav: Path, out_wav: Path, *, root: Path | None = None,
     labels = ["[voice]"]
     index = 2
     if settings.ambience:
-        amb = Path(settings.ambience)
-        amb = amb if amb.is_absolute() else root / amb
+        amb = resolve_asset(settings.ambience, root)
         if amb.is_file():
             inputs += ["-stream_loop", "-1", "-i", str(amb)]
             graph.append(
@@ -299,8 +298,7 @@ def master(vocal_wav: Path, out_wav: Path, *, root: Path | None = None,
             index += 1
             labels.append("[amb]")
     if settings.bgm:
-        track = Path(settings.bgm)
-        track = track if track.is_absolute() else root / track
+        track = resolve_asset(settings.bgm, root)
         if track.is_file():
             inputs += ["-stream_loop", "-1", "-i", str(track)]
             graph.append(f"[{index}:a]volume={settings.bgm_db}dB[bgm]")
