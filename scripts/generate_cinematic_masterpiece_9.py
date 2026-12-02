@@ -13,10 +13,12 @@ import shutil
 import urllib.request
 from PIL import Image
 
+from drama_studio.paths import artifact_directory, output_location
+
 BASE_URL = "http://127.0.0.1:8188"
 WORKFLOW_TEMPLATE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora_t2i_api.json")
-OUTPUT_DIR = str(Path(os.environ.get("DRAMA_OUTPUT_ROOT", Path(__file__).resolve().parent.parent / "studio_data")) / "experiments" / "cinematic_masterpiece_9\output")
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+OUTPUT_DIR = str(output_location("experiments", "cinematic_masterpiece_9", "output"))
+ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 PLACEHOLDER = re.compile(r"^\{\{(\w+)\}\}$")
@@ -39,14 +41,14 @@ SCENES = [
     {
         "id": "01_wo_shuang_hui_mou",
         "title": "握霜回眸 · 幽林斜阳",
-        "pre_existing": str(Path(os.environ.get("DRAMA_OUTPUT_ROOT", Path(__file__).resolve().parent.parent / "studio_data")) / "experiments" / "aloof_winter_9\output\03_wo_shuang_hui_mou.png"),
+        "pre_existing": str(output_location("experiments", "aloof_winter_9", "output", "03_wo_shuang_hui_mou.png")),
         "seed": 20261102,
         "prompt": "girlslikeflux_jjy, medium close-up cinematic portrait, 3/4 over-the-shoulder angle of an exquisite young Chinese woman turning back in a winter forest (中近景回眸、过肩光影、灵动有神). Delicate slender fingers softly tucking the thick cream-white cashmere woolen scarf closer to her neck. Soft wispy air bangs and cheek-framing flyaway hair blowing gently in the winter breeze. Clear dark almond eyes looking back with piercing intelligence and quiet aloof calm, brilliant direct sunlight catchlights reflecting in her pupils. Natural sheer peach lips in relaxed repose. Dark evergreen pine trees blurred softly in deep out-of-focus bokeh background, golden winter rim lighting, 85mm f/1.4, authentic film grain."
     },
     {
         "id": "02_xian_yang_fu_mian",
         "title": "斜阳拂面 · 细雪微温",
-        "pre_existing": str(Path(os.environ.get("DRAMA_OUTPUT_ROOT", Path(__file__).resolve().parent.parent / "studio_data")) / "experiments" / "winter_aloof_test\output\winter_aloof_02_00001_.png"),
+        "pre_existing": str(output_location("experiments", "winter_aloof_test", "output", "winter_aloof_02_00001_.png")),
         "seed": 20261120,
         "prompt": "girlslikeflux_jjy, breathtaking cinematic 35mm film photograph of an exquisite young Chinese woman with effortless natural beauty and quiet aloof grace (纯正东方骨相、小清新伪素颜、清冷疏离、毫无假感与死感). Quintessential delicate East Asian facial features, smooth flat brow bone with zero deep eye sockets, delicate petite nose with soft refined tip, small slender V-line oval face with a dainty pointed chin and smooth jawline. Soft wispy air bangs and delicate face-framing tendrils casually draping across her forehead and temples, windblown fine flyaways dancing across cheek and eyes. Clear luminous dark brown almond eyes with crisp direct winter sunlight catchlights reflecting in her pupils, pure soulful gaze, quiet aloof composure yet breathing with vivid life. Tender naturally relaxed lips softly parted by a millimeter (透气微张), subtle sheer peach hydration, completely natural lip lines, no smile, no sadness, peaceful living presence. Thick cozy cream-white fluffy cashmere knit scarf wrapped around neck and chin, off-white wool sweater. Golden winter sunlight slicing at a 45-degree angle creating warm rim lights and soft cinematic depth, authentic 35mm film grain, 85mm portrait, masterpiece."
     },

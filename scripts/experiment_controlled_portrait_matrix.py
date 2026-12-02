@@ -25,11 +25,13 @@ import urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from drama_studio.paths import artifact_directory, output_location
+
 BASE_URL = "http://127.0.0.1:8188"
 WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora_t2i_api.json")
 ROOT = Path(__file__).resolve().parent.parent
-EXP_DIR = ROOT / "experiments" / "portrait_quality_ab_test"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+EXP_DIR = output_location("experiments", "portrait_quality_ab_test")
+ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 PLACEHOLDER = re.compile(r"^\{\{(\w+)\}\}$")

@@ -24,7 +24,6 @@ Usage:
 
 import argparse
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -47,45 +46,30 @@ from drama_studio.application.operations.cli_task import (
     submit_async_cli,
 )
 
-# Root directory of this repository
-REPO_ROOT = Path(__file__).resolve().parent.parent
+from drama_studio.paths import comfy_directories, output_location, output_root, repo_root
 
-# Load local path configuration
-def load_paths_config() -> dict:
-    env_root = os.environ.get("DRAMA_OUTPUT_ROOT")
-    if env_root:
-        return {"output_root": env_root}
-    cfg_file = REPO_ROOT / "config" / "local-paths.yaml"
-    if not cfg_file.exists():
-        cfg_file = REPO_ROOT / "config" / "local-paths.example.yaml"
-    if cfg_file.exists():
-        try:
-            import yaml
-            with open(cfg_file, "r", encoding="utf-8") as f:
-                data = yaml.safe_load(f) or {}
-                if data.get("output_root"):
-                    return data
-        except Exception as e:
-            print(f"[Warn] Failed to parse {cfg_file}: {e}")
-    return {"output_root": str(REPO_ROOT / "studio_data")}
+REPO_ROOT = repo_root()
+OUTPUT_ROOT = output_root()
+PROJECTS_DIR = output_location("projects")
+BUILD_DIR = output_location("build")
+DELIVER_DIR = output_location("deliver")
 
-PATHS_CFG = load_paths_config()
-OUTPUT_ROOT = Path(PATHS_CFG.get("output_root", os.environ.get("DRAMA_OUTPUT_ROOT", str(REPO_ROOT / "studio_data"))))
 
-PROJECTS_DIR = OUTPUT_ROOT / "projects"
-BUILD_DIR = OUTPUT_ROOT / "build"
-DELIVER_DIR = OUTPUT_ROOT / "deliver"
+def load_comfy_url() -> str:
+    config = REPO_ROOT / "config" / "local-paths.yaml"
+    if config.is_file():
+        import yaml
 
-# Ensure core output layout exists
-for p in (PROJECTS_DIR, BUILD_DIR, DELIVER_DIR):
-    try:
-        p.mkdir(parents=True, exist_ok=True)
-    except Exception:
-        pass
+        with config.open(encoding="utf-8") as handle:
+            data = yaml.safe_load(handle) or {}
+        return data.get("endpoints", {}).get("comfyui", "http://127.0.0.1:8188")
+    return "http://127.0.0.1:8188"
 
-COMFY_URL = PATHS_CFG.get("endpoints", {}).get("comfyui", "http://127.0.0.1:8188")
-COMFY_INPUT = REPO_ROOT / "runtime" / "ComfyUI" / "input"
-COMFY_OUTPUT = REPO_ROOT / "runtime" / "ComfyUI" / "output"
+
+COMFY_URL = load_comfy_url()
+COMFY_DIRS = comfy_directories()
+COMFY_INPUT = COMFY_DIRS["input"]
+COMFY_OUTPUT = COMFY_DIRS["output"]
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -634,7 +618,7 @@ def _run_video_production(args, task_id: Optional[str] = None):
     bgm_file = args.bgm
     if not bgm_file:
         # Default to benchmarked ambient soundtrack if available
-        default_bgm = REPO_ROOT / "outputs" / "audio_benchmark" / "case01_drama_tokyo_rain_ambient.wav"
+        default_bgm = output_location("outputs", "audio_benchmark", "case01_drama_tokyo_rain_ambient.wav")
         if default_bgm.exists():
             bgm_file = str(default_bgm)
 

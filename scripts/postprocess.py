@@ -13,6 +13,8 @@ import argparse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
+from drama_studio.paths import output_location
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -70,7 +72,7 @@ def build_four_grid_board(
     if len(image_paths) < 4:
         raise ValueError(f"4-Grid requires at least 4 images, got {len(image_paths)}")
 
-    output_path = output_path or (ROOT / "outputs" / "social_web" / "showcase_4grid.jpg")
+    output_path = output_path or (output_location("outputs", "social_web", "showcase_4grid.jpg"))
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     images = [Image.open(p).convert("RGB") for p in image_paths[:4]]
@@ -146,9 +148,9 @@ def process_pipeline_outputs(raw_dir: Path, clean_dir: Path, web_dir: Path):
 
 def main():
     parser = argparse.ArgumentParser(description="Image Post-Processing Suite")
-    parser.add_argument("--raw-dir", type=str, default=str(ROOT / "outputs" / "raw"), help="Raw inputs")
-    parser.add_argument("--clean-dir", type=str, default=str(ROOT / "outputs" / "raw_4k"), help="Patreon clean outputs")
-    parser.add_argument("--web-dir", type=str, default=str(ROOT / "outputs" / "social_web"), help="Social web outputs")
+    parser.add_argument("--raw-dir", type=str, default=str(output_location("outputs", "raw")), help="Raw inputs")
+    parser.add_argument("--clean-dir", type=str, default=str(output_location("outputs", "raw_4k")), help="Patreon clean outputs")
+    parser.add_argument("--web-dir", type=str, default=str(output_location("outputs", "social_web")), help="Social web outputs")
     parser.add_argument("--build-grid", action="store_true", help="Build 4-grid board from first 4 web images")
 
     args = parser.parse_args()

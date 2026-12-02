@@ -30,9 +30,10 @@ def repo_root() -> Path:
 
 def output_root() -> Path:
     """The one place generated artifacts live. Never inside the repo."""
+    checkout = repo_root().resolve()
     raw = os.environ.get("DRAMA_OUTPUT_ROOT")
     if not raw:
-        local_cfg = repo_root() / "config" / "local-paths.yaml"
+        local_cfg = checkout / "config" / "local-paths.yaml"
         if local_cfg.exists():
             try:
                 import yaml
@@ -44,13 +45,61 @@ def output_root() -> Path:
                 pass
     root = Path(raw).expanduser() if raw else DEFAULT_OUTPUT_ROOT
     if not root.is_absolute():
-        root = repo_root() / root
-    return root.resolve()
+        root = checkout / root
+    root = root.resolve()
+    if root.is_relative_to(checkout):
+        raise ValueError(
+            f"Output root must be outside the checkout: {root}. "
+            "Set DRAMA_OUTPUT_ROOT or configure config/local-paths.yaml."
+        )
+    return root
 
+
+def output_location(*parts: str) -> Path:
+    """Resolve a generated location without creating it."""
+    root = output_root()
+    path = root.joinpath(*parts).resolve()
+    if not path.is_relative_to(root) or path.is_relative_to(repo_root().resolve()):
+        raise ValueError(f"Output path must stay under the external output root: {path}")
+    return path
+
+
+def artifact_directory() -> Path:
+    """Resolve legacy export settings within the configured output root."""
+    configured = os.environ.get("DRAMA_ARTIFACTS_DIR")
+    if not configured:
+        return output_location("artifacts")
+    path = Path(configured).expanduser()
+    if not path.is_absolute():
+        path = repo_root() / path
+    return output_location(str(path))
+
+
+def comfy_directories() -> dict[str, Path]:
+    """Resolve the directories shared by the ComfyUI server and clients."""
+    return {
+        name: output_location("comfyui", name)
+        for name in ("input", "output", "temp", "user", "previews")
+    }
+
+
+def comfy_directory_args() -> list[str]:
+    dirs = comfy_directories()
+    # ComfyUI appends "temp" to the supplied --temp-directory.
+    temp_base = output_location("comfyui")
+    if dirs["temp"] != temp_base / "temp":
+        raise ValueError("ComfyUI temp must be a real directory below its data root")
+    return [
+        "--input-directory", str(dirs["input"]),
+        "--output-directory", str(dirs["output"]),
+        "--temp-directory", str(temp_base),
+        "--user-directory", str(dirs["user"]),
+        "--previews-directory", str(dirs["previews"]),
+    ]
 
 
 def output_dir(*parts: str) -> Path:
-    path = output_root().joinpath(*parts)
+    path = output_location(*parts)
     path.mkdir(parents=True, exist_ok=True)
     return path
 

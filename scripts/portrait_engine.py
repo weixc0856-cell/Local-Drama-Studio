@@ -13,11 +13,13 @@ import urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
+from drama_studio.paths import artifact_directory
+
 BASE_URL = "http://127.0.0.1:8188"
 ROOT = Path(__file__).resolve().parent.parent
 WF_LORA = ROOT / "workflows" / "flux3_lora_t2i_api.json"
 WF_BASE = ROOT / "workflows" / "flux3_t2i_api.json"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+ARTIFACTS_DIR = artifact_directory()
 
 TARGET_2K_W = 1152
 TARGET_2K_H = 2048

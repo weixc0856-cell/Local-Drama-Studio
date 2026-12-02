@@ -16,13 +16,15 @@ import time
 import re
 from pathlib import Path
 
+from drama_studio.paths import output_location
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from scripts.generator import run_generation
 from scripts.postprocess import build_four_grid_board, export_clean_raw, export_social_web
 
-OUTPUT_DIR = ROOT / "outputs" / "dual_engine_beauties"
+OUTPUT_DIR = output_location("outputs", "dual_engine_beauties")
 RAW_DIR = OUTPUT_DIR / "raw"
 CLEAN_DIR = OUTPUT_DIR / "clean_raw"
 WEB_DIR = OUTPUT_DIR / "social_web"

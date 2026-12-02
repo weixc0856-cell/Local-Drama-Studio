@@ -28,13 +28,15 @@ import urllib.request
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
+from drama_studio.paths import artifact_directory, output_location
+
 BASE_URL = "http://127.0.0.1:8188"
 WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora_t2i_api.json")
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = ROOT / "experiments" / "global_beauties_day12"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+OUTPUT_DIR = output_location("experiments", "global_beauties_day12")
+ARTIFACTS_DIR = artifact_directory()
 
 TARGET_W = 1152
 TARGET_H = 2048
@@ -396,7 +398,7 @@ Which cinematic world captivated your imagination the most? Let me know in the c
     print(f"Generated PATREON_POST.md at: {patreon_file}", flush=True)
 
 def update_master_index():
-    index_file = ROOT / "experiments" / "PATREON_SERIES_INDEX.md"
+    index_file = output_location("experiments", "PATREON_SERIES_INDEX.md")
     if not index_file.exists():
         return
     with open(index_file, "r", encoding="utf-8") as f:

@@ -8,8 +8,10 @@ import os
 import asyncio
 import edge_tts
 
-OUTPUT_DIR = str(Path(os.environ.get("DRAMA_OUTPUT_ROOT", Path(__file__).resolve().parent.parent / "studio_data")) / "experiments" / "luoshenfu_style_comparison\tts")
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+from drama_studio.paths import artifact_directory, output_location
+
+OUTPUT_DIR = str(output_location("experiments", "luoshenfu_style_comparison", "tts"))
+ARTIFACTS_DIR = artifact_directory()
 
 SAMPLE_TEXT = (
     "黄昏日暮，洛水苍茫。"

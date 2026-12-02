@@ -8,10 +8,12 @@ import asyncio
 import edge_tts
 from pathlib import Path
 
+from drama_studio.paths import artifact_directory, output_location
+
 ROOT = Path(__file__).resolve().parent.parent
-EP1_DIR = ROOT / "experiments" / "luoshenfu_true_ep01"
+EP1_DIR = output_location("experiments", "luoshenfu_true_ep01")
 TTS_DIR = EP1_DIR / "tts"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+ARTIFACTS_DIR = artifact_directory()
 
 os.makedirs(TTS_DIR, exist_ok=True)
 os.makedirs(ARTIFACTS_DIR, exist_ok=True)

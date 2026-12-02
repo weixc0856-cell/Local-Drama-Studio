@@ -405,7 +405,9 @@ def summarize(checks: list[Check]) -> dict[str, Any]:
 
 def write_report(settings: Settings, checks: list[Check], target: Path | None = None) -> Path:
     now = datetime.now()
-    target = target or settings.paths.logs_root / f"doctor-{now:%Y%m%d-%H%M%S}.json"
+    from drama_studio.paths import output_location
+
+    target = target or output_location("logs") / f"doctor-{now:%Y%m%d-%H%M%S}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "generated_at": now.isoformat(timespec="seconds"),

@@ -17,12 +17,14 @@ import argparse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from drama_studio.paths import output_root
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from src.produce import produce_z_image_turbo
 
-OUTPUT_ROOT = Path(os.environ.get("DRAMA_OUTPUT_ROOT", str(REPO_ROOT / "studio_data")))
+OUTPUT_ROOT = output_root()
 WINDIR = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 
 FONT_ZH_BOLD = str(WINDIR / "msyhbd.ttc")

@@ -13,11 +13,13 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from drama_studio.paths import output_location
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import test_image_2k_4k as probe  # noqa: E402
 
-RUN = REPO_ROOT / "studio_data/experiments/upscale_2k_sweep/20261121_144317"
+RUN = output_location("experiments", "upscale_2k_sweep", "20261121_144317")
 TAGS = ["street_9x16", "luxury_1x1"]
 TILE_W = 420
 TILE = 300

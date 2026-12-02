@@ -26,11 +26,13 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
+from drama_studio.paths import output_location
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 import produce  # noqa: E402
 
-ANCHOR = REPO_ROOT / "studio_data" / "deliver" / "douyin_remaster_z_image" / "01_shanghai_autumn_candid.png"
+ANCHOR = output_location("deliver", "douyin_remaster_z_image", "01_shanghai_autumn_candid.png")
 SEED = 20268101
 UPSCALER = "RealESRGAN_x4plus.safetensors"
 FOCUS = (0.50, 0.28)

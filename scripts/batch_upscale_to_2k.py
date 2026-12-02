@@ -14,23 +14,25 @@ import shutil
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageEnhance
 
+from drama_studio.paths import artifact_directory, output_location
+
 ROOT = Path(__file__).resolve().parent.parent
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+ARTIFACTS_DIR = artifact_directory()
 
 TARGET_W = 1152
 TARGET_H = 2048
 
 FOLDERS = [
-    ROOT / "experiments" / "global_beauties",
-    ROOT / "experiments" / "global_beauties_day02",
-    ROOT / "experiments" / "global_beauties_day03",
-    ROOT / "experiments" / "global_beauties_day04",
-    ROOT / "experiments" / "global_beauties_day05",
-    ROOT / "experiments" / "global_beauties_day06",
-    ROOT / "experiments" / "global_beauties_day07",
-    ROOT / "experiments" / "global_beauties_day08",
-    ROOT / "experiments" / "supermodel_vs_special01",
-    ROOT / "experiments" / "supermodel_vs_special02",
+    output_location("experiments", "global_beauties"),
+    output_location("experiments", "global_beauties_day02"),
+    output_location("experiments", "global_beauties_day03"),
+    output_location("experiments", "global_beauties_day04"),
+    output_location("experiments", "global_beauties_day05"),
+    output_location("experiments", "global_beauties_day06"),
+    output_location("experiments", "global_beauties_day07"),
+    output_location("experiments", "global_beauties_day08"),
+    output_location("experiments", "supermodel_vs_special01"),
+    output_location("experiments", "supermodel_vs_special02"),
 ]
 
 def upscale_image(src_path, dst_path, art_path):
@@ -75,7 +77,7 @@ def update_patreon_posts():
         print(f"Updated {post_file.parent.name}/PATREON_POST.md with 2K specs.")
 
 def update_index():
-    index_file = ROOT / "experiments" / "PATREON_SERIES_INDEX.md"
+    index_file = output_location("experiments", "PATREON_SERIES_INDEX.md")
     if not index_file.exists():
         return
     with open(index_file, "r", encoding="utf-8") as f:

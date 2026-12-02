@@ -75,6 +75,8 @@ def test_two_wan_runs_isolate_inputs_frames_and_exports(tmp_path, monkeypatch):
     anchors = [tmp_path / "red.png", tmp_path / "blue.png"]
     for path in anchors:
         Image.new("RGB", (10, 10), path.stem).save(path)
+    soundtrack = tmp_path / "music.wav"
+    soundtrack.write_bytes(b"audio fixture for mocked FFmpeg")
     workflows, encodes = [], []
 
     def submit(workflow, **kwargs):
@@ -92,7 +94,7 @@ def test_two_wan_runs_isolate_inputs_frames_and_exports(tmp_path, monkeypatch):
     for index in range(2):
         produce._run_video_production(SimpleNamespace(
             project="same", image=str(anchors[index]), end_image=str(anchors[1-index]),
-            aspect="9:16", prompt="test", bgm=None,
+            aspect="9:16", prompt="test", bgm=str(soundtrack),
         ))
 
     for color, workflow in zip(("red", "blue"), workflows):
@@ -101,7 +103,13 @@ def test_two_wan_runs_isolate_inputs_frames_and_exports(tmp_path, monkeypatch):
             assert image.getpixel((0, 0)) == ((255, 0, 0) if color == "red" else (0, 0, 255))
     raw = [argv for argv in encodes if "-framerate" in argv]
     assert len({argv[argv.index("-i") + 1] for argv in raw}) == 2
-    assert len(list(produce.DELIVER_DIR.glob("same/*/*.mp4"))) == 2
+    outputs = list(produce.DELIVER_DIR.glob("same/*/*.mp4"))
+    jobs = {path.parent for path in outputs}
+    assert len(jobs) == 2
+    for job in jobs:
+        assert {path.name for path in outputs if path.parent == job} == {
+            "same_32fps_2k.mp4", "same_audiovisual_master.mp4",
+        }
 
 
 @pytest.mark.parametrize("change", ["positive_prompt", "negative_prompt", "seed", "model", "workflow_version"])

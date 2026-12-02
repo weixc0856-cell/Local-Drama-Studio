@@ -33,13 +33,15 @@ import time
 import urllib.request
 from pathlib import Path
 
+from drama_studio.paths import output_location
+
 REPO = Path(__file__).resolve().parent.parent
 PY = REPO / ".venv" / "Scripts" / "python.exe"
 COMFY = "http://127.0.0.1:8188"
 QUEUE_MARKER = "run_style_queue.py"
 SMOKE_STYLES = ("cream_style,cyanotype,taohuawu_nianhua,xianxia_character_art,"
                 "archviz_blue_hour,xiangyun_pattern,shuimo_animation")
-EXPERIMENTS = REPO / "studio_data" / "experiments" / "image_styles"
+EXPERIMENTS = output_location("experiments", "image_styles")
 
 
 def log(msg: str, fh) -> None:

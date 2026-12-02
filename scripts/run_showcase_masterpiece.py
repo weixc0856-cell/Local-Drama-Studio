@@ -13,12 +13,14 @@ import urllib.request
 from pathlib import Path
 from PIL import Image
 
+from drama_studio.paths import artifact_directory, output_location
+
 BASE_URL = "http://127.0.0.1:8188"
 WF_SINGLE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = ROOT / "experiments" / "absolute_masterpiece"
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+OUTPUT_DIR = output_location("experiments", "absolute_masterpiece")
+ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 PLACEHOLDER = re.compile(r"^\{\{(\w+)\}\}$")
@@ -60,8 +62,8 @@ def main():
     os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 
     # 1. Reuse two proven legendary champion images
-    pic1_src = ROOT / "experiments" / "cinematic_masterpiece_9" / "output" / "01_wo_shuang_hui_mou.png"
-    pic2_src = ROOT / "experiments" / "dunhuang_feitian" / "output" / "dunhuang_feitian_01_00001_.png"
+    pic1_src = output_location("experiments", "cinematic_masterpiece_9", "output", "01_wo_shuang_hui_mou.png")
+    pic2_src = output_location("experiments", "dunhuang_feitian", "output", "dunhuang_feitian_01_00001_.png")
     
     pic1_dst = ARTIFACTS_DIR / "champion_01_wo_shuang_hui_mou.png"
     pic2_dst = ARTIFACTS_DIR / "champion_02_dunhuang_feitian.png"

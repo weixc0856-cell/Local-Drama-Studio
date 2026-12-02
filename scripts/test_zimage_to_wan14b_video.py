@@ -24,11 +24,13 @@ import urllib.request
 from pathlib import Path
 from PIL import Image
 
+from drama_studio.paths import comfy_directories, output_location
+
 ROOT = Path(__file__).resolve().parent.parent
-COMFY_DIR = ROOT / "runtime" / "ComfyUI"
-COMFY_INPUT = COMFY_DIR / "input"
-COMFY_OUTPUT = COMFY_DIR / "output"
-TEST_OUT = Path(os.environ.get("DRAMA_OUTPUT_ROOT", str(ROOT / "studio_data"))) / "deliver" / "wan22_14b_test"
+COMFY_DIRS = comfy_directories()
+COMFY_INPUT = COMFY_DIRS["input"]
+COMFY_OUTPUT = COMFY_DIRS["output"]
+TEST_OUT = output_location("deliver", "wan22_14b_test")
 WORKFLOW_TEMPLATE = ROOT / "workflows" / "wan22_14b_i2v_api.json"
 COMFY_URL = "http://127.0.0.1:8188"
 
@@ -39,7 +41,7 @@ def prepare_anchor_images():
     TEST_OUT.mkdir(parents=True, exist_ok=True)
 
     # 1. 9:16 Anchor (Rainy night taxi window portrait)
-    p_9x16 = ROOT / "outputs" / "character_consistency_benchmark" / "raw" / "z_image_turbo_20263103_z_image_turbo_20263103_00001_.png"
+    p_9x16 = output_location("outputs", "character_consistency_benchmark", "raw", "z_image_turbo_20263103_z_image_turbo_20263103_00001_.png")
     anchor_9x16_dst = COMFY_INPUT / "anchor_9x16_tokyo_rain.png"
     if p_9x16.exists():
         img = Image.open(p_9x16)
@@ -51,7 +53,7 @@ def prepare_anchor_images():
         print(f"[Anchor] Warning: {p_9x16} not found")
 
     # 2. 16:9 Anchor (Shanghai late autumn golden street portrait)
-    p_16x9 = ROOT / "outputs" / "aspect_ratio_benchmark" / "raw" / "z_image_turbo_20266101_z_image_turbo_20266101_00001_.png"
+    p_16x9 = output_location("outputs", "aspect_ratio_benchmark", "raw", "z_image_turbo_20266101_z_image_turbo_20266101_00001_.png")
     anchor_16x9_dst = COMFY_INPUT / "anchor_16x9_autumn_street.png"
     if p_16x9.exists():
         img = Image.open(p_16x9)

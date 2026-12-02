@@ -21,7 +21,8 @@ if (-not $AiHome -or -not $ModelsRoot) { throw 'Set DRAMA_AI_HOME and DRAMA_MODE
 $ServerExe = Join-Path $AiHome 'bin-sycl\llama-server.exe'
 $ModelPath = Join-Path $ModelsRoot 'Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf'
 $Alias = 'Qwen3-30B-A3B-Instruct-2507'
-$LogDir = Join-Path $ProjectRoot 'logs'
+. (Join-Path $PSScriptRoot 'runtime_paths.ps1')
+$LogDir = (Get-DramaRuntimePaths $ProjectRoot).logs
 $PidFile = Join-Path $LogDir 'llm-8080.pid'
 $OutLog = Join-Path $LogDir 'llm-8080.out.log'
 $ErrLog = Join-Path $LogDir 'llm-8080.err.log'

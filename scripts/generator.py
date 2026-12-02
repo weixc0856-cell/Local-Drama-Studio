@@ -17,6 +17,8 @@ import urllib.error
 from pathlib import Path
 import yaml
 
+from drama_studio.paths import output_location
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "pipelines.yaml"
 BASE_URL = os.environ.get("COMFYUI_URL", "http://127.0.0.1:8188")
@@ -180,7 +182,7 @@ def run_generation(
             wf_template = json.load(f)
 
     if output_dir is None:
-        output_dir = ROOT / "outputs" / "raw"
+        output_dir = output_location("outputs", "raw")
     output_dir.mkdir(parents=True, exist_ok=True)
 
     generated_files = []
@@ -249,7 +251,7 @@ def main():
         "height": args.height,
     }
 
-    out_dir = Path(args.outdir) if args.outdir else ROOT / "outputs" / "raw"
+    out_dir = Path(args.outdir) if args.outdir else output_location("outputs", "raw")
     run_generation(
         engine=args.engine,
         prompt=prompt_text,

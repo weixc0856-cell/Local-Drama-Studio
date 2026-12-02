@@ -23,12 +23,12 @@ from datetime import datetime
 from pathlib import Path
 
 from drama_studio.infrastructure.locks import FileLock, LockHeld
-from drama_studio.paths import output_root
+from drama_studio.paths import comfy_directories, output_location, output_root
 
 ROOT = Path(__file__).resolve().parents[1]
 
 PROBE = ROOT / "scripts" / "r0_comfy_probe.py"
-COMFY_INPUT = ROOT / "runtime" / "ComfyUI" / "input"
+COMFY_INPUT = comfy_directories()["input"]
 MAX_ATTEMPTS = 3  # initial try + 2 retries
 
 
@@ -239,7 +239,7 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="ignore existing success metadata")
     parser.add_argument("--timeout", type=int, default=1800, help="per-job timeout in seconds")
     args = parser.parse_args()
-    lock_path = ROOT / "logs" / "locks" / "gpu-comfy.lock"
+    lock_path = output_location("logs", "locks", "gpu-comfy.lock")
     try:
         with FileLock(lock_path, name="r1_batch"):
             return _run(args)

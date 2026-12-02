@@ -4,7 +4,9 @@ param([int]$Port = 8188)
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-$PidFile = Join-Path $Root "logs\comfyui.pid"
+. (Join-Path $PSScriptRoot "runtime_paths.ps1")
+$Paths = Get-DramaRuntimePaths $Root
+$PidFile = Join-Path $Paths.comfy_logs "comfyui-$Port.pid"
 
 # On Windows the venv python.exe is a launcher: it starts the base interpreter
 # as a child. The PID we record may therefore not be the process listening on

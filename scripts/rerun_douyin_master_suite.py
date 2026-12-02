@@ -13,12 +13,14 @@ import time
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from drama_studio.paths import output_root
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from src.produce import produce_z_image_turbo
 
-OUTPUT_ROOT = Path(os.environ.get("DRAMA_OUTPUT_ROOT", str(REPO_ROOT / "studio_data")))
+OUTPUT_ROOT = output_root()
 DELIVER_DIR = OUTPUT_ROOT / "deliver" / "douyin_remaster_z_image"
 DELIVER_DIR.mkdir(parents=True, exist_ok=True)
 

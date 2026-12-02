@@ -17,15 +17,17 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from drama_studio.paths import output_location
+
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_ROOT = Path(os.environ.get("DRAMA_OUTPUT_ROOT", str(ROOT / "studio_data"))) / "projects"
+OUTPUT_ROOT = output_location("projects")
 PROJ_DIR = OUTPUT_ROOT / "luoshenfu_gongbi"
 
-SRC_EXP = ROOT / "experiments" / "luoshenfu_style_1_gongbi"
+SRC_EXP = output_location("experiments", "luoshenfu_style_1_gongbi")
 SRC_SCENES = SRC_EXP / "scenes"
 SRC_MP4 = SRC_EXP / "luoshenfu_gongbi_23s.mp4"
-SRC_TTS = ROOT / "experiments" / "luoshenfu_style_comparison" / "tts" / "audition_yunxi.mp3"
-SRC_SRT = ROOT / "experiments" / "luoshenfu_style_comparison" / "scenes" / "subtitles.srt"
+SRC_TTS = output_location("experiments", "luoshenfu_style_comparison", "tts", "audition_yunxi.mp3")
+SRC_SRT = output_location("experiments", "luoshenfu_style_comparison", "scenes", "subtitles.srt")
 
 def setup_project():
     os.makedirs(PROJ_DIR / "renders", exist_ok=True)

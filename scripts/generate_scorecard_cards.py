@@ -3,13 +3,15 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from drama_studio.paths import output_location
+
 WINDIR = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 FONT_ZH_BOLD = str(WINDIR / "msyhbd.ttc")
 FONT_ZH_REG = str(WINDIR / "msyh.ttc")
 FONT_EN_BOLD = str(WINDIR / "arialbd.ttf")
 FONT_EN_REG = str(WINDIR / "arial.ttf")
 
-OUT_DIR = Path(os.environ.get("DRAMA_OUTPUT_ROOT", "./studio_data")) / "outputs" / "benchmark_summary_cards"
+OUT_DIR = output_location("outputs", "benchmark_summary_cards")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def draw_rounded_rect(draw, bbox, radius, fill, outline=None, width=1):

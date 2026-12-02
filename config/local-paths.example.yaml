@@ -1,8 +1,9 @@
 # Local Drama Studio - Path Decoupling Configuration Example
 # Copy this file to config/local-paths.yaml and configure for your local environment.
 
-# Base output root for content production (outside git tracking, e.g. ./studio_data or /path/to/DramaStudio)
-output_root: "./studio_data"
+# Physical output root outside the checkout. Relative paths are based on the checkout.
+# A studio_data directory junction also works when its target is outside the checkout.
+output_root: "../DramaStudio"
 
 # Standard subdirectories inside output_root
 subdirs:

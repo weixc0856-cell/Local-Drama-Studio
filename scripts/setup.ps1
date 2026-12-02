@@ -26,9 +26,7 @@ uv sync --python 3.12
 if ($LASTEXITCODE -ne 0) { throw "uv sync failed" }
 
 Write-Host "[2/4] Prepare directories"
-foreach ($d in @("logs", "projects", "workflows", "runtime")) {
-    New-Item -ItemType Directory -Force -Path (Join-Path $Root $d) | Out-Null
-}
+New-Item -ItemType Directory -Force -Path (Join-Path $Root "runtime") | Out-Null
 
 if (-not $WithComfyUI) {
     if ($WithControlNetAux) { throw "Use -WithControlNetAux with -WithComfyUI" }

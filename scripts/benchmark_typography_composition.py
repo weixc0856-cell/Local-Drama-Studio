@@ -14,6 +14,8 @@ import time
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from drama_studio.paths import output_location
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -21,7 +23,7 @@ from scripts.generator import run_generation
 from scripts.postprocess import export_clean_raw, export_social_web
 from scripts.benchmark_model_comparison import create_side_by_side_board
 
-BENCHMARK_DIR = ROOT / "outputs" / "typography_benchmark"
+BENCHMARK_DIR = output_location("outputs", "typography_benchmark")
 RAW_DIR = BENCHMARK_DIR / "raw"
 CLEAN_DIR = BENCHMARK_DIR / "clean_raw"
 BOARDS_DIR = BENCHMARK_DIR / "comparison_boards"

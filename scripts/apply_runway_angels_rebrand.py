@@ -14,8 +14,10 @@ import shutil
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from drama_studio.paths import artifact_directory, output_location
+
 ROOT = Path(__file__).resolve().parent.parent
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+ARTIFACTS_DIR = artifact_directory()
 
 def get_fonts():
     font_bold = None
@@ -83,7 +85,7 @@ def assemble_board(image_paths, board_title, board_sub, labels, output_path, art
     print(f"Saved: {output_path}")
 
 def rebrand_issue01():
-    dir_01 = ROOT / "experiments" / "supermodel_vs_special01"
+    dir_01 = output_location("experiments", "supermodel_vs_special01")
     if not dir_01.exists():
         return
     
@@ -212,7 +214,7 @@ Which supermodel archetype commands your attention the most? Let me know in the 
     print("Rebranded Issue 01 PATREON_POST.md successfully!")
 
 def rebrand_issue02():
-    dir_02 = ROOT / "experiments" / "supermodel_vs_special02"
+    dir_02 = output_location("experiments", "supermodel_vs_special02")
     if not dir_02.exists():
         return
     
@@ -344,7 +346,7 @@ Which wing concept captured your heart the most? Let me know in the comments bel
     return True
 
 def update_index():
-    index_file = ROOT / "experiments" / "PATREON_SERIES_INDEX.md"
+    index_file = output_location("experiments", "PATREON_SERIES_INDEX.md")
     if not index_file.exists():
         return
     with open(index_file, "r", encoding="utf-8") as f:

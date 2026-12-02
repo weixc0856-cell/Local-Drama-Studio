@@ -19,6 +19,8 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 
+from drama_studio.paths import comfy_directory_args, logs_root, output_dir, output_location
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -91,12 +93,13 @@ def ensure_comfyui_running() -> bool:
         return False
 
     cmd = [
-        str(COMFY_PY), "main.py",
+        str(COMFY_PY), "-B", "main.py",
         "--listen", "127.0.0.1",
         "--port", "8188",
         "--disable-auto-launch"
-    ]
-    log_dir = ROOT / "logs"
+    ] + comfy_directory_args()
+    output_dir("comfyui", "user")
+    log_dir = logs_root() / "z-image-probe"
     log_dir.mkdir(parents=True, exist_ok=True)
     out_log = open(log_dir / "comfyui.log", "w", encoding="utf-8")
     err_log = open(log_dir / "comfyui.err.log", "w", encoding="utf-8")
@@ -128,9 +131,9 @@ def run_test_generation():
     prompt_file = ROOT / "prompts" / "day04_tokyo.txt"
     prompt_text = prompt_file.read_text(encoding="utf-8").strip()
 
-    raw_output_dir = ROOT / "outputs" / "test_z_image" / "raw"
-    clean_dir = ROOT / "outputs" / "test_z_image" / "clean_raw"
-    web_dir = ROOT / "outputs" / "test_z_image" / "social_web"
+    raw_output_dir = output_location("outputs", "test_z_image") / "raw"
+    clean_dir = output_location("outputs", "test_z_image") / "clean_raw"
+    web_dir = output_location("outputs", "test_z_image") / "social_web"
 
     t0 = time.time()
     generated = run_generation(
@@ -154,7 +157,7 @@ def run_test_generation():
     print("\n" + "=" * 60)
     print(" Z-Image Turbo Test Execution Completed Successfully!")
     print(f" Total Generation Latency: {elapsed:.2f}s (8 steps)")
-    print(" Output Directory        :", ROOT / "outputs" / "test_z_image")
+    print(" Output Directory        :", output_location("outputs", "test_z_image"))
     print("=" * 60)
 
 

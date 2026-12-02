@@ -9,14 +9,21 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $ComfyDir = Join-Path $Root "runtime\ComfyUI"
 $ComfyPy = Join-Path $ComfyDir ".venv\Scripts\python.exe"
-$LogDir = Join-Path $Root "logs"
-$PidFile = Join-Path $LogDir "comfyui.pid"
+. (Join-Path $PSScriptRoot "runtime_paths.ps1")
+
+foreach ($arg in $ExtraArgs) {
+    if ($arg -match '^--(?:base|input|output|temp|user|previews)-directory(?:=|$)|^--database-url(?:=|$)') {
+        throw "ComfyUI storage is configured through DRAMA_OUTPUT_ROOT. Unsupported extra argument: $arg"
+    }
+}
 
 if (-not (Test-Path $ComfyPy)) {
     Write-Error "ComfyUI runtime not found. Run: scripts\setup.ps1 -WithComfyUI"
     exit 1
 }
-New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+$Paths = Get-DramaRuntimePaths $Root -ComfyUI
+$LogDir = $Paths.comfy_logs
+$PidFile = Join-Path $LogDir "comfyui-$Port.pid"
 
 $existing = $null
 try { $existing = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue } catch { }
@@ -25,9 +32,14 @@ if ($existing) {
     exit 0
 }
 
-$stdout = Join-Path $LogDir "comfyui.log"
-$stderr = Join-Path $LogDir "comfyui.err.log"
-$comfyArgs = @("main.py", "--listen", "127.0.0.1", "--port", "$Port", "--disable-auto-launch") + $ExtraArgs
+New-Item -ItemType Directory -Force -Path $LogDir, $Paths.comfy_user | Out-Null
+$stamp = (Get-Date).ToString("yyyyMMdd-HHmmss-fffffff")
+$stdout = Join-Path $LogDir "comfyui-$Port-$stamp.log"
+$stderr = Join-Path $LogDir "comfyui-$Port-$stamp.err.log"
+$directoryArgs = @($Paths.comfy_args | ForEach-Object {
+    if ($_.StartsWith("--")) { $_ } else { '"{0}"' -f $_ }
+})
+$comfyArgs = @("-B", "main.py", "--listen", "127.0.0.1", "--port", "$Port", "--disable-auto-launch") + $ExtraArgs + $directoryArgs
 
 $proc = Start-Process -FilePath $ComfyPy -ArgumentList $comfyArgs -WorkingDirectory $ComfyDir `
     -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru -WindowStyle Hidden

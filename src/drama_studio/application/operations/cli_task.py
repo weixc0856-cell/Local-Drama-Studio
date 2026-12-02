@@ -23,44 +23,22 @@ from tempfile import NamedTemporaryFile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from drama_studio.config import find_project_root
+from drama_studio.paths import output_location, repo_root
 from drama_studio.infrastructure.locks import FileLock, LockHeld, _pid_alive
 
-REPO_ROOT = find_project_root()
+REPO_ROOT = repo_root()
 
 
 def get_tasks_dir() -> Path:
-    """Resolve tasks directory adhering to storage invariants with fallback."""
-    env_root = os.environ.get("DRAMA_OUTPUT_ROOT")
-    if env_root:
-        base = Path(env_root)
-    else:
-        cfg_file = REPO_ROOT / "config" / "local-paths.yaml"
-        if not cfg_file.exists():
-            cfg_file = REPO_ROOT / "config" / "local-paths.example.yaml"
-        out_str = None
-        if cfg_file.exists():
-            try:
-                import yaml
-                with open(cfg_file, "r", encoding="utf-8") as f:
-                    data = yaml.safe_load(f) or {}
-                    out_str = data.get("output_root")
-            except Exception:
-                pass
-        base = Path(out_str) if out_str else (REPO_ROOT / "studio_data")
-
-    tasks_dir = base / "tasks"
+    """Fail before a worker can launch when external task storage is unavailable."""
+    tasks_dir = output_location("tasks")
     try:
         tasks_dir.mkdir(parents=True, exist_ok=True)
-        # Test write permission
         with NamedTemporaryFile(dir=tasks_dir):
             pass
-        return tasks_dir
-    except (PermissionError, OSError):
-        # Fallback to in-repo build/tasks
-        fallback = REPO_ROOT / "build" / "tasks"
-        fallback.mkdir(parents=True, exist_ok=True)
-        return fallback
+    except OSError as exc:
+        raise OSError(f"Task storage is not writable: {tasks_dir}") from exc
+    return tasks_dir
 
 
 def is_pid_alive(pid: int) -> bool:

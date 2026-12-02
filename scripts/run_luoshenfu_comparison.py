@@ -13,13 +13,16 @@ import re
 import shutil
 import subprocess
 import urllib.request
+from pathlib import Path
 from PIL import Image
+
+from drama_studio.paths import comfy_directory_args, output_dir, output_location, artifact_directory
 
 BASE_URL = "http://127.0.0.1:8188"
 WORKFLOW_SINGLE_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora_t2i_api.json")
 WORKFLOW_DUAL_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_dual_lora_t2i_api.json")
-OUTPUT_DIR = str(Path(os.environ.get("DRAMA_OUTPUT_ROOT", Path(__file__).resolve().parent.parent / "studio_data")) / "experiments" / "luoshenfu_style_comparison\output")
-ARTIFACTS_DIR = Path(os.environ.get("DRAMA_ARTIFACTS_DIR", "./studio_data/artifacts"))
+OUTPUT_DIR = str(output_location("experiments", "luoshenfu_style_comparison", "output"))
+ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 PLACEHOLDER = re.compile(r"^\{\{(\w+)\}\}$")
@@ -54,7 +57,8 @@ def ensure_comfy_started():
     print("[INFO] Starting ComfyUI server in background...")
     comfy_dir = str(Path(__file__).resolve().parent.parent / "runtime" / "ComfyUI")
     comfy_py = os.path.join(comfy_dir, ".venv", "Scripts", "python.exe")
-    args = [comfy_py, "main.py", "--listen", "127.0.0.1", "--port", "8188", "--disable-auto-launch"]
+    output_dir("comfyui", "user")
+    args = [comfy_py, "-B", "main.py", "--listen", "127.0.0.1", "--port", "8188", "--disable-auto-launch"] + comfy_directory_args()
     proc = subprocess.Popen(args, cwd=comfy_dir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     
     for i in range(45):

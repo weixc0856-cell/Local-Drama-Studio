@@ -18,9 +18,11 @@ import sys
 import time
 from pathlib import Path
 
+from drama_studio.paths import output_location
+
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO_MODEL_DIR = Path(os.environ.get("DRAMA_MODELS_ROOT", "models")) / "audio"
-OUTPUT_DIR = ROOT / "outputs" / "audio_benchmark"
+OUTPUT_DIR = output_location("outputs", "audio_benchmark")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 AUDIO_CASES = [
@@ -181,10 +183,10 @@ def run_benchmark():
             })
 
     # Mux Audiovisual Master Video for Drama Studio
-    video_9x16 = ROOT / "experiments" / "wan22_14b_test" / "case01_tokyo_rain_9x16_32fps_upscaled.mp4"
+    video_9x16 = output_location("experiments", "wan22_14b_test", "case01_tokyo_rain_9x16_32fps_upscaled.mp4")
     bgm_wav = generated_wavs.get("case01_drama_tokyo_rain_ambient")
     sfx_wav = generated_wavs.get("case02_drama_tokyo_rain_foley")
-    master_mp4 = ROOT / "experiments" / "wan22_14b_test" / "tokyo_rain_complete_audiovisual_master.mp4"
+    master_mp4 = output_location("experiments", "wan22_14b_test", "tokyo_rain_complete_audiovisual_master.mp4")
 
     if video_9x16.exists() and bgm_wav:
         mux_audiovisual(video_9x16, bgm_wav, sfx_wav, master_mp4)
