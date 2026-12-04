@@ -1,0 +1,134 @@
+.archive {
+  --paper: #f5f1e8;
+  --ink: #26231e;
+  --muted: #645c51;
+  --line: #cdc3b2;
+  --accent: #84392b;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 75vh;
+  padding: clamp(18px, 3vw, 54px);
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.archive h1, .archive h2 {
+  font-family: Georgia, "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+  color: var(--ink);
+  margin: 0;
+}
+.archive h1 { font-size: clamp(2rem, 5vw, 4.25rem); font-weight: 500; line-height: 1.12; overflow-wrap: anywhere; }
+.archive h2 { font-size: clamp(1.3rem, 2.25vw, 1.9rem); font-weight: 500; }
+.archive a { color: inherit; }
+.archive a:hover { color: var(--accent); }
+.archive :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.archive-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 14px 0 24px; }
+.archive-heading p, .archive-card small, .archive-path { color: var(--muted); }
+.archive-heading form { width: min(100%, 380px); }
+.archive-heading label { display: block; margin-bottom: 5px; font-size: .875rem; }
+.archive-search { display: flex; }
+.archive-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #fffcf6;
+  color: var(--ink);
+  padding: 10px;
+}
+.archive button {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.archive-tabs { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 0; border-block-start: 1px solid var(--line); }
+.archive-tabs a, .archive-back { padding-block: 5px; text-decoration: none; overflow-wrap: anywhere; }
+.archive-tabs a[aria-current="page"] { color: var(--accent); box-shadow: inset 0 -2px currentColor; }
+.archive-section { padding: 23px 0; }
+.archive-section h2 { margin-bottom: 14px; }
+.archive-grid, .archive-featured { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: 22px 14px; }
+.archive-featured { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.archive-card { min-width: 0; display: flex; flex-direction: column; gap: 4px; text-decoration: none; overflow-wrap: anywhere; }
+.archive-tile { aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; background: #e5ded1; }
+.archive-featured .archive-tile { aspect-ratio: 4 / 5; }
+.archive-tile img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.archive-card strong { font-weight: 600; }
+.archive-detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+.archive-detail aside { min-width: 0; border-inline-start: 1px solid var(--line); padding-inline-start: 18px; }
+.archive-detail details { border-top: 1px solid var(--line); margin-top: 13px; padding: 10px 0; overflow-wrap: anywhere; }
+.archive-detail summary { cursor: pointer; margin-bottom: 8px; }
+.archive-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+.archive-path { overflow-wrap: anywhere; }
+.archive-stage { min-width: 0; }
+.archive-stage img, .archive-stage video { display: block; max-width: 100%; max-height: 78vh; margin: auto; }
+.archive-stage audio { max-width: 100%; }
+.archive-stage canvas { max-width: 100%; }
+.pipeline-page {
+  padding: clamp(20px, 3vw, 44px);
+  --line: #dfd8cb;
+}
+.pipeline-page .archive-heading { margin: 0 0 20px; }
+.pipeline-page h1 { font-size: clamp(2rem, 3vw, 2.75rem); }
+.pipeline-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.pipeline-tools label { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+.pipeline-tools select { min-width: 112px; border-radius: 6px; }
+.pipeline-tools > span { margin-inline-start: auto; color: var(--muted); padding: 5px 0; }
+.pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: 18px;
+  margin-top: 20px;
+  align-items: start;
+}
+.pipeline-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffcf6;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.pipeline-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  background: #eae5da;
+}
+.pipeline-cover, .pipeline-preview video { display: block; width: 100%; height: 170px; object-fit: contain; }
+.pipeline-frame-label {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: #302a22;
+  color: #fff;
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: .73rem;
+}
+.pipeline-no-preview { color: var(--muted); }
+.pipeline-body { padding: 15px; }
+.pipeline-eyebrow { display: flex; gap: 8px; justify-content: space-between; color: var(--muted); font-size: .78rem; }
+.pipeline-card h2 { font-size: 1.37rem; line-height: 1.2; margin-top: 7px; }
+.pipeline-description { margin: 7px 0 10px; color: var(--muted); }
+.pipeline-tags, .pipeline-samples, .pipeline-audio-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pipeline-tags span { background: #f0e9db; color: #4e463b; padding: 2px 7px; border-radius: 5px; font-size: .75rem; }
+.pipeline-samples, .pipeline-spec { font-size: .8rem; margin-top: 8px; }
+.pipeline-audio { width: 100%; padding: 12px; }
+.pipeline-card audio { display: block; width: 100%; }
+.pipeline-card canvas { max-width: 100%; }
+.pipeline-audio-tools { color: var(--muted); font-size: .8rem; margin-top: 5px; }
+.pipeline-audio-tools button { background: transparent; color: inherit; padding: 3px 6px; border: 1px solid #a89a87; border-radius: 4px; }
+.pipeline-card details { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 4px; }
+.pipeline-card summary { cursor: pointer; padding: 5px 0; font-size: .86rem; }
+.pipeline-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 8px; margin-block: 12px; }
+.pipeline-fields label { display: grid; gap: 4px; }
+.pipeline-fields label:has(textarea) { grid-column: 1 / -1; }
+.pipeline-card input, .pipeline-card textarea, .pipeline-page select, .archive [data-listening-review] textarea {
+  max-width: 100%; background: #fff; color: var(--ink); border: 1px solid var(--line); padding: 5px;
+}
+@media (max-width: 950px) { .archive-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .archive-detail { grid-template-columns: 1fr; }
+  .archive-detail aside { border-inline-start: 0; padding-inline-start: 0; }
+}

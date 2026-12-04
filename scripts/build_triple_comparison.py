@@ -5,11 +5,11 @@ from PIL import Image, ImageDraw, ImageFont
 from drama_studio.paths import output_location
 
 ROOT = Path(__file__).resolve().parent.parent
-BOARD_PATH = output_location("outputs", "model_benchmark", "comparison_boards", "case01_triple_lora_revelation.jpg")
+BOARD_PATH = output_location("experiments", "benchmarks", "model_benchmark", "comparison_boards", "case01_triple_lora_revelation.jpg")
 
-img1_path = output_location("outputs", "model_benchmark", "raw", "flux3_klein_20261101_flux3_klein_20261101_00003_.png")
+img1_path = output_location("experiments", "benchmarks", "model_benchmark", "raw", "flux3_klein_20261101_flux3_klein_20261101_00003_.png")
 img2_path = output_location("outputs", "raw", "flux3_klein_20261101_flux3_klein_20261101_00005_.png")
-img3_path = output_location("outputs", "model_benchmark", "raw", "z_image_turbo_20261101_z_image_turbo_20261101_00003_.png")
+img3_path = output_location("experiments", "benchmarks", "model_benchmark", "raw", "z_image_turbo_20261101_z_image_turbo_20261101_00003_.png")
 
 img1 = Image.open(img1_path).convert("RGB")
 img2 = Image.open(img2_path).convert("RGB")

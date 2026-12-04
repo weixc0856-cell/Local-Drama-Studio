@@ -7,12 +7,13 @@ test_vivid_color_models.py
   - Z-Image-Turbo (基准, 现有管线)
   - Qwen-Image-2.1 (7B, CFG 5.0, 30步, euler + beta)
 
-2 个模型 × 3 种提示词 × 3 个种子 = 18 张图
+默认仅测 Z-Image-Turbo（3 种提示词 × 3 个种子）。
 结果写到 studio_data/experiments/vivid_color_test/
 
 用法（下载完成后，确认 ComfyUI 在线再执行）：
   python scripts/test_vivid_color_models.py
   python scripts/test_vivid_color_models.py --dry-run   # 只列计划
+  python scripts/test_vivid_color_models.py --model M3_qwen_image_2.1 --dry-run
 """
 
 from __future__ import annotations
@@ -95,7 +96,7 @@ MODEL_CONFIGS = {
         "desc": "Z-Image-Turbo (现有基准, 8步 CFG1.0)",
     },
     "M3_qwen_image_2.1": {
-        "workflow": REPO / "workflows" / "qwen_image_2.1_api.json",
+        "workflow": REPO / "workflows" / "archive" / "qwen_image_2.1_api.json",
         "steps": 30,
         "cfg": 5.0,
         "sampler_name": "euler",
@@ -189,22 +190,22 @@ def main():
 
         OUT_ROOT.mkdir(parents=True, exist_ok=True)
 
-    models = {args.model: MODEL_CONFIGS[args.model]} if args.model else MODEL_CONFIGS
+    model_key = args.model or "M1_turbo_baseline"
+    model_config = MODEL_CONFIGS[model_key]
     prompts = {args.prompt: PROMPTS[args.prompt]} if args.prompt else PROMPTS
 
-    total = len(models) * len(prompts) * len(SEEDS)
-    print(f"\n计划: {len(models)} 模型 × {len(prompts)} 提示词 × {len(SEEDS)} 种子 = {total} 张图")
+    total = len(prompts) * len(SEEDS)
+    print(f"\n计划: 1 模型 × {len(prompts)} 提示词 × {len(SEEDS)} 种子 = {total} 张图")
     print(f"输出目录: {OUT_ROOT}\n")
 
     log = []
-    for m_key, m_cfg in models.items():
-        print(f"\n{'='*60}")
-        print(f"模型: {m_cfg['desc']}")
-        print(f"{'='*60}")
-        for p_key, p_val in prompts.items():
-            for seed in SEEDS:
-                r = run_test(produce, m_key, m_cfg, p_key, p_val, seed, args.dry_run)
-                log.append({"model": m_key, "prompt": p_key, "seed": seed, **r})
+    print(f"\n{'='*60}")
+    print(f"模型: {model_config['desc']}")
+    print(f"{'='*60}")
+    for prompt_key, prompt in prompts.items():
+        for seed in SEEDS:
+            result = run_test(produce, model_key, model_config, prompt_key, prompt, seed, args.dry_run)
+            log.append({"model": model_key, "prompt": prompt_key, "seed": seed, **result})
 
     log_path = OUT_ROOT / "test_log.json"
     if not args.dry_run:

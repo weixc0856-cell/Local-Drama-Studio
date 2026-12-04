@@ -371,6 +371,27 @@
       ],
       "status": "PASS_VERIFIED",
       "note": "Strong contrast; best small-screen legibility."
+    },
+    {
+      "asset_id": "FONT-HANDWRITING",
+      "family": "Patrick Hand",
+      "localized_family": "手写英文体",
+      "repo": "https://github.com/google/fonts",
+      "release": "main",
+      "license": "SIL OFL 1.1 (verified: google/fonts ofl/patrickhand/OFL.txt)",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/main/ofl/patrickhand/OFL.txt",
+      "license_file": "OFL.txt",
+      "purpose": "journal_split handwritten English titles on the paper margin",
+      "selected_weights": [
+        {
+          "weight": "Regular",
+          "file": "assets/fonts/patrick-hand/PatrickHand-Regular.ttf",
+          "size_bytes": 214772,
+          "sha256": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc",
+          "weight_class": 400,
+          "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/patrickhand/PatrickHand-Regular.ttf"
+        }
+      ]
     }
   ],
   "distribution": {

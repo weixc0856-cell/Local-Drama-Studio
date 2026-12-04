@@ -37,14 +37,23 @@ flowchart TD
     subgraph PhysicalRoot["物理内容产物根 (DRAMA_OUTPUT_ROOT - Git 彻底忽略)"]
         P1["<b>projects/</b><br>分镜脚本 / 结构化提示词清单"]
         P2["<b>build/</b><br>480P原始视频 / 关键帧 / 单轨音频 / 对比切片"]
-        P3["<b>deliver/</b><br>2K超分成片 / 32fps插帧视频 / 视听母带 / SBS对比板"]
-        P4["<b>experiments/ & outputs/</b><br>全量历史实验数据与评测样本库"]
+        P3["<b>deliver/</b><br>最终成片 / 视听母带 / 已验收图集"]
+        P4["<b>experiments/</b><br>试片 / 选角 / 测试拼版 / 评审记录"]
     end
 
     CLI --> CFG
     CLI --> WF
     CFG -->|"DRAMA_OUTPUT_ROOT 或本机路径配置"| PhysicalRoot
 ```
+
+试片使用 `--draft --async`，同批任务共用 `--draft-run series/run`。
+图片、提示词、工作流和复盘从 `experiments/YYYYMMDD-topic/` 查找。
+验收交付存入 `deliver/<images|videos|audio|svg>/YYYYMMDD-topic/`。
+`build/` 只保存可清理的中间件。运行 `python scripts/index_studio_outputs.py` 刷新产出导航。
+
+本地 SQLite 目录索引保存产物路径、提示词、工作流关联和复盘文字。通过
+`python scripts/studio_catalog.py rebuild` 刷新，或用
+`python scripts/studio_catalog.py search "清冷" --area experiment` 查询。
 
 ---
 
@@ -89,6 +98,14 @@ python src/produce.py task cancel <task_id>
 ```
 
 任务台账写在产物根 `tasks/`。任务目录不可写时提交报错，子进程不会启动。AI 工具侧的 `token_guard` 钩子会**拒绝**前台的 `image`/`video` 与 `atlas benchmark --live`，强制走 `--async` 或后台执行，避免长任务把上下文挂死。
+
+### 试跑产物与回归
+
+在工作台「风格与工作流」提交试跑后，到「作品档案」按实验批次查看成品、提示词和执行参数。成功任务的 ComfyUI 首帧副本和剩余渲染帧移入退役归档，失败任务保留现场供排查。
+
+运行 `python -m pytest` 执行完整回归，覆盖 `tests/` 和 `literary_intelligence/tests/`。发布前将 `DRAMA_OUTPUT_ROOT` 指向独立临时目录。详见[多模态管线与落盘规则](docs/MEDIA_PIPELINES.md)。
+
+临时产出根可用 `python scripts/make_ir.py --out assets/audio/ir/synthetic_hall_0.9s.wav` 生成混响夹具。需要覆盖字体渲染时，在同一产出根安装项目字体后再跑回归。
 
 ---
 

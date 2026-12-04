@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.generator import run_generation
 from scripts.postprocess import export_clean_raw, export_social_web, extract_dominant_colors, build_four_grid_board
 
-BENCHMARK_DIR = output_location("outputs", "model_benchmark")
+BENCHMARK_DIR = output_location("experiments", "benchmarks", "model_benchmark")
 RAW_DIR = BENCHMARK_DIR / "raw"
 CLEAN_DIR = BENCHMARK_DIR / "clean_raw"
 BOARDS_DIR = BENCHMARK_DIR / "comparison_boards"

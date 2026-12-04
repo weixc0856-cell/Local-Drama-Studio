@@ -6,7 +6,7 @@ from drama_studio.paths import artifact_directory, output_location
 
 ROOT = Path(__file__).resolve().parent.parent
 EXP_DIR = output_location("experiments", "portrait_quality_ab_test")
-DAY12_DIR = output_location("experiments", "global_beauties_day12")
+DAY12_DIR = output_location("experiments", "global_beauties", "day12")
 ARTIFACTS_DIR = artifact_directory()
 
 src = EXP_DIR / "case4_ultra_native_864.png"

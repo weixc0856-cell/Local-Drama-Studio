@@ -17,6 +17,8 @@ from drama_studio import __version__
 from drama_studio.workspace import discovery, envprobe, media
 from drama_studio.infrastructure.storage.store import WorkspaceStore, get_store
 from drama_studio.application.operations.tasks import TASK_KINDS, TaskConflict, TaskError, TaskRunner
+from .catalog import router as catalog_router
+from .media_pipelines import router as media_pipeline_router
 
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
 
@@ -434,9 +436,10 @@ async def task_log(task_id: str, offset: int = Query(default=0, ge=0)) -> dict[s
 @app.get("/api/assets")
 async def assets(
     include_temporary: bool = False,
+    reusable_only: bool = False,
     limit: int = Query(default=800, ge=1, le=4000),
 ) -> dict[str, Any]:
-    return await asyncio.to_thread(discovery.scan_assets, _store, include_temporary, limit)
+    return await asyncio.to_thread(discovery.scan_assets, _store, include_temporary, limit, reusable_only=reusable_only)
 
 
 @app.get("/api/env")
@@ -541,6 +544,8 @@ async def serve_thumb(path: str, width: int = Query(default=480, ge=80, le=960))
 # ---------------------------------------------------------------- SPA
 
 
+app.include_router(catalog_router)
+app.include_router(media_pipeline_router)
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 

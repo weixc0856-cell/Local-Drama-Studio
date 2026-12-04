@@ -25,6 +25,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from drama_studio import paths
 from drama_studio.config import load_settings
+from drama_studio.application.operations.media_trial import audio_python, trial_entry, trial_result_path
+from drama_studio.domain.media_pipeline import PipelineTrial
 from drama_studio.domain.style.lock import StyleLockError, assert_style_request, locked_preset_id, locked_style_id
 from drama_studio.infrastructure.storage.store import WorkspaceStore, now_iso
 
@@ -1736,7 +1738,34 @@ def _aesthetic_review_handler(params: AestheticReviewParams, task_id: str, store
     return {"review": _rel(path), "decision": params.decision}
 
 
+def _media_trial_kind(executor: str) -> TaskKind:
+    def prerequisites(params, _store):
+        try:
+            if trial_entry(params).meta.executor != executor:
+                return ["任务队列与管线执行器不匹配"]
+            if executor == "local_cpu_audio" and not audio_python().is_file():
+                return ["找不到音频 Python 环境，请检查 DRAMA_AUDIO_PYTHON"]
+        except ValueError as exc:
+            return [str(exc)]
+        return []
+
+    return TaskKind(
+        key=f"media.{executor}", label="媒体管线试跑", description="使用已注册的媒体管线进行试跑",
+        cost="CPU" if executor == "local_cpu_audio" else "GPU", safety="safe",
+        params_model=PipelineTrial, lock_key=lambda params: f"media:{executor}",
+        build_argv=lambda params, task_id: [
+            str(audio_python()) if executor == "local_cpu_audio" else sys.executable,
+            "-m", "drama_studio.application.operations.media_trial",
+            task_id, str(paths.output_root() / "logs" / "workspace" / "tasks" / f"{task_id}-request.json"),
+        ],
+        prerequisites=prerequisites,
+        after_success=lambda params, task_id, store: json.loads(trial_result_path(task_id).read_text(encoding="utf-8")),
+    )
+
+
 TASK_KINDS: dict[str, TaskKind] = {
+    "media.comfyui_local": _media_trial_kind("comfyui_local"),
+    "media.local_cpu_audio": _media_trial_kind("local_cpu_audio"),
     "doctor.run": TaskKind(
         key="doctor.run",
         label="环境诊断",
@@ -2191,6 +2220,10 @@ class TaskRunner:
         self._procs: dict[str, asyncio.subprocess.Process] = {}
         self._cancelled: set[str] = set()
         self._tasks: dict[str, asyncio.Task[None]] = {}
+        self._media_slots = {
+            key: asyncio.Semaphore(1)
+            for key in ("media.comfyui_local", "media.local_cpu_audio")
+        }
         _STORE_REF[:] = [store]
         LOG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -2214,7 +2247,7 @@ class TaskRunner:
             _require_confirm(params)
 
         lock_key = kind.lock_key(params)
-        running = self.store.running_lock(lock_key)
+        running = None if kind_key in self._media_slots else self.store.running_lock(lock_key)
         if running:
             raise TaskConflict(
                 "task_conflict",
@@ -2274,6 +2307,10 @@ class TaskRunner:
             raise TaskError("not_cancellable", "只有 PENDING / RUNNING 任务可以取消")
         self._cancelled.add(task_id)
         proc = self._procs.get(task_id)
+        if task["kind"] == "media.comfyui_local" and proc and proc.returncode is None:
+            from drama_studio.application.operations.cli_task import cancel_task_by_id
+
+            await asyncio.to_thread(cancel_task_by_id, task_id)
         if proc and proc.returncode is None:
             _kill_tree(proc.pid)
         self.store.update_task(
@@ -2308,7 +2345,16 @@ class TaskRunner:
 
     async def _execute(self, task_id: str, kind: TaskKind, params: BaseModel) -> None:
         try:
-            await self._run_task(task_id, kind, params)
+            pool = kind.key
+            if kind.key in {"comfy.batch", "film.keyframes", "film.wan", "film.enhance",
+                            "film.static", "film.clips", "film.motion", "motion.render"}:
+                pool = "media.comfyui_local"
+            slot = self._media_slots.get(pool)
+            if slot is None:
+                await self._run_task(task_id, kind, params)
+            else:
+                async with slot:
+                    await self._run_task(task_id, kind, params)
         except (Exception, asyncio.CancelledError) as exc:
             proc = self._procs.pop(task_id, None)
             if proc and proc.returncode is None:
@@ -2379,6 +2425,8 @@ class TaskRunner:
 
         try:
             argv = kind.build_argv(params, task_id)
+            if kind.key in self._media_slots:
+                Path(argv[-1]).write_text(params.model_dump_json(), encoding="utf-8")
         except TaskError as exc:
             self.store.update_task(task_id, status=BLOCKED, error=exc.message, finished_at=now_iso())
             return
@@ -2399,12 +2447,20 @@ class TaskRunner:
         log_path.write_text(header, encoding="utf-8")
 
         try:
+            env = None
+            if kind.key == "media.local_cpu_audio":
+                maximum = trial_entry(params).meta.audio_runtime.omp_threads
+                threads = str(min(maximum, max(1, (os.cpu_count() or 2) - 1)))
+                module_path = os.pathsep.join(filter(None, (str(REPO_ROOT / "src"), os.environ.get("PYTHONPATH"))))
+                env = {**os.environ, "CUDA_VISIBLE_DEVICES": "", "OMP_NUM_THREADS": threads,
+                       "MKL_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads, "PYTHONPATH": module_path}
             proc = await asyncio.create_subprocess_exec(
                 *argv,
                 cwd=str(ROOT),
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
                 creationflags=CREATE_NO_WINDOW,
+                **({"env": env} if env is not None else {}),
             )
         except (OSError, ValueError) as exc:
             self.store.update_task(task_id, status=FAILED, error=f"无法启动进程：{exc}", finished_at=now_iso())

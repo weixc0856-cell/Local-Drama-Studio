@@ -12,6 +12,8 @@
 
 当前生产入口加载的是 Wan 2.1 I2V 14B 480p GGUF 和 Wan 2.1 LightX2V。历史 `wan22_14b_i2v_api.json` 文件名保留给脚本和已有项目引用。按实际底模选择扩展权重。
 
+全速动作及人物定版已纳入 [视觉管线测试计划](VISUAL_PIPELINE_TEST_PLAN.md)。用真人表演或关节动画提供逐帧动作，先检查源速度和动作拍点，再比较 RIFE 与 FFmpeg 插帧。生产 `/object_info` 已注册 `WanAnimateToVideo` 和 `WanVaceToVideo`，专用模型当前未在加载器列表中出现。Animate 测人物动作驱动，VACE 测控制视频下的轮廓或遮挡，分别核对权重和工作流。已有的首尾帧试验继续用于落点对照。
+
 ## 安装与路径
 
 - 将 [CLIP Vision H](https://huggingface.co/Comfy-Org/Wan-2.1/blob/main/split_files/clip_vision/clip_vision_h.safetensors) 放到共享模型库的 `clip_vision/`，将 [RIFE Lite](https://huggingface.co/Comfy-Org/Frame-Interpolation/blob/main/frame_interpolation/rife_v4.25_lite.safetensors) 放到 `frame_interpolation/`。用来源页提供的 SHA-256 校验。仓库模板映射这两个目录，已有本机配置需同步并重启闲置的 ComfyUI。
@@ -63,4 +65,4 @@ RIFE 探针保留中间帧和原始帧序列。原生 2 倍插帧输出 `2N-1` �
 
 - 用 49 帧对照复验 CLIP Vision H。至少覆盖人物侧脸、遮挡和靠近镜头的手，记录画面变化及耗时，再决定是否给固定机位的角色镜头默认启用。
 - 对尾帧落点有明确要求的镜头，独立验证 Wan 2.1 FLF2V。核对量化底模和 LoRA 的匹配关系，在 A750 上记录成功率和耗时。已有 I2V 工作流可继续提供首尾帧试验。
-- 需要画面重组或遮罩视频编辑时再评估 VACE。人物在多个镜头中持续出现身份漂移时，再用相同底模实验角色 LoRA。每次只更换一个条件，使用相同参考图和种子复验。
+- 人物跨镜头先采用已确认的脸、服装和姿态参考。动作驱动与角色 LoRA 的对照组、验收标准见 [新测试计划](VISUAL_PIPELINE_TEST_PLAN.md)。

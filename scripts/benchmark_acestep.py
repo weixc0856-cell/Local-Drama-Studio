@@ -6,8 +6,10 @@ import torch
 import soundfile as sf
 from diffusers import AceStepPipeline
 
+from drama_studio.paths import output_location
+
 MODEL_DIR = Path(os.environ.get("DRAMA_MODELS_ROOT", "models")) / "audio" / "acestep-v15-xl-turbo-diffusers"
-OUT_DIR = Path("outputs/audio_benchmark")
+OUT_DIR = output_location("experiments", "benchmarks", "audio_benchmark")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def test_acestep():

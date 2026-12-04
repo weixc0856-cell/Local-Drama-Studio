@@ -1,0 +1,25 @@
+id: stable_audio_open_1_0
+version: 1.0.0
+status: production
+executor: local_cpu_audio
+model_id: stable_audio_open_1_0
+name: Stable Audio Open 1.0
+description: Environmental foley and field recordings.
+style_tags:
+- foley
+- ambience
+commercial_license:
+  name: Stability AI Community License
+  source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+  terms: Commercial use for eligible users with less than USD 1M annual revenue, subject
+    to the license terms.
+golden:
+  kind: foley
+  seed: 7100
+  prompt: Quiet rain and distant traffic, stereo field recording, no music.
+  duration_sec: 6
+audio_runtime:
+  steps: 25
+  sample_rate: 44100
+  omp_threads: 4
+samples: []

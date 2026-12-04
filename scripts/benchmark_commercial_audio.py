@@ -7,7 +7,7 @@ Evaluates vetted commercial-permissive models for two core production lines:
 2. CourseWorkspace: Minimalist Contemporary Classical Piano Explainer BGM
 
 Target Audio Directory: os.environ.get("DRAMA_MODELS_ROOT", "./models") + "/audio/"
-Outputs: outputs/audio_benchmark/
+Outputs: experiments/benchmarks/audio_benchmark/
 """
 
 import json
@@ -22,7 +22,7 @@ from drama_studio.paths import output_location
 
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO_MODEL_DIR = Path(os.environ.get("DRAMA_MODELS_ROOT", "models")) / "audio"
-OUTPUT_DIR = output_location("outputs", "audio_benchmark")
+OUTPUT_DIR = output_location("experiments", "benchmarks", "audio_benchmark")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 AUDIO_CASES = [

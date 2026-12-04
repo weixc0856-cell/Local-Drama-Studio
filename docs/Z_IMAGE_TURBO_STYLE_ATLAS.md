@@ -12,7 +12,9 @@
 4. **7 维度结构**：Subject / Scene / Composition / Lighting / Medium & Style / Color & Texture / Constraints。
 5. **一次只给一个主风格**：不要把水墨 + 3D 卡通 + 写实摄影 + 赛博朋克堆在同一 Prompt。
 
-## 二、38 套视觉风格完整配方库
+## 二、38 套核心视觉风格配方
+
+当前 [YAML 图谱](../config/z_image_styles.yaml) 含 45 套配方。除下文 38 套核心配方和「云上天宫」外，本轮补入雨夜长曝光、航拍地貌、微距焦点堆栈、黑白网点漫画、蓝晒植物影像和建筑轴测剖视。新增配方已按七维结构编写，成图质量待按 [新测试矩阵](VISUAL_PIPELINE_TEST_PLAN.md#3-静帧矩阵) 验证。
 
 ### A. 写实摄影与人物肖像 (Portrait & Photography) · 优先级 HIGHEST
 

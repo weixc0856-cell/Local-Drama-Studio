@@ -23,14 +23,14 @@ TARGET_W = 1152
 TARGET_H = 2048
 
 FOLDERS = [
-    output_location("experiments", "global_beauties"),
-    output_location("experiments", "global_beauties_day02"),
-    output_location("experiments", "global_beauties_day03"),
-    output_location("experiments", "global_beauties_day04"),
-    output_location("experiments", "global_beauties_day05"),
-    output_location("experiments", "global_beauties_day06"),
-    output_location("experiments", "global_beauties_day07"),
-    output_location("experiments", "global_beauties_day08"),
+    output_location("experiments", "global_beauties", "day01"),
+    output_location("experiments", "global_beauties", "day02"),
+    output_location("experiments", "global_beauties", "day03"),
+    output_location("experiments", "global_beauties", "day04"),
+    output_location("experiments", "global_beauties", "day05"),
+    output_location("experiments", "global_beauties", "day06"),
+    output_location("experiments", "global_beauties", "day07"),
+    output_location("experiments", "global_beauties", "day08"),
     output_location("experiments", "supermodel_vs_special01"),
     output_location("experiments", "supermodel_vs_special02"),
 ]

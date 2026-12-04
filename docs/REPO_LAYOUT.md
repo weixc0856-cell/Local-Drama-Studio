@@ -34,7 +34,10 @@ from drama_studio.paths import (
   assets/{audio,fonts}/             # 配音参考音、配乐、音效和字幕字体的二进制
   tasks/                            # CLI 异步任务台账和日志
   projects/<project_id>/            # 项目工作区：契约 JSON、分镜、关键帧、Wan、渲染
-  experiments/<name>/               # 实验
+  build/<project_id>/               # 可重建的中间产物
+  build/runs/<series>/<run>/<id>/   # 同一跑次的多个出图任务
+  deliver/<media>/YYYYMMDD-topic/   # 已验收的最终交付
+  experiments/YYYYMMDD-topic/        # 试片、提示词、工作流、拼版和复盘
   style_boards/<group>/<pack>/candidates/   # 生成的风格参考板
   logs/                             # 运行日志、工作区任务日志、缩略图
   logs/comfyui/                     # ComfyUI 服务日志、PID 和启动探针

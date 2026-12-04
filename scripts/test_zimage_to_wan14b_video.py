@@ -41,7 +41,7 @@ def prepare_anchor_images():
     TEST_OUT.mkdir(parents=True, exist_ok=True)
 
     # 1. 9:16 Anchor (Rainy night taxi window portrait)
-    p_9x16 = output_location("outputs", "character_consistency_benchmark", "raw", "z_image_turbo_20263103_z_image_turbo_20263103_00001_.png")
+    p_9x16 = output_location("experiments", "benchmarks", "character_consistency_benchmark", "raw", "z_image_turbo_20263103_z_image_turbo_20263103_00001_.png")
     anchor_9x16_dst = COMFY_INPUT / "anchor_9x16_tokyo_rain.png"
     if p_9x16.exists():
         img = Image.open(p_9x16)
@@ -53,7 +53,7 @@ def prepare_anchor_images():
         print(f"[Anchor] Warning: {p_9x16} not found")
 
     # 2. 16:9 Anchor (Shanghai late autumn golden street portrait)
-    p_16x9 = output_location("outputs", "aspect_ratio_benchmark", "raw", "z_image_turbo_20266101_z_image_turbo_20266101_00001_.png")
+    p_16x9 = output_location("experiments", "benchmarks", "aspect_ratio_benchmark", "raw", "z_image_turbo_20266101_z_image_turbo_20266101_00001_.png")
     anchor_16x9_dst = COMFY_INPUT / "anchor_16x9_autumn_street.png"
     if p_16x9.exists():
         img = Image.open(p_16x9)

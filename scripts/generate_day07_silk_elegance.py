@@ -23,7 +23,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day07")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day07")
 ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -323,7 +323,7 @@ def update_master_index():
     with open(index_file, "r", encoding="utf-8") as f:
         content = f.read()
     if "Day 07" not in content:
-        day07_row = "| **Day 07** | **《月下幽兰 · 经典高定与复古丝缎》**<br>新中式真丝白月光(刘亦菲)、赫本小黑裙(苏菲玛索)、昭和绝代神韵(中森明菜+广末凉子)、韩国顶级千金(宋慧乔+韩佳人) | [`experiments/global_beauties_day07/`](experiments/global_beauties_day07/) | [`PATREON_POST.md`](experiments/global_beauties_day07/PATREON_POST.md) | [4 联排大图](experiments/global_beauties_day07/day07_silk_elegance_4grid.png) | 4 张超清原图 |\n"
+        day07_row = "| **Day 07** | **《月下幽兰 · 经典高定与复古丝缎》**<br>新中式真丝白月光(刘亦菲)、赫本小黑裙(苏菲玛索)、昭和绝代神韵(中森明菜+广末凉子)、韩国顶级千金(宋慧乔+韩佳人) | [`experiments/global_beauties/day07/`](experiments/global_beauties/day07/) | [`PATREON_POST.md`](experiments/global_beauties/day07/PATREON_POST.md) | [4 联排大图](experiments/global_beauties/day07/day07_silk_elegance_4grid.png) | 4 张超清原图 |\n"
         content = content.replace("## 🚀 每次发帖 3 步操作指引", day07_row + "\n---\n\n## 🚀 每次发帖 3 步操作指引")
         with open(index_file, "w", encoding="utf-8") as f:
             f.write(content)

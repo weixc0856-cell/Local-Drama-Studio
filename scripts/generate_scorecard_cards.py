@@ -11,7 +11,7 @@ FONT_ZH_REG = str(WINDIR / "msyh.ttc")
 FONT_EN_BOLD = str(WINDIR / "arialbd.ttf")
 FONT_EN_REG = str(WINDIR / "arial.ttf")
 
-OUT_DIR = output_location("outputs", "benchmark_summary_cards")
+OUT_DIR = output_location("experiments", "benchmarks", "benchmark_summary_cards")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def draw_rounded_rect(draw, bbox, radius, fill, outline=None, width=1):

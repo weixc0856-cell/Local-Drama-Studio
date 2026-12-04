@@ -13,6 +13,40 @@
 | P1 生产链 | `scripts/p1_e2e.py` | 回归验证 ContentPackage → 成片 |
 | 实验脚本 | `scripts/r1_batch.py`、`experiments/*` | 风格/模型实验，不承诺可复现 |
 
+### 产出目录与清理
+
+| 输出目录 | 内容 | 入口 |
+|---|---|---|
+| `build/` | 可重建的中间渲染与缓存 | 持久产物落盘后可清理 |
+| `experiments/YYYYMMDD-topic/` | 试片、逐图提示词、执行工作流、复盘 | `--draft --async --draft-run series/run` |
+| `deliver/<media>/YYYYMMDD-topic/` | 已验收的交付成品 | `images`、`videos`、`audio`、`svg` |
+
+同一系列的多期交付使用 `deliver/<media>/<series>/YYYYMMDD-issue-NN/`，
+例如 `deliver/images/editorial-portraits/20261203-issue-01/`。
+
+同一批草稿任务使用相同的 `--draft-run series/run`，仍传各自的 `--project`。跨日继续同一批时可将跑次写成 `series/YYYYMMDD-topic`。在实验目录直接放代表图和同名提示词，多组对照可以各用一层子目录。
+
+跑次根只放 README 和分类入口。`images/`、`videos/` 存放媒体，`boards/` 存放拼版，
+`prompts/`、`workflows/`、`records/` 分别存放逐图提示词、执行配置和状态清单。
+实验说明和复盘放在 `notes/`。提示词与工作流沿用对应样张的文件名前缀，重复媒体核对内容后只保留一份。
+
+### 跑次 README
+
+将人工维护的复盘集中在 `experiments/YYYYMMDD-topic/README.md`，产出导航由 `scripts/index_studio_outputs.py` 刷新。目录使用英文短主题，例如 `20261204-window-light`。
+
+1. **试什么**。写明本轮目标、对照变量和共用条件。
+2. **到哪里看**。先链接看板，再链逐图提示词、任务清单和出图目录。
+3. **看到什么**。记录具体样张、保留项和淘汰原因，待评审时标出状态。
+4. **下一轮**。写下要保留的条件和要验证的改动。
+
+总导航按用途分区。条目较多的历史主题在 `catalog/` 下按批次展开；该目录随索引再生，人工结论写在跑次 README。
+
+日常从 `deliver/` 查成品，从 `experiments/` 查试验。
+`build/runs/`、`comfyui/`、`tasks/` 和 `logs/` 继续由工具管理；跑次 README 链接所需产物，
+评审时长期保留的材料集中为看板、代表样张、提示词和结论。
+
+交付件可以与工作副本内容相同。清理临时目录时先按内容散列核对重复文件，检查清单和任务对路径的引用。空目录以实际无内容、任务不再使用为准。
+
 ## 2. 目标流程（14 步）
 
 | # | 步骤 | 当前实现 | 状态 |
@@ -35,6 +69,8 @@
 | 14 | 数据记录 | 未实现 | `NOT_RUN` |
 
 ## 3. 人工控制点
+
+指定审美人物先定主脸、服装和参考图，再验收正面、侧脸、回眸及遮挡。保持同一角色脸部和服饰后才提交 Wan。需要明显动作的镜头按 [视觉管线测试计划](VISUAL_PIPELINE_TEST_PLAN.md) 比较表演驱动、现有 I2V 与插帧结果，保留正常播放速度供选片。
 
 | 控制点 | 时机 | 必须确认 |
 |---|---|---|

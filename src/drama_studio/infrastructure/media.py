@@ -55,9 +55,13 @@ def safe_path(rel_path: str, *, must_exist: bool = True) -> Path:
         raise MediaError("invalid_path", "路径不能包含 .. / . / 空段")
     base = REPO_ROOT if paths.is_repo_path(pure) else ROOT
     resolved = (base / pure).resolve()
+    shared_asset = paths.is_shared_asset(pure)
     allowed = False
     for name in ALLOWED_ROOTS:
-        allowed_base = ((REPO_ROOT if name in ("assets", "workflows") else ROOT) / name).resolve()
+        root = REPO_ROOT if name in ("assets", "workflows") else ROOT
+        if name == "assets" and shared_asset:
+            root = ROOT
+        allowed_base = (root / name).resolve()
         if resolved == allowed_base or resolved.is_relative_to(allowed_base):
             allowed = True
             break
@@ -111,14 +115,17 @@ def _thumb_key(path: Path, width: int) -> str:
 
 
 def thumbnail(rel_path: str, width: int = 480) -> Path:
-    path = safe_path(rel_path)
+    return thumbnail_file(safe_path(rel_path), width)
+
+
+def thumbnail_file(path: Path, width: int = 480) -> Path:
     width = max(80, min(int(width), 960))
     THUMB_DIR.mkdir(parents=True, exist_ok=True)
     target = THUMB_DIR / f"{_thumb_key(path, width)}.jpg"
     if target.is_file():
         return target
     ext = path.suffix.lower()
-    if ext in {".png", ".jpg", ".jpeg", ".webp"}:
+    if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".tif", ".tiff", ".avif", ".bmp"}:
         try:
             from PIL import Image
         except ImportError as exc:  # pragma: no cover - pillow is a project dependency

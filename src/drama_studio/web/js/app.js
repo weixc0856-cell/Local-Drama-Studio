@@ -8,7 +8,9 @@ import projects from './pages/projects.js';
 import episodes from './pages/episodes.js';
 import episode from './pages/episode.js';
 import workflow from './pages/workflow.js';
-import assets from './pages/assets.js';
+import assets from './pages/assets.js?v=library-2';
+import archive from './pages/archive.js';
+import mediaPipelines from './pages/media-pipelines.js';
 import styles from './pages/styles.js';
 import tasks from './pages/tasks.js';
 import settings from './pages/settings.js';
@@ -16,7 +18,9 @@ import settings from './pages/settings.js';
 const NAV = [
   { group: '创作', id: 'film-projects', label: '项目中心', icon: 'film', hash: '#/' },
   { group: '创作', id: 'storyboard', label: '剧本与分镜', icon: 'episodes', hash: '#/storyboard' },
-  { group: '创作', id: 'visual', label: '视觉资产', icon: 'image', hash: '#/visual', pending: 'F4' },
+  { group: '创作', id: 'archive', label: '作品档案', icon: 'image', hash: '#/archive' },
+  { group: '创作', id: 'assets', label: '素材库', icon: 'assets', hash: '#/assets' },
+  { group: '创作', id: 'media-pipelines', label: '风格与工作流', icon: 'workflow', hash: '#/media-pipelines' },
   { group: '创作', id: 'voice', label: '声音工作室', icon: 'audio', hash: '#/voice', pending: 'F4' },
   { group: '创作', id: 'edit', label: '剪辑工作台', icon: 'workflow', hash: '#/edit', pending: 'F3' },
   { group: '创作', id: 'ops', label: '生产与质量', icon: 'tasks', hash: '#/ops', pending: 'F5' },
@@ -25,7 +29,6 @@ const NAV = [
   { group: '旧版', id: 'workflow', label: '生产工作流', icon: 'workflow', hash: '#/workflow' },
   { group: '旧版', id: 'tasks', label: '任务中心', icon: 'tasks', hash: '#/tasks' },
   { group: '旧版', id: 'projects', label: '内容项目', icon: 'projects', hash: '#/projects' },
-  { group: '旧版', id: 'assets', label: '素材库', icon: 'assets', hash: '#/assets' },
   { group: '旧版', id: 'styles', label: '风格管理', icon: 'styles', hash: '#/styles' },
   { group: '旧版', id: 'settings', label: '系统设置', icon: 'settings', hash: '#/settings' },
 ];
@@ -39,6 +42,8 @@ const PAGES = {
   episode: { component: episode, title: '期数工作区' },
   workflow: { component: workflow, title: '生产工作流' },
   assets: { component: assets, title: '素材库' },
+  archive: { component: archive, title: '作品档案' },
+  'media-pipelines': { component: mediaPipelines, title: '风格与工作流' },
   styles: { component: styles, title: '风格管理' },
   tasks: { component: tasks, title: '任务中心' },
   settings: { component: settings, title: '系统设置' },

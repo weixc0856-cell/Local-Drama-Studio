@@ -1,0 +1,12 @@
+routes:
+  portrait: [z_image_turbo]
+  cinematic: [z_image_turbo]
+  editorial: [z_image_turbo]
+  industrial: [z_image_turbo, flux_3_klein]
+  aero: [z_image_turbo, flux_3_klein]
+  macro: [flux_3_klein]
+  typography: [z_image_turbo, flux_3_klein]
+  poster: [z_image_turbo, flux_3_klein]
+  i2v: [wan_2_1_i2v_14b_lightx2v]
+  foley: [stable_audio_open_1_0]
+  music: [ace_step_1_5_xl_turbo]

@@ -270,7 +270,7 @@ DAY04_TASKS = [
 
 
 def remaster_day04():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day04"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day04"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -330,7 +330,7 @@ def remaster_day04():
 
 
 def remaster_day03():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day03"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day03"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -390,7 +390,7 @@ def remaster_day03():
 
 
 def remaster_day02():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day02"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day02"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -564,7 +564,7 @@ DAY06_TASKS = [
 
 
 def remaster_day05():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day05"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day05"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -624,7 +624,7 @@ def remaster_day05():
 
 
 def remaster_day06():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day06"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day06"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -828,7 +828,7 @@ DAY08_TASKS = [
 
 
 def remaster_day07():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day07"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day07"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -888,7 +888,7 @@ def remaster_day07():
 
 
 def remaster_day08():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day08"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day08"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1032,7 +1032,7 @@ DAY09_TASKS = [
 
 
 def remaster_day09():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day09"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day09"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1352,7 +1352,7 @@ DAY12_TASKS = [
 
 
 def remaster_day10():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day10"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day10"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1412,7 +1412,7 @@ def remaster_day10():
 
 
 def remaster_day11():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day11"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day11"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1472,7 +1472,7 @@ def remaster_day11():
 
 
 def remaster_day12():
-    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties_day12"
+    day_dir = OUTPUT_ROOT / "experiments" / "global_beauties" / "day12"
     remaster_dir = day_dir / "remaster_z_image"
     remaster_dir.mkdir(parents=True, exist_ok=True)
 

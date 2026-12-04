@@ -131,9 +131,9 @@ def run_test_generation():
     prompt_file = ROOT / "prompts" / "day04_tokyo.txt"
     prompt_text = prompt_file.read_text(encoding="utf-8").strip()
 
-    raw_output_dir = output_location("outputs", "test_z_image") / "raw"
-    clean_dir = output_location("outputs", "test_z_image") / "clean_raw"
-    web_dir = output_location("outputs", "test_z_image") / "social_web"
+    raw_output_dir = output_location("experiments", "model_smoke", "z_image") / "raw"
+    clean_dir = output_location("experiments", "model_smoke", "z_image") / "clean_raw"
+    web_dir = output_location("experiments", "model_smoke", "z_image") / "social_web"
 
     t0 = time.time()
     generated = run_generation(
@@ -157,7 +157,7 @@ def run_test_generation():
     print("\n" + "=" * 60)
     print(" Z-Image Turbo Test Execution Completed Successfully!")
     print(f" Total Generation Latency: {elapsed:.2f}s (8 steps)")
-    print(" Output Directory        :", output_location("outputs", "test_z_image"))
+    print(" Output Directory        :", output_location("experiments", "model_smoke", "z_image"))
     print("=" * 60)
 
 

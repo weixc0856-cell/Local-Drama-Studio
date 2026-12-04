@@ -24,7 +24,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day08")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day08")
 ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -379,7 +379,7 @@ def update_master_index():
         table_part = parts[0]
         rest_part = marker + parts[1]
         
-        new_row = """| **Day 08** | **《暮色微醺 · 城市天际线与露台酒廊 (6张全集)》**<br>外滩高空江景、巴黎蒙马特暮色、六本木天台微醺、清潭洞汉江晚霞、阿马尔菲悬崖海景、布拉格查理大桥金顶 | [`experiments/global_beauties_day08/`](experiments/global_beauties_day08/) | [`PATREON_POST.md`](experiments/global_beauties_day08/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties_day08/day08_twilight_cocktails_6grid.png) | 6 张超清原图 |
+        new_row = """| **Day 08** | **《暮色微醺 · 城市天际线与露台酒廊 (6张全集)》**<br>外滩高空江景、巴黎蒙马特暮色、六本木天台微醺、清潭洞汉江晚霞、阿马尔菲悬崖海景、布拉格查理大桥金顶 | [`experiments/global_beauties/day08/`](experiments/global_beauties/day08/) | [`PATREON_POST.md`](experiments/global_beauties/day08/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties/day08/day08_twilight_cocktails_6grid.png) | 6 张超清原图 |
 ---
 
 """

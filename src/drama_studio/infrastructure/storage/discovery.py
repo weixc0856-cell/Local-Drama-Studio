@@ -1284,17 +1284,19 @@ def _iter_files(root: Path, max_depth: int) -> Iterable[Path]:
         yield path
 
 
-def _referenced_paths() -> set[str]:
+def _referenced_paths(*, production_only: bool = False) -> set[str]:
     referenced: set[str] = set()
-    for segments in ROOT.glob("experiments/*/segments.json"):
+    for segments in (() if production_only else ROOT.glob("experiments/*/segments.json")):
         data = read_json(segments) or []
         if isinstance(data, list):
             for seg in data:
                 if isinstance(seg, dict) and seg.get("source"):
                     referenced.add(str(seg["source"]).replace("\\", "/"))
-    for manifest_path in list(ROOT.glob("experiments/*/audio_manifest.json")) + list(
-        ROOT.glob("experiments/*/renders/build_manifest.json")
-    ) + list(ROOT.glob("projects/*/episodes/*/renders/*/build_manifest.json")):
+    manifests = list(ROOT.glob("projects/*/episodes/*/renders/*/build_manifest.json"))
+    if not production_only:
+        manifests.extend(ROOT.glob("experiments/*/audio_manifest.json"))
+        manifests.extend(ROOT.glob("experiments/*/renders/build_manifest.json"))
+    for manifest_path in manifests:
         data = read_json(manifest_path)
         if not isinstance(data, dict):
             continue
@@ -1304,6 +1306,8 @@ def _referenced_paths() -> set[str]:
         for seg in data.get("segments") or []:
             if isinstance(seg, dict) and seg.get("source"):
                 referenced.add(str(seg["source"]).replace("\\", "/"))
+        if production_only:
+            continue
         for value in (data.get("outputs") or {}).values():
             if isinstance(value, str) and value:
                 referenced.add(value.replace("\\", "/"))
@@ -1327,14 +1331,17 @@ def _bind_episode(path: Path, episodes: list[dict[str, Any]]) -> dict[str, Any] 
     return None
 
 
-def scan_assets(store: Any, include_temporary: bool = False, limit: int = 800) -> dict[str, Any]:
-    referenced = _referenced_paths()
+def scan_assets(
+    store: Any, include_temporary: bool = False, limit: int = 800, *, reusable_only: bool = False
+) -> dict[str, Any]:
+    referenced = _referenced_paths(production_only=reusable_only)
     episodes = _episode_lookup(store)
     items: list[dict[str, Any]] = []
     temporary = 0
     formal = 0
     truncated = False
-    for root_name, depth in _SCAN_ROOTS:
+    roots = (*_SCAN_ROOTS, ("assets/audio", 3), ("assets/fonts", 3)) if reusable_only else _SCAN_ROOTS
+    for root_name, depth in roots:
         base = REPO_ROOT if root_name in _REPO_SCAN_ROOTS else ROOT
         root = base / root_name
         if not root.is_dir():
@@ -1343,6 +1350,15 @@ def scan_assets(store: Any, include_temporary: bool = False, limit: int = 800) -
             if path.suffix.lower() not in ASSET_EXT_ALLOW:
                 continue
             is_temp = _is_temporary(path)
+            asset_type = _asset_type(path)
+            is_referenced = rel(path) in referenced
+            curated = root_name == "assets" or paths.is_shared_asset(rel(path))
+            if reusable_only and (
+                asset_type not in {"image", "video", "audio", "subtitle", "font"}
+                or is_temp
+                or not (curated or is_referenced)
+            ):
+                continue
             if is_temp:
                 temporary += 1
                 if not include_temporary:
@@ -1353,7 +1369,6 @@ def scan_assets(store: Any, include_temporary: bool = False, limit: int = 800) -
                 truncated = True
                 continue
             info = file_info(path)
-            asset_type = _asset_type(path)
             binding = _bind_episode(path, episodes)
             items.append(
                 {
@@ -1361,7 +1376,7 @@ def scan_assets(store: Any, include_temporary: bool = False, limit: int = 800) -
                     "type": asset_type,
                     "category": _category(path),
                     "temporary": is_temp,
-                    "referenced": rel(path) in referenced,
+                    "referenced": is_referenced,
                     "episode_id": binding["episode_id"] if binding else None,
                     "project_id": binding["project_id"] if binding else None,
                     "thumb": asset_type in ("image", "video"),

@@ -1,0 +1,29 @@
+id: ace_step_1_5_xl_turbo
+version: 1.0.0
+status: experimental
+executor: local_cpu_audio
+model_id: acestep_1_5_xl
+name: ACE-Step 1.5 XL Turbo
+description: Instrumental music and Chinese vocals. Vocal listening acceptance pending.
+style_tags:
+- orchestral
+- instrumental
+- zh-vocals
+commercial_license:
+  name: MIT / Apache 2.0
+  source: https://huggingface.co/ACE-Music/acestep-v15-xl-turbo-diffusers
+  terms: ACE-Step weights are MIT. The bundled Qwen text encoder is Apache 2.0.
+golden:
+  kind: music
+  seed: 7100
+  prompt: Warm chamber orchestral soundtrack, gentle and spacious.
+  duration_sec: 12
+  bpm: 78
+  key_scale: F major
+  time_signature: 4/4
+  vocal_language: instrumental
+audio_runtime:
+  steps: 8
+  sample_rate: 48000
+  omp_threads: 4
+samples: []

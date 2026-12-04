@@ -212,6 +212,14 @@ def track_comfy_submission(task_id: str, url: str):
         yield prompt_id
 
 
+def register_comfy_worker(task_id: str) -> None:
+    """Let a workspace-owned subprocess use the same prompt tracking as CLI jobs."""
+    path = get_tasks_dir() / f"{task_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _task_lock(path):
+        _write_metadata(path, {"status": "RUNNING", "pid": os.getpid(), "owner": "workspace"})
+
+
 def _finish(meta: dict, status: str, error: str | None, return_code: int) -> None:
     meta.update(
         status=status,

@@ -24,7 +24,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day10")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day10")
 ARTIFACTS_DIR = artifact_directory()
 
 TARGET_W = 1152
@@ -389,7 +389,7 @@ def update_master_index():
         table_part = parts[0]
         rest_part = marker + parts[1]
         
-        new_row = """| **Day 10** | **《芳华初绽 · 顶级杂志封面与二十岁黄金神颜 (10期盛典 · 2K)》**<br>东方天仙重磅真丝、巴黎高定沙龙法式浪漫、昭和纯氧初恋牡丹、清潭水光千金缎面、西西里明艳罗马暮色、维也纳极光翡翠瓷娃娃 | [`experiments/global_beauties_day10/`](experiments/global_beauties_day10/) | [`PATREON_POST.md`](experiments/global_beauties_day10/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties_day10/day10_in_full_bloom_6grid.png) | 6 张超清原图 |
+        new_row = """| **Day 10** | **《芳华初绽 · 顶级杂志封面与二十岁黄金神颜 (10期盛典 · 2K)》**<br>东方天仙重磅真丝、巴黎高定沙龙法式浪漫、昭和纯氧初恋牡丹、清潭水光千金缎面、西西里明艳罗马暮色、维也纳极光翡翠瓷娃娃 | [`experiments/global_beauties/day10/`](experiments/global_beauties/day10/) | [`PATREON_POST.md`](experiments/global_beauties/day10/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties/day10/day10_in_full_bloom_6grid.png) | 6 张超清原图 |
 ---
 
 """

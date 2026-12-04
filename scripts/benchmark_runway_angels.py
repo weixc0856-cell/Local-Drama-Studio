@@ -27,7 +27,7 @@ from scripts.generator import run_generation
 from scripts.postprocess import export_clean_raw, export_social_web, extract_dominant_colors, build_four_grid_board
 from scripts.benchmark_model_comparison import create_side_by_side_board
 
-RUNWAY_DIR = output_location("outputs", "runway_angels_benchmark")
+RUNWAY_DIR = output_location("experiments", "benchmarks", "runway_angels_benchmark")
 RAW_DIR = RUNWAY_DIR / "raw"
 CLEAN_DIR = RUNWAY_DIR / "clean_raw"
 BOARDS_DIR = RUNWAY_DIR / "comparison_boards"

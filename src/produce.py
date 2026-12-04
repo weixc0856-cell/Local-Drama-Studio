@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from uuid import uuid4
 import urllib.error
@@ -46,7 +47,7 @@ from drama_studio.application.operations.cli_task import (
     submit_async_cli,
 )
 
-from drama_studio.paths import comfy_directories, output_location, output_root, repo_root
+from drama_studio.paths import comfy_directories, dated_output, output_location, output_root, repo_root
 
 REPO_ROOT = repo_root()
 OUTPUT_ROOT = output_root()
@@ -174,7 +175,8 @@ def _json_escape(value: str) -> str:
 
 
 def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefix: str,
-                          timeout: int = 1800, *, task_id: str | None = None) -> Path:
+                          timeout: int = 1800, *, task_id: str | None = None,
+                          workflow_path: Path | None = None) -> Path:
     """Generate image via Z-Image Turbo 6B distilled native workflow."""
     wf_template = REPO_ROOT / "workflows" / "z_image_turbo_api.json"
     if not wf_template.exists():
@@ -196,6 +198,8 @@ def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefi
         raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
+    if workflow_path is not None:
+        workflow_path.write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     pid = _submit_production_workflow(wf, task_id)
     hist = wait_for_completion(pid, timeout=timeout)
     imgs = retrieve_output_images(hist)
@@ -206,7 +210,7 @@ def produce_z_image_turbo(prompt: str, width: int, height: int, seed: int, prefi
 
 def produce_flux3_klein(
     prompt: str, width: int, height: int, seed: int, prefix: str,
-    *, task_id: str | None = None,
+    *, task_id: str | None = None, workflow_path: Path | None = None,
 ) -> Path:
     """Generate image via FLUX.3 Klein distilled workflow."""
     wf_template = REPO_ROOT / "workflows" / "flux3_klein_api.json"
@@ -229,12 +233,123 @@ def produce_flux3_klein(
         raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
+    if workflow_path is not None:
+        workflow_path.write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     pid = _submit_production_workflow(wf, task_id)
     hist = wait_for_completion(pid)
     imgs = retrieve_output_images(hist)
     if not imgs:
         raise RuntimeError("No output images returned from FLUX.3 Klein")
     return imgs[-1]
+
+
+def produce_flux3_style_transfer(
+    prompt: str, width: int, height: int, seed: int, prefix: str, input_image: str,
+    *, task_id: str | None = None, workflow_path: Path | None = None,
+) -> Path:
+    """Photo -> hand-media repaint via FLUX.3 Klein, single reference latent (probe arm A).
+
+    euler/simple is mandatory: ADR-033 bans every *_sde sampler on this machine, and the P0
+    probe showed er_sde buys nothing here. One reference only -- a second style-anchor
+    reference leaks the anchor's content into the scene.
+    """
+    wf_template = REPO_ROOT / "workflows" / "flux3_style_transfer_api.json"
+    raw_str = wf_template.read_text(encoding="utf-8")
+    subs = {
+        "{{positive_prompt}}": prompt,
+        "{{input_image}}": input_image,
+        "{{width}}": str(width),
+        "{{height}}": str(height),
+        "{{seed}}": str(seed),
+        "{{steps}}": "16",
+        "{{cfg}}": "1.0",
+        "{{filename_prefix}}": prefix,
+    }
+    for k, v in subs.items():
+        raw_str = raw_str.replace(k, _json_escape(v))
+    wf = json.loads(raw_str)
+    # The template quotes numeric placeholders; send real numbers, as the probe did.
+    wf["12"]["inputs"]["width"] = int(width)
+    wf["12"]["inputs"]["height"] = int(height)
+    wf["8"]["inputs"].update(seed=int(seed), steps=16, cfg=1.0, denoise=1.0)
+
+    if workflow_path is not None:
+        workflow_path.write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pid = _submit_production_workflow(wf, task_id)
+    hist = wait_for_completion(pid)
+    imgs = retrieve_output_images(hist)
+    if not imgs:
+        raise RuntimeError("No output images returned from FLUX.3 style transfer")
+    return imgs[-1]
+
+
+def _run_journal_split(args, task_id, seed: int, style_tag: str,
+                       build_proj: Path, deliver_proj: Path, prompt: str,
+                       prompts_dir: Path, workflows_dir: Path) -> Path:
+    """Three deliverables per case: original photo, repainted image, composed split card."""
+    from drama_studio.domain.style.journal_split import (
+        production_geometry, crop_source, compose_card, save_triplet, platform_note,
+    )
+
+    if args.image:
+        src_path = Path(args.image)
+    else:
+        src_path = produce_z_image_turbo(
+            f"Candid photograph, {args.shot} shot. {args.prompt}",
+            1344, 896, seed, f"{args.project}_journal_source_{seed}", task_id=task_id,
+            workflow_path=workflows_dir / f"{args.project}_journal_source_{seed}_workflow.json")
+    if not src_path.is_file():
+        raise FileNotFoundError(f"source photo not found: {src_path}")
+    src = Image.open(src_path).convert("RGB")
+    geo = production_geometry(src.size, args.aspect, args.megapixels, args.crop_top, args.crop_left,
+                   args.layout, args.target)
+    gw, gh = geo["gen_size"]
+    print(f"[Geometry] aspect={geo['aspect']} gen={gw}x{gh} kept={geo['source_area_kept']:.0%}")
+    print(f"[Layout]   {platform_note(geo)}")
+    print(f"[Platform] feed screen area {geo['feed_area']:.0%} of a 3:4 vertical card")
+
+    photo = crop_source(src, geo)
+    staged_name = f"jsplit_{args.project}_{seed}_{uuid4().hex}.png"
+    photo.save(COMFY_INPUT / staged_name)
+
+    # The frame is part of the identity: two layouts of the same photo/style/seed are two
+    # different deliverables and must never overwrite each other.
+    def _tag(value: str) -> str:
+        return str(value).replace(":", "x").replace(".", "p")
+
+    stem = (f"{args.project}_journal_split{style_tag}"
+            f"_{_tag(args.aspect)}_{args.layout}_{_tag(args.target)}_{seed}")
+    prefix = f"{stem}_styled"
+    img_path = produce_flux3_style_transfer(
+        prompt, gw, gh, seed, prefix, staged_name, task_id=task_id,
+        workflow_path=workflows_dir / f"{stem}_workflow.json")
+    (prompts_dir / f"{stem}_prompt.txt").write_text(prompt + "\n", encoding="utf-8")
+    styled = Image.open(img_path).convert("RGB")
+    card = compose_card(photo, styled, geo, title_pos="paper",
+                        title=getattr(args, "title", None),
+                        watermark=getattr(args, "watermark", None))
+
+    built = save_triplet(photo, styled, card, build_proj, stem)
+    delivered = {}
+    for kind, src_file in built.items():
+        dest = deliver_proj / src_file.name
+        delivered[kind] = _publish_image(dest, lambda path, f=src_file: shutil.copyfile(f, path))
+
+    provenance = {
+        "project": args.project, "style": args.style, "seed": seed,
+        "source": str(src_path), "geometry": geo, "prompt": prompt,
+        "workflow": "workflows/flux3_style_transfer_api.json",
+        "steps": 16, "cfg": 1.0, "sampler": "euler", "scheduler": "simple",
+        "references": 1, "deliverables": {k: str(v) for k, v in delivered.items()},
+    }
+    prov_path = build_proj / f"{stem}_provenance.json"
+    prov_path.write_text(json.dumps(provenance, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print("\n[+] Journal split triplet completed!")
+    for kind, path in delivered.items():
+        print(f"    {kind:9s} {path}")
+    print(f"    provenance {prov_path}")
+    return delivered["split"]
 
 
 def create_sbs_comparison_board(left_img_path: Path, right_img_path: Path, out_path: Path,
@@ -312,6 +427,7 @@ def _verify_image_delivery(path: Path) -> None:
 
 def _publish_image(path: Path, write_image) -> Path:
     # Stage beside the destination so a failed verification preserves the last delivery.
+    path.parent.mkdir(parents=True, exist_ok=True)
     staged = path.with_name(f".{path.stem}.{uuid4().hex}{path.suffix}")
     try:
         write_image(staged)
@@ -320,6 +436,25 @@ def _publish_image(path: Path, write_image) -> Path:
     finally:
         staged.unlink(missing_ok=True)
     return path
+
+
+def _draft_label(project_id: str, draft_run: str | None) -> str:
+    if draft_run:
+        series, run = draft_run.split("/", 1)
+        return run if re.match(r"^\d{8}-", run) else f"{series}-{run}"
+    return project_id
+
+
+def _initialize_experiment(directory: Path) -> None:
+    try:
+        with (directory / "README.md").open("x", encoding="utf-8") as handle:
+            handle.write(
+                f"# {directory.name}\n\n"
+                "Review outputs, prompt files, and workflows are stored in this directory.\n\n"
+                "## Goal and comparison\n\n## Results\n\n## Next run\n"
+            )
+    except FileExistsError:
+        pass
 
 
 def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
@@ -331,7 +466,20 @@ def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
     seed = args.seed if args.seed is not None else int(time.time()) % 1000000
 
     style_tag = ""
-    if getattr(args, "style", None):
+    if task_type == "journal_split":
+        if not getattr(args, "style", None):
+            raise ValueError("journal_split requires --style <atlas style id>")
+        if not getattr(args, "image", None) and (args.target != "3:4" or not args.prompt):
+            raise ValueError("Provide --image, or use --target 3:4 with a source photo --prompt")
+        from drama_studio.domain.style.journal_split import production_prompt
+        from drama_studio.domain.style.z_image_atlas import ZImageStyleAtlas
+        _style = ZImageStyleAtlas().get_style(args.style)
+        # Medium-only wording: subject, scene and composition come from the reference photo.
+        prompt = production_prompt(_style.id)
+        style_tag = f"_{_style.code}_{_style.id}"
+        print(f"[Atlas] Transfer style: [{_style.code}] {_style.name} ({_style.name_en})")
+        print(f"[Atlas] Medium-only prompt: {prompt}")
+    elif getattr(args, "style", None):
         from drama_studio.domain.style.z_image_atlas import ZImageStyleAtlas, ZImagePromptCompiler
         atlas = ZImageStyleAtlas()
         style = atlas.get_style(args.style)
@@ -346,38 +494,77 @@ def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
         raise ValueError("Either --prompt or --style must be provided")
 
     proj_dir = PROJECTS_DIR / project_id
+    draft = getattr(args, "draft", False)
+    draft_run = getattr(args, "draft_run", None)
     build_proj = BUILD_DIR / project_id
-    deliver_proj = DELIVER_DIR / project_id
+    if draft_run:
+        build_proj = BUILD_DIR / "runs" / draft_run / project_id
+    review_root = (
+        dated_output("experiments", _draft_label(project_id, draft_run)) if draft
+        else dated_output("deliver", project_id, "images")
+    )
+    deliver_proj = review_root / "images" if draft else review_root
+    prompts_dir = review_root / "prompts" if draft else review_root
+    workflows_dir = review_root / "workflows" if draft else review_root
     if getattr(args, "dry_run", False):
         print("[Mode] DRY-RUN / OFFLINE VERIFICATION")
         print(f"       Prompt verified: {prompt[:90]}...")
-        print(f"       Resolution:      {width}x{height} | Seed: {seed}")
+        if task_type == "journal_split":
+            from drama_studio.domain.style.journal_split import production_geometry, platform_note
+            _source_size = (1344, 896)
+            if args.image:
+                with Image.open(args.image) as source:
+                    _source_size = source.size
+            _geo = production_geometry(_source_size, args.aspect, args.megapixels, args.crop_top,
+                            args.crop_left, args.layout, args.target)
+            _gw, _gh = _geo["gen_size"]
+            print(f"       Source:          {_source_size[0]}x{_source_size[1]} | kept {_geo['source_area_kept']:.0%}")
+            print(f"       Resolution:      {_gw}x{_gh} (from --aspect/--megapixels) | Seed: {seed}")
+            print(f"       Layout:          {platform_note(_geo)}")
+            print(f"       Feed area:       {_geo['feed_area']:.0%} of a 3:4 vertical card")
+        else:
+            print(f"       Resolution:      {width}x{height} | Seed: {seed}")
         print(f"       Project Output:  {deliver_proj}")
         return None
 
     if not check_comfy_live():
         raise RuntimeError(f"ComfyUI is offline at {COMFY_URL}")
 
-    for directory in (proj_dir, build_proj, deliver_proj):
+    work_dirs = (build_proj, deliver_proj, prompts_dir, workflows_dir) if draft else (proj_dir, build_proj, deliver_proj)
+    for directory in work_dirs:
         directory.mkdir(parents=True, exist_ok=True)
+    if draft:
+        _initialize_experiment(review_root)
 
     print("=" * 70)
     print(f" Production Image Task · Project: {project_id} | Type: {task_type.upper()}")
     print("=" * 70)
 
+    # 0. Journal split -> FLUX.3 Klein single-reference repaint + composed card
+    if task_type == "journal_split":
+        print("[Route] Journal split: FLUX.3 Klein reference-latent repaint (single reference)")
+        return _run_journal_split(
+            args, task_id, seed, style_tag, build_proj, deliver_proj, prompt, prompts_dir, workflows_dir,
+        )
+
     # 1. Portrait / Cinematic / Editorial -> Single Engine Z-Image Turbo
     if task_type in ("portrait", "cinematic", "editorial"):
         print(f"[Route] Single-Engine Selected: Z-Image Turbo (6B DiT Native Realism)")
         prefix = f"{project_id}_{task_type}{style_tag}_z_image"
-        img_path = produce_z_image_turbo(prompt, width, height, seed, prefix, task_id=task_id)
+        comfy_prefix = f"runs/{draft_run}/{prefix}" if draft_run else prefix
+        review_stem = f"{prefix}_{seed}" if draft else f"{prefix}_deliver"
+        workflow_path = workflows_dir / f"{review_stem}_workflow.json"
+        img_path = produce_z_image_turbo(
+            prompt, width, height, seed, comfy_prefix, task_id=task_id,
+            workflow_path=workflow_path,
+        )
 
         # Deliverable
-        dest_build = build_proj / f"{prefix}_{seed}.png"
-        dest_deliver = deliver_proj / f"{prefix}_deliver.png"
-        shutil.copy(img_path, dest_build)
+        dest_deliver = deliver_proj / f"{review_stem}.png"
+        prompt_path = prompts_dir / f"{review_stem}_prompt.txt"
+        prompt_path.write_text(prompt + "\n", encoding="utf-8")
         _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
         print(f"\n[+] Production Completed!")
-        print(f"    Build Artifact:   {dest_build}")
         print(f"    Deliver Artifact: {dest_deliver}")
         return dest_deliver
 
@@ -391,7 +578,10 @@ def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
         prefix_f = f"{project_id}_{task_type}_flux3"
 
         print("\n[*] Engine 1/2: Generating Z-Image Turbo native...")
-        img_z = produce_z_image_turbo(prompt, width, height, seed, prefix_z, task_id=task_id)
+        img_z = produce_z_image_turbo(
+            prompt, width, height, seed, prefix_z, task_id=task_id,
+            workflow_path=workflows_dir / f"{prefix_z}_{seed}_workflow.json",
+        )
         saved_z = compare_build / f"{prefix_z}.png"
         shutil.copy(img_z, saved_z)
 
@@ -400,11 +590,17 @@ def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
         flux_prompt = prompt
         if len(prompt.split()) < 15:
             flux_prompt += ", professional studio lighting, highly detailed, masterwork, sharp focus"
-        img_f = produce_flux3_klein(flux_prompt, width, height, seed, prefix_f, task_id=task_id)
+        img_f = produce_flux3_klein(
+            flux_prompt, width, height, seed, prefix_f, task_id=task_id,
+            workflow_path=workflows_dir / f"{prefix_f}_{seed}_workflow.json",
+        )
         saved_f = compare_build / f"{prefix_f}.png"
         shutil.copy(img_f, saved_f)
 
         sbs_path = deliver_proj / f"{project_id}_{task_type}_sbs_comparison.png"
+        (prompts_dir / f"{sbs_path.stem}_prompt.txt").write_text(
+            f"Z-Image Turbo\n{prompt}\n\nFLUX.3 Klein\n{flux_prompt}\n", encoding="utf-8",
+        )
         _publish_image(sbs_path, lambda path: create_sbs_comparison_board(
             saved_z, saved_f, path,
             title_left="Z-Image Turbo (Native 6B DiT)",
@@ -420,8 +616,13 @@ def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
     else:
         print(f"[Route] Default fallback to Z-Image Turbo for {task_type}")
         prefix = f"{project_id}_{task_type}"
-        img_path = produce_z_image_turbo(prompt, width, height, seed, prefix, task_id=task_id)
-        dest_deliver = deliver_proj / f"{prefix}_deliver.png"
+        stem = f"{prefix}_{seed}" if draft else f"{prefix}_deliver"
+        img_path = produce_z_image_turbo(
+            prompt, width, height, seed, prefix, task_id=task_id,
+            workflow_path=workflows_dir / f"{stem}_workflow.json",
+        )
+        dest_deliver = deliver_proj / f"{stem}.png"
+        (prompts_dir / f"{stem}_prompt.txt").write_text(prompt + "\n", encoding="utf-8")
         _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
         print(f"[+] Delivered: {dest_deliver}")
         return dest_deliver
@@ -508,9 +709,19 @@ def _run_video_production(args, task_id: Optional[str] = None):
     # ComfyUI queues resolve LoadImage paths at execution time.
     job_id = uuid4().hex
     build_proj = BUILD_DIR / project_id / job_id
-    deliver_proj = DELIVER_DIR / project_id / job_id
-    for directory in (build_proj, deliver_proj):
-        directory.mkdir(parents=True)
+    draft_run = getattr(args, "draft_run", None)
+    draft = getattr(args, "draft", False)
+    review_root = (
+        dated_output("experiments", _draft_label(project_id, draft_run))
+        if draft else dated_output("deliver", project_id, "videos")
+    )
+    deliver_proj = review_root / "videos" if draft else review_root
+    prompts_dir = review_root / "prompts" if draft else review_root
+    workflows_dir = review_root / "workflows" if draft else review_root
+    for directory in (build_proj, deliver_proj, prompts_dir, workflows_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+    if draft:
+        _initialize_experiment(review_root)
 
     print("=" * 70)
     print(f" Production Video Task · Project: {project_id} | Aspect: {aspect}")
@@ -570,6 +781,11 @@ def _run_video_production(args, task_id: Optional[str] = None):
     wf = json.loads(raw_str)
     end_input = comfy_end.relative_to(COMFY_INPUT).as_posix() if comfy_end else None
     _apply_wan_conditioning(wf, getattr(args, "clip_vision", ""), end_input)
+    metadata_stem = f"{project_id}_{job_id[:8]}"
+    (workflows_dir / f"{metadata_stem}_workflow.json").write_text(
+        json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+    )
+    (prompts_dir / f"{metadata_stem}_prompt.txt").write_text(prompt + "\n", encoding="utf-8")
     pid = _submit_production_workflow(wf, task_id)
     hist = wait_for_completion(pid, timeout=3600)
     frames = retrieve_output_images(hist)
@@ -579,46 +795,46 @@ def _run_video_production(args, task_id: Optional[str] = None):
     print(f"\n[+] Extracted {len(frames)} frames from ComfyUI.")
 
     # Assembly & Super-Resolution with FFmpeg
-    raw_mp4 = build_proj / f"{project_id}_raw_16fps.mp4"
-    post_mp4 = deliver_proj / f"{project_id}_32fps_2k.mp4"
+    post_mp4 = deliver_proj / f"{project_id}_{job_id[:8]}_32fps_2k.mp4"
 
-    temp_seq = build_proj / "temp_seq"
-    temp_seq.mkdir()
+    with tempfile.TemporaryDirectory(prefix="wan-", dir=build_proj) as temp:
+        temp_seq = Path(temp)
+        raw_mp4 = temp_seq / f"{project_id}_raw_16fps.mp4"
 
-    for idx, f in enumerate(frames):
-        shutil.copy(f, temp_seq / f"frame_{idx:05d}.png")
+        for idx, f in enumerate(frames):
+            shutil.copy(f, temp_seq / f"frame_{idx:05d}.png")
 
-    # 1. Raw 16fps
-    cmd_raw = [
-        "ffmpeg", "-y", "-framerate", "16",
-        "-i", str(temp_seq / "frame_%05d.png"),
-        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
-        str(raw_mp4)
-    ]
-    subprocess.run(cmd_raw, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(f"[FFmpeg] 16fps raw video assembled -> {raw_mp4.name}")
+        # 1. Raw 16fps
+        cmd_raw = [
+            "ffmpeg", "-y", "-framerate", "16",
+            "-i", str(temp_seq / "frame_%05d.png"),
+            "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+            str(raw_mp4)
+        ]
+        subprocess.run(cmd_raw, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(f"[FFmpeg] 16fps raw video assembled -> {raw_mp4.name}")
 
-    # 2. 2x Lanczos Super-Res + 32fps Optical Flow Interpolation
-    vf = (
-        f"scale={post_w}:{post_h}:flags=lanczos,tpad=stop_mode=clone:stop=2,"
-        "minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
-    )
-    cmd_post = [
-        "ffmpeg", "-y", "-i", str(raw_mp4),
-        "-vf", vf, "-frames:v", str(len(frames) * 2), "-video_track_timescale", "32",
-        "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p",
-        str(post_mp4)
-    ]
-    print(f"[FFmpeg] Processing 2x Lanczos Super-Res + 32fps optical flow interpolation...")
-    subprocess.run(cmd_post, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(f"[FFmpeg] Postprocessed 2K 32fps video delivered -> {post_mp4.name}")
+        # 2. 2x Lanczos Super-Res + 32fps Optical Flow Interpolation
+        vf = (
+            f"scale={post_w}:{post_h}:flags=lanczos,tpad=stop_mode=clone:stop=2,"
+            "minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+        )
+        cmd_post = [
+            "ffmpeg", "-y", "-i", str(raw_mp4),
+            "-vf", vf, "-frames:v", str(len(frames) * 2), "-video_track_timescale", "32",
+            "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p",
+            str(post_mp4)
+        ]
+        print(f"[FFmpeg] Processing 2x Lanczos Super-Res + 32fps optical flow interpolation...")
+        subprocess.run(cmd_post, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(f"[FFmpeg] Postprocessed 2K 32fps video delivered -> {post_mp4.name}")
 
     # 3. Audio Muxing (Commercial Permissive Dual Track)
-    master_mp4 = deliver_proj / f"{project_id}_audiovisual_master.mp4"
+    master_mp4 = deliver_proj / f"{project_id}_{job_id[:8]}_audiovisual_master.mp4"
     bgm_file = args.bgm
     if not bgm_file:
         # Default to benchmarked ambient soundtrack if available
-        default_bgm = output_location("outputs", "audio_benchmark", "case01_drama_tokyo_rain_ambient.wav")
+        default_bgm = output_location("experiments", "benchmarks", "audio_benchmark", "case01_drama_tokyo_rain_ambient.wav")
         if default_bgm.exists():
             bgm_file = str(default_bgm)
 
@@ -753,14 +969,31 @@ def main():
     # Subcommand: image
     p_img = subparsers.add_parser("image", help="Produce images with auto-routing")
     p_img.add_argument("--project", required=True, help="Project Identifier")
-    p_img.add_argument("--type", default="portrait", choices=["portrait", "cinematic", "editorial", "industrial", "aero", "typography", "poster"], help="Task routing category")
+    p_img.add_argument("--type", default="portrait", choices=["portrait", "cinematic", "editorial", "industrial", "aero", "typography", "poster", "journal_split"], help="Task routing category")
     p_img.add_argument("--prompt", default="", help="Prompt text (optional if --style is provided)")
     p_img.add_argument("--style", default=None, help="Style ID or code from Z-Image Atlas (e.g. editorial_fashion, 01, song_aesthetics)")
+    p_img.add_argument("--image", default=None, help="Source photo (journal_split)")
+    p_img.add_argument("--shot", choices=["medium", "wide"], default="medium",
+                       help="Shot size for journal_split native 3:2 source generation")
+    p_img.add_argument("--aspect", default="auto",
+                       help="journal_split frame: 'auto' keeps the source frame, or W:H. Never fixed.")
+    p_img.add_argument("--megapixels", type=float, default=1.2,
+                       help="journal_split generation budget, snapped to /16")
+    p_img.add_argument("--crop-top", type=float, default=0.5, help="Vertical crop anchor 0..1")
+    p_img.add_argument("--crop-left", type=float, default=0.5, help="Horizontal crop anchor 0..1")
+    p_img.add_argument("--layout", default="auto", choices=["auto", "stack", "side"],
+                       help="stack = top/bottom, side = left/right; auto picks the closer fit")
+    p_img.add_argument("--target", default="3:4",
+                       help="Finished card ratio; 3:4 is the feed cover, 1:1 the zero-crop rotation")
+    p_img.add_argument("--title", default=None, help="Handwritten English title on the paper margin")
+    p_img.add_argument("--watermark", default=None, help="Small signature on the card")
     p_img.add_argument("--subject", default=None, help="Custom subject when using --style")
     p_img.add_argument("--width", type=int, default=768, help="Image width (default 768)")
     p_img.add_argument("--height", type=int, default=1360, help="Image height (default 1360)")
     p_img.add_argument("--seed", type=int, default=None, help="Random seed")
     p_img.add_argument("--dry-run", action="store_true", help="Validate workflow payload and routing without submitting to ComfyUI")
+    p_img.add_argument("--draft", action="store_true", help="Write review images to a dated experiment instead of deliver")
+    p_img.add_argument("--draft-run", metavar="SERIES/RUN", help="Share one dated experiment across related images")
     p_img.add_argument("--async", "-a", dest="is_async", action="store_true", help="Submit task asynchronously in background and return immediately (Phase B)")
     p_img.add_argument("--task-id", default=None, help=argparse.SUPPRESS)
 
@@ -783,6 +1016,8 @@ def main():
     p_vid.add_argument("--aspect", required=True, choices=["9:16", "16:9"], help="Video aspect ratio")
     p_vid.add_argument("--prompt", default="", help="Optional video motion prompt")
     p_vid.add_argument("--bgm", default="", help="Optional background music file")
+    p_vid.add_argument("--draft", action="store_true", help="Write review videos to a dated experiment instead of deliver")
+    p_vid.add_argument("--draft-run", metavar="SERIES/RUN", help="Share one dated experiment across related videos")
     p_vid.add_argument("--async", "-a", dest="is_async", action="store_true", help="Submit video task asynchronously in background and return immediately (Phase B)")
     p_vid.add_argument("--task-id", default=None, help=argparse.SUPPRESS)
 
@@ -804,6 +1039,12 @@ def main():
     t_cancel.add_argument("task_id", help="Task ID")
 
     args = parser.parse_args()
+    if getattr(args, "draft_run", None) and (
+        not args.draft
+        or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*", args.draft_run)
+        or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", args.project)
+    ):
+        parser.error("--draft-run requires --draft, a SERIES/RUN slug, and a project slug")
 
     if args.command == "status":
         handle_status()

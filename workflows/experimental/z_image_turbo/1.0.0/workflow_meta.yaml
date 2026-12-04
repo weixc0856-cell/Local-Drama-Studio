@@ -1,0 +1,59 @@
+id: z_image_turbo
+version: 1.0.0
+status: experimental
+executor: comfyui_local
+model_id: z_image_turbo
+name: Z-Image Turbo
+description: Editorial portraits and everyday realism
+style_tags:
+- portrait
+- editorial
+- cinematic
+commercial_license:
+  name: Apache 2.0 (upstream)
+  source: https://huggingface.co/Tongyi-MAI/Z-Image-Turbo
+  terms: Verify provenance for the local GGUF build.
+golden:
+  kind: image
+  prompt: Natural daylight, grounded cinematic detail.
+  seed: 7100
+  width: 768
+  height: 1360
+bindings:
+  prompt:
+  - node: '4'
+    input: text
+  width:
+  - node: '6'
+    input: width
+  height:
+  - node: '6'
+    input: height
+  seed:
+  - node: '7'
+    input: seed
+  steps:
+  - node: '7'
+    input: steps
+  cfg:
+  - node: '7'
+    input: cfg
+  sampler_name:
+  - node: '7'
+    input: sampler_name
+  scheduler:
+  - node: '7'
+    input: scheduler
+  filename_prefix:
+  - node: '9'
+    input: filename_prefix
+sampler_defaults:
+  steps: 8
+  cfg: 1.0
+  sampler_name: euler
+  scheduler: simple
+samples: []
+model_sha256:
+  unet_gguf: 4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c
+  text_encoder: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+  vae: afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38

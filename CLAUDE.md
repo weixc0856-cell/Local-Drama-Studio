@@ -20,6 +20,7 @@ Industrial local multi-modal short-drama and technical documentary production pi
 - **Two physical roots, fully decoupled**:
   - Repo root (`./`): code, config, workflows, docs, small manifests.
   - Content output root (`$DRAMA_OUTPUT_ROOT`, mapped via `./studio_data` junction): `projects/`, `build/`, `deliver/`, `experiments/`, `outputs/`.
+- **Output areas**: Final packages go in `deliver/<media>/YYYYMMDD-topic/`, or `deliver/<media>/<series>/YYYYMMDD-issue-NN/` for series. Keep disposable intermediates in `build/` and review media, prompts, workflows and notes in `experiments/YYYYMMDD-topic/`. Pass `--draft --async` for test renders and `--draft` when assembling an editorial issue for review.
 - **Path Resolution**: Read from `config/local-paths.yaml` (template: `config/local-paths.example.yaml`) or `drama_studio.paths`. Never hardcode local drive letters (`C:`, `D:`) or usernames into git-tracked files.
 - **Model Storage**: Canonical models stored outside repo in `$DRAMA_MODELS_ROOT` (configured via `config/local-paths.yaml`).
 
@@ -53,6 +54,15 @@ python src/produce.py atlas mix --base song_aesthetics --borrow luxury_product -
 python src/produce.py atlas benchmark --mode recipe --all --seeds 42 --size square --live --resume
 python src/produce.py atlas score --run-dir "<run>" --style <id> --mode recipe --seed 42 --purity 4
 python src/produce.py image --project <id> --type portrait --style editorial_fashion
+
+# Journal split (photo -> hand-media repaint, three deliverables: original / styled / split card)
+# Single reference latent + medium-only wording, euler/simple. Aspect and layout are never fixed.
+python src/produce.py image --project <id> --type journal_split --image <photo.png> --style watercolor \
+  --aspect 3:2 --crop-top 0.04 --layout stack --target 3:4 --title "One More Chapter" --async   # feed cover
+python src/produce.py image --project <id> --type journal_split --image <photo.png> --style watercolor \
+  --aspect auto --layout side --target 1:1 --async                                              # zero-crop rotation
+python scripts/probe_journal_split.py --source <photo.png> --anchor <any.png> --recommend        # aspect/layout board, no GPU
+python scripts/build_journal_split.py --photo <p.png> --styled <s.png> --out-dir <dir> --stem c1 --layout side --target 1:1
 ```
 
 ## Z-Image Style Atlas (config/z_image_styles.yaml)

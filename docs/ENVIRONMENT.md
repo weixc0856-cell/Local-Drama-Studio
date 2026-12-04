@@ -73,6 +73,8 @@
 
 - 生成环境：`runtime/ComfyUI/.venv`；`scripts\start.ps1` 等待 `/system_stats`，`scripts\stop.ps1` 只杀本项目进程树。
 - 模型经 `runtime/ComfyUI/extra_model_paths.yaml` 映射到 `<DRAMA_MODELS_ROOT>/`：`diffusion_models` 同时暴露顶层与 `diffusion_models/` 子目录，`text_encoders`、`vae` 各自映射。
+- [最新视觉盘点](VISUAL_PIPELINE_TEST_PLAN.md#1-本机能力清单)记录生产实例可枚举的 Qwen 图像模型、LoRA、姿态/深度节点与 Wan 候选节点。模型文件、节点注册和推理验收分别记录。
+- Qwen-Image-2.1 默认不参与生图或色彩对比。旧色彩实验允许显式指定 `--model M3_qwen_image_2.1`。Z-Image、FLUX 的 Qwen 文本编码器按现有工作流加载。
 - 模型切换不需要重启；`/free` 通常是 no-op（自动卸载）。
 
 ## 5. 模型目录

@@ -39,7 +39,7 @@ graphic_design 19、east_ink 9、aesthetic_bundle 8、craft_object 8、printmaki
 ## 4. 浏览器
 
 ```
-http://127.0.0.1:8765/image_styles/browser/index.html
+旧版生成式浏览器已清理。现从工作台「作品档案」查看历史实验。
 ```
 索引 1469 张 / 15 个 run（phase1_zimage + 阶梯、resort、fixes、smoke 等历史批次）。
 支持按 L1/L2/引擎/run/评分过滤、搜索、收藏、标失败、3×5 评分、四图并排、跳到同风格。

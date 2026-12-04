@@ -1,19 +1,18 @@
-import { get, thumbUrl } from '../api.js';
+import { get, mediaUrl, thumbUrl } from '../api.js';
 import {
-  esc, fmtBytes, fmtTime, loading, errorBox, emptyState, pageHead, toast,
+  esc, fmtBytes, errorBox, emptyState, pageHead,
 } from '../ui.js';
 import { openPreview } from '../preview.js';
 
 const TYPES = [
   ['', '全部'], ['image', '图片'], ['video', '视频'], ['audio', '音频'],
-  ['subtitle', '字幕'], ['text', '文本'], ['json', 'JSON'], ['font', '字体'], ['log', '日志'],
+  ['subtitle', '字幕'], ['font', '字体'],
 ];
 
-let localState = { type: '', query: '', includeTemp: false, items: [] };
+let localState = { type: '', query: '', items: [] };
 
 function matches(item) {
   if (localState.type && item.type !== localState.type) return false;
-  if (!localState.includeTemp && item.temporary) return false;
   if (localState.query) {
     const q = localState.query.toLowerCase();
     if (!item.path.toLowerCase().includes(q)) return false;
@@ -22,12 +21,13 @@ function matches(item) {
 }
 
 function grid(items) {
-  if (!items.length) return emptyState('没有匹配的素材', '调整类型/关键词，或勾选“包含实验临时文件”。');
+  if (!items.length) return emptyState('没有匹配的素材', localState.query ? '试试其他搜索词。' : '该分类暂无已收录素材。');
   return `<div class="asset-grid">${items.map((item) => `
     <div class="asset" data-path="${esc(item.path)}">
       ${item.type === 'image' || item.type === 'video'
         ? `<div class="asset-thumb" style="background-image:url('${thumbUrl(item.path, 360)}')">
             ${item.referenced ? '<span class="ref-flag">引用</span>' : ''}</div>`
+        : item.type === 'font' ? `<div class="asset-thumb"><span data-font-sample>山水 Aa</span></div>`
         : `<div class="asset-thumb"><span style="font-size:18px;color:var(--faint)">${
             { audio: '♪', subtitle: '字', text: 'T', json: '{ }', font: 'Aa', log: '⋯' }[item.type] || '·'}</span>
             ${item.referenced ? '<span class="ref-flag">引用</span>' : ''}</div>`}
@@ -43,15 +43,30 @@ function grid(items) {
     </div>`).join('')}</div>`;
 }
 
+const fontPreviews = new Map();
+
+async function previewFont(sample, path) {
+  if (!fontPreviews.has(path)) {
+    const family = `studio-asset-font-${fontPreviews.size}`;
+    const face = new FontFace(family, `url("${mediaUrl(path)}")`);
+    fontPreviews.set(path, face.load().then((loaded) => {
+      document.fonts.add(loaded);
+      return family;
+    }, () => null));
+  }
+  const family = await fontPreviews.get(path);
+  if (family) sample.style.fontFamily = family;
+  else sample.title = '字体文件无法在浏览器中预览';
+}
+
 export default {
   async render(view, params) {
     let data;
     try {
-      data = await get(`/api/assets?include_temporary=${localState.includeTemp ? 'true' : 'false'}&limit=1200`);
+      data = await get('/api/assets?reusable_only=true&limit=1200');
     } catch (err) { view.innerHTML = errorBox(err); return; }
     localState.items = data.items || [];
     localState.formalTotal = data.formal_total || 0;
-    localState.tempTotal = data.temporary_total || 0;
     localState.truncated = Boolean(data.truncated);
     localState.type = params.type || localState.type || '';
     localState.query = params.q || '';
@@ -59,22 +74,20 @@ export default {
     const draw = () => {
       const items = localState.items.filter(matches);
       view.querySelector('#asset-grid').innerHTML = grid(items);
-      const total = localState.includeTemp
-        ? (localState.formalTotal || 0) + (localState.tempTotal || 0)
-        : (localState.formalTotal || 0);
       const note = localState.truncated ? '（已达显示上限）' : '';
       view.querySelector('#asset-count').textContent =
-        `${items.length} 个匹配 · 仓库内共 ${total} 个可扫描文件${note}`;
+        `${items.length} 个匹配 · 共 ${localState.formalTotal} 个可复用素材${note}`;
+      const byPath = new Map(items.map((item) => [item.path, item]));
       view.querySelectorAll('[data-path]').forEach((el) => {
-        el.addEventListener('click', () => {
-          const item = localState.items.find((i) => i.path === el.dataset.path);
-          if (item) openPreview(item);
-        });
+        const item = byPath.get(el.dataset.path);
+        const sample = el.querySelector('[data-font-sample]');
+        if (sample) previewFont(sample, item.path);
+        el.addEventListener('click', () => openPreview(item));
       });
     };
 
     view.innerHTML = `
-      ${pageHead('素材库', '按真实文件扫描。实验临时文件默认隐藏；“引用”表示被当前生产 manifest 或分镜引用。')}
+      ${pageHead('素材库', '集中查看素材目录和生产清单引用的媒体。')}
       <div class="panel mb16">
         <div class="panel-body">
           <div class="row wrap" style="justify-content:space-between">
@@ -85,10 +98,7 @@ export default {
             <div class="row">
               <input class="input" id="asset-search" placeholder="搜索文件名 / 路径" value="${esc(localState.query)}"
                 style="width:260px">
-              <label class="row small muted" style="gap:6px;cursor:pointer">
-                <input type="checkbox" id="include-temp" ${localState.includeTemp ? 'checked' : ''}>
-                包含实验临时文件（${data.temporary_total || 0}）
-              </label>
+              <a href="#/archive">查看作品与试跑</a>
             </div>
           </div>
           <div class="tiny muted mt8" id="asset-count"></div>
@@ -109,17 +119,6 @@ export default {
     view.querySelector('#asset-search').addEventListener('input', (event) => {
       clearTimeout(debounce);
       debounce = setTimeout(() => { localState.query = event.target.value.trim(); draw(); }, 200);
-    });
-    view.querySelector('#include-temp').addEventListener('change', async (event) => {
-      localState.includeTemp = event.target.checked;
-      try {
-        const fresh = await get(`/api/assets?include_temporary=${localState.includeTemp ? 'true' : 'false'}&limit=1200`);
-        localState.items = fresh.items || [];
-        localState.formalTotal = fresh.formal_total || 0;
-        localState.tempTotal = fresh.temporary_total || 0;
-        localState.truncated = Boolean(fresh.truncated);
-        draw();
-      } catch (err) { toast(err.message, 'bad'); }
     });
   },
 };
