@@ -55,29 +55,31 @@
 
 ## 四、 本地已就绪资产与调用模板
 
-### 1. 已验证就绪的角色 LoRA 资产（位于 `runtime/ComfyUI/models/loras/`）
-- `girlslikeflux_jjy.safetensors`：鞠婧祎（仙侠灵动美少女，触发词 `girlslikeflux_jjy`）
-- `girlslikeflux_lyf5.safetensors`：刘亦菲（清冷脱俗神仙姐姐，触发词 `girlslikeflux_lyf5`）
-- `girlslikeflux_cdl.safetensors`：陈都灵（温婉古典书卷白月光，触发词 `girlslikeflux_cdl`）
+### 1. 生产加载器当前可枚举的角色 LoRA
 
-### 2. 生产级双 LoRA 调用示例（Python / CLI）
+文件由 ComfyUI 的本机模型映射提供。核对 `LoraLoaderModelOnly` 的实际选项。枚举表示能被发现，效果需按底模、触发词和强度分别验收。
+- 涉及真人的 LoRA 文件名、触发词和角色对应关系从外部私有实验清单读取。
+
+同一实例还列出 `characters/` 下的 `fairy_maiden_v1`、`immortal_lady_v1`、`scholar_maiden_v1` 和 `styles/chinese_manhua_v1`，以及摄影风格 `flux_film_foto`、`flux_realism_xlabs`。缺少匹配权重时使用参考图和局部合成。各权重的对照矩阵见 [视觉管线测试计划](VISUAL_PIPELINE_TEST_PLAN.md#3-静帧矩阵)。
+
+### 2. 双 LoRA 对照调用示例（Python / CLI）
 ```powershell
-# 使用通用双 LoRA 工作流
+$studio = .venv\Scripts\python.exe -c "from drama_studio.paths import output_root; print(output_root())"
 .venv\Scripts\python.exe scripts\r0_comfy_probe.py `
   --workflow workflows\flux3_dual_lora_t2i_api.json `
-  --params experiments\actors_test\params_dual.json `
-  --out experiments\actors_test\output_dual `
+  --params (Join-Path $studio 'experiments/actors_test/params_dual.json') `
+  --out (Join-Path $studio 'experiments/actors_test/output_dual') `
   --timeout 600
 ```
 
 `params_dual.json` 配置标准：
 ```json
 {
-  "positive_prompt": "girlslikeflux_cdl, chinese anime, guofeng illustration, breathtaking scenery...",
-  "lora_name_1": "girlslikeflux_cdl.safetensors",
-  "lora_strength_1": 0.78,
-  "lora_name_2": "chinese_ink_style_flux.safetensors",
-  "lora_strength_2": 0.50,
+  "positive_prompt": "<local-trigger>, Chinese ink illustration of a fictional traveler",
+  "lora_name_1": "<local-character-weight>",
+  "lora_strength_1": 0.45,
+  "lora_name_2": "styles\\chinese_manhua_v1.safetensors",
+  "lora_strength_2": 0.45,
   "width": 576,
   "height": 1024,
   "seed": 20261125,

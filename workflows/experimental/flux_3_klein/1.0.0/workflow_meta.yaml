@@ -1,0 +1,60 @@
+id: flux_3_klein
+version: 1.0.0
+status: experimental
+executor: comfyui_local
+model_id: flux_3_klein
+name: FLUX.3 Klein
+description: Industrial, aerospace, macro and paired comparison
+style_tags:
+- industrial
+- aero
+- macro
+- typography
+- poster
+commercial_license:
+  name: FLUX Kommunity License (upstream)
+  source: https://github.com/black-forest-labs/flux-3-image-klein
+  terms: Check the upstream model terms and the local quantized build provenance.
+golden:
+  kind: image
+  prompt: Natural daylight, grounded cinematic detail.
+  seed: 7100
+  width: 768
+  height: 1360
+bindings:
+  prompt:
+  - node: '4'
+    input: text
+  width:
+  - node: '6'
+    input: width
+  height:
+  - node: '6'
+    input: height
+  seed:
+  - node: '7'
+    input: seed
+  steps:
+  - node: '7'
+    input: steps
+  cfg:
+  - node: '7'
+    input: cfg
+  sampler_name:
+  - node: '7'
+    input: sampler_name
+  scheduler:
+  - node: '7'
+    input: scheduler
+  filename_prefix:
+  - node: '9'
+    input: filename_prefix
+sampler_defaults:
+  steps: 16
+  cfg: 1.0
+  sampler_name: er_sde
+  scheduler: simple
+model_sha256:
+  unet_gguf: a0fe17e27da7660832a3ae3fe35b9c5cd0d81566a4ea5ec7bb4a26421d4f8542
+  text_encoder: 32de113cbf8282b02cbff0794b637b9d6676da09314a1db5a30bcea9bf4ee01c
+  vae: 868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3

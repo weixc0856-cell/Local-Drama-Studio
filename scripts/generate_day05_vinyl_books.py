@@ -23,7 +23,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day05")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day05")
 ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -316,7 +316,7 @@ def update_master_index():
     with open(index_file, "r", encoding="utf-8") as f:
         content = f.read()
     if "Day 05" not in content:
-        day05_row = "| **Day 05** | **《文艺黄昏 · 黑胶唱片与复古书店》**<br>独立老书店窗边、伦敦黑胶唱片行、神保町古书架、首尔三清洞黑胶艺廊 | [`experiments/global_beauties_day05/`](experiments/global_beauties_day05/) | [`PATREON_POST.md`](experiments/global_beauties_day05/PATREON_POST.md) | [4 联排大图](experiments/global_beauties_day05/day05_vinyl_books_4grid.png) | 4 张超清原图 |\n"
+        day05_row = "| **Day 05** | **《文艺黄昏 · 黑胶唱片与复古书店》**<br>独立老书店窗边、伦敦黑胶唱片行、神保町古书架、首尔三清洞黑胶艺廊 | [`experiments/global_beauties/day05/`](experiments/global_beauties/day05/) | [`PATREON_POST.md`](experiments/global_beauties/day05/PATREON_POST.md) | [4 联排大图](experiments/global_beauties/day05/day05_vinyl_books_4grid.png) | 4 张超清原图 |\n"
         content = content.replace("## 🚀 每次发帖 3 步操作指引", day05_row + "\n---\n\n## 🚀 每次发帖 3 步操作指引")
         with open(index_file, "w", encoding="utf-8") as f:
             f.write(content)

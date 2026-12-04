@@ -26,7 +26,7 @@ WF_SINGLE_LORA = ROOT / "workflows" / "flux3_lora_t2i_api.json"
 WF_DUAL_LORA = ROOT / "workflows" / "flux3_dual_lora_t2i_api.json"
 WF_BASE = ROOT / "workflows" / "flux3_t2i_api.json"
 
-OUTPUT_DIR = output_location("experiments", "global_beauties")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day01")
 ARTIFACTS_DIR = artifact_directory()
 
 TARGET_W = 1152

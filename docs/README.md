@@ -5,13 +5,14 @@
 
 ---
 
-## 1. 核心生产与架构文档（29 份）
+## 1. 核心生产与架构文档
 
 | 文档 | 内容与定位 | 状态 |
 | :--- | :--- | :---: |
 | [PRD.md](PRD.md) | 产品定位、范围、需求编号、验收标准（SSOT） | `DECISION` |
 | [ENVIRONMENT.md](ENVIRONMENT.md) | 硬件/软件、双 venv、模型目录、端口、显存、双引擎与 Wan 14B 技术栈 | `DECISION` |
 | [REPO_LAYOUT.md](REPO_LAYOUT.md) | 仓库 vs 产出根物理隔离、Junction 联接、DDD 分层、依赖规则 | `DECISION` |
+| [产出目录与清理](PRODUCTION_GUIDE.md#产出目录与清理) | 正式交付、中间渲染和评审试片的目录边界 | `DECISION` |
 | [WIDESCREEN_VIDEO_GENERATION_GUIDELINES.md](WIDESCREEN_VIDEO_GENERATION_GUIDELINES.md) | **16:9 横屏视频防糊工程规范**（潜空间 Token 载荷、景别控制、景深虚化） | `PASS_VERIFIED` |
 | [PORTRAIT_PRODUCTION_SOP.md](PORTRAIT_PRODUCTION_SOP.md) | **人像全流程生产 SOP 标准**（Z-Image Turbo 裸跑原生肤质控制） | `PASS_VERIFIED` |
 | [PORTRAIT_QA_CHECKLIST.md](PORTRAIT_QA_CHECKLIST.md) | 人像出图逐项验收清单 | `DECISION` |
@@ -20,6 +21,7 @@
 | [Z_IMAGE_STYLE_FINDINGS.md](Z_IMAGE_STYLE_FINDINGS.md) | **Z-Image 风格实测结论**（58 张实拍、五维评分、5 类失败模式与已验证修法、吞吐基线） | `PASS_VERIFIED` |
 | [Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md](Z_IMAGE_2K_4K_UPSCALE_FINDINGS.md) | **2K/4K 静帧放大实测结论**（五条路线对照、真细节 vs 空放大、8 组多风格扫描、XPU 禁用 SDE 采样器、分块 VAE 契约、提示词 JSON 转义） | `PASS_VERIFIED` |
 | [COMFYUI_PIPELINE_UPGRADE.md](COMFYUI_PIPELINE_UPGRADE.md) | 姿态与深度预处理、Wan 视觉条件、RIFE 插帧和静帧超分的接入与验收 | `PARTIAL` |
+| [VISUAL_PIPELINE_TEST_PLAN.md](VISUAL_PIPELINE_TEST_PLAN.md) | 本机模型、LoRA 与 Wan 盘点，人物参考、全速动作及 12 类 × 6 张的 Z-Image 验证矩阵 | `DECISION` |
 | [HEALING_STYLE_LANES_FINDINGS.md](HEALING_STYLE_LANES_FINDINGS.md) | **治愈系三车道风格实测**（写实 / 2D / 2.5D 同内容对照、seed 稳定性、服装与背影提示词缺陷） | `PENDING_REVIEW` |
 | [HEALING_AUDIO_FINDINGS.md](HEALING_AUDIO_FINDINGS.md) | **治愈系配乐/人声/环境声实测**（纯 CPU fp32、ACE-Step 显式 bpm/调性、带宽与电平测量；听感待人工） | `PENDING_REVIEW` |
 | [GOTHIC_AGING_TEST_FINDINGS.md](GOTHIC_AGING_TEST_FINDINGS.md) | **哥特奇幻"真人化"单镜头可行性测试**（参考片 BV1FFyhzSE6y 逐镜头分析、photoreal+简化魔法微动效关键帧与视频实测、粒子呼吸幅度发现） | `PENDING_REVIEW` |
@@ -37,6 +39,7 @@
 | [TOKEN_ECONOMY_PORT.md](TOKEN_ECONOMY_PORT.md) | **Token Economy 跨工具交接规格**（Codex / Antigravity 配置面、守卫可移植性、分期方案、计费口径） | `DECISION` |
 | [TOKEN_ECONOMY_PORT_STATUS.md](TOKEN_ECONOMY_PORT_STATUS.md) | Codex 侧实施状态（阶段 A + B 均已落地，真实调用证据、hook 信任机制、fail-open 盲点） | `PASS_VERIFIED` |
 | [PATREON_RETROSPECTIVE_UPGRADE_PLAN.md](PATREON_RETROSPECTIVE_UPGRADE_PLAN.md) | 往期资产画质升档三波排期（废弃 576×1024 旧基底） | `DECISION` |
+| [MEDIA_PIPELINES.md](MEDIA_PIPELINES.md) | 多模态工作流登记、试跑与产物退役 | 实施指南 |
 | [GUIDE.md](GUIDE.md) | 启动/关闭、统一 CLI (`src/produce.py`)、开发测试排障 | `DECISION` |
 
 ---
@@ -47,6 +50,7 @@
 2. **生图与视频实操**：
    - 电影级人像直出：PORTRAIT_PRODUCTION_SOP $\rightarrow$ Z_IMAGE_TURBO_DEPLOYMENT
    - 16:9 横屏电影级短片：WIDESCREEN_VIDEO_GENERATION_GUIDELINES
+   - 人物定版、武戏和跨题材试片：[视觉管线测试计划](VISUAL_PIPELINE_TEST_PLAN.md)
    - 工业/机械/海报双引擎比拼：`src/produce.py image --type industrial`
    - 静帧高清放大（封顶 2K）：Z_IMAGE_2K_4K_UPSCALE_FINDINGS $\rightarrow$ DECISIONS ADR-033
    - 长任务提交与查询：GUIDE §3（`--async` + `task list|status|log|cancel`）

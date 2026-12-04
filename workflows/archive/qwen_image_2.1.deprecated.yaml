@@ -1,0 +1,4 @@
+id: qwen_image_2_1
+status: deprecated
+workflow: qwen_image_2.1_api.json
+retirement_reason: "视觉生产收敛至 Z-Image Turbo、FLUX.3 Klein 和 Wan。保留原图供历史对照。"

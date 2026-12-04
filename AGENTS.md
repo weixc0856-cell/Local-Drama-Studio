@@ -7,6 +7,15 @@ Token-economy port plan and execution boundaries: `docs/TOKEN_ECONOMY_PORT.md` (
 - Never write drive letters or usernames into git-tracked files. Resolve paths via
   `config/local-paths.yaml` / `drama_studio.paths`; content output lives under `studio_data/`.
 - Media binaries and generated outputs never enter git.
+- Reserve `deliver/` for final deliverables. Store intermediate renders in `build/`
+  and test batches, casting, review boards and working notes in `experiments/`.
+- Deliveries use `deliver/<images|videos|audio|svg>/YYYYMMDD-topic/`. Keep review
+  images, exact prompts, workflow files and notes together in `experiments/YYYYMMDD-topic/`.
+  Treat `build/` as disposable after durable results have been checked.
+- For image tests use `produce.py image --draft --async --draft-run series/run`.
+  Reuse the run ID for related images. Keep each run's review board, prompt references
+  and findings in the dated experiment directory. Use
+  `scripts/generate_editorial_series.py --draft` when assembling an issue for review.
 
 ## Token economy (measured: one 15h session burned ~12.3M billable-input equiv)
 Deliverables live on disk; context is only working memory. Keep it small:

@@ -35,7 +35,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day12")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day12")
 ARTIFACTS_DIR = artifact_directory()
 
 TARGET_W = 1152
@@ -410,7 +410,7 @@ def update_master_index():
         table_part = parts[0]
         rest_part = marker + parts[1]
         
-        new_row = """| **Day 12** | **《光影史诗 · 全球电影巨制神级女主角特辑 (6张全集 · 大师构图 2K)》**<br>王家卫雨夜执伞回眸、007赌场吧台香槟侧倚、岩井俊二车窗托腮看海、韩国现代豪宅凭栏看夜景、托斯卡纳石阶提篮回眸、赛博天台倚栏插兜 | [`experiments/global_beauties_day12/`](experiments/global_beauties_day12/) | [`PATREON_POST.md`](experiments/global_beauties_day12/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties_day12/day12_cinema_muses_6grid.png) | 6 张超清原图 |
+        new_row = """| **Day 12** | **《光影史诗 · 全球电影巨制神级女主角特辑 (6张全集 · 大师构图 2K)》**<br>王家卫雨夜执伞回眸、007赌场吧台香槟侧倚、岩井俊二车窗托腮看海、韩国现代豪宅凭栏看夜景、托斯卡纳石阶提篮回眸、赛博天台倚栏插兜 | [`experiments/global_beauties/day12/`](experiments/global_beauties/day12/) | [`PATREON_POST.md`](experiments/global_beauties/day12/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties/day12/day12_cinema_muses_6grid.png) | 6 张超清原图 |
 ---
 
 """

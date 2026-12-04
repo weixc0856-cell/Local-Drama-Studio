@@ -15,7 +15,11 @@ helpers, so no test depends on the machine layout.
 from __future__ import annotations
 
 import os
+import json
+import re
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 DEFAULT_OUTPUT_ROOT = Path("./studio_data")
 
@@ -61,7 +65,45 @@ def output_location(*parts: str) -> Path:
     path = root.joinpath(*parts).resolve()
     if not path.is_relative_to(root) or path.is_relative_to(repo_root().resolve()):
         raise ValueError(f"Output path must stay under the external output root: {path}")
+    migration = root / "layout-paths.json"
+    if migration.is_file() and not path.exists():
+        aliases = json.loads(migration.read_text(encoding="utf-8"))
+        for candidate in (path, *path.parents):
+            if not candidate.is_relative_to(root):
+                break
+            target = aliases.get(candidate.relative_to(root).as_posix())
+            if target:
+                resolved = (root / target / path.relative_to(candidate)).resolve()
+                if not resolved.is_relative_to(root):
+                    raise ValueError(f"Invalid migrated output path: {resolved}")
+                return resolved
     return path
+
+
+def studio_date() -> str:
+    try:
+        timezone = ZoneInfo("Asia/Shanghai")
+    except ZoneInfoNotFoundError:
+        from datetime import timedelta, timezone as fixed_timezone
+        timezone = fixed_timezone(timedelta(hours=8))
+    return datetime.now(timezone).strftime("%Y%m%d")
+
+
+def dated_output(area: str, label: str, media: str | None = None, *, series: str | None = None) -> Path:
+    """A flat dated run in experiments or a media/date batch in deliver."""
+    slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+    if not slug:
+        raise ValueError("Output batch needs a name")
+    batch = slug if re.match(r"^\d{8}-", slug) else f"{studio_date()}-{slug}"
+    if area == "experiments" and media is None and series is None:
+        return output_location(area, batch)
+    if area == "deliver" and media in {"images", "videos", "audio", "svg"}:
+        if series is not None:
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", series):
+                raise ValueError(f"Invalid delivery series: {series}")
+            return output_location(area, media, series, batch)
+        return output_location(area, media, batch)
+    raise ValueError(f"Unsupported output area or media: {area}, {media}")
 
 
 def artifact_directory() -> Path:
@@ -161,7 +203,7 @@ def config_root(root: Path | None = None) -> Path:
 def output_path(value: str | Path) -> Path:
     """Resolve a workspace-relative artifact path against the output root."""
     path = Path(value)
-    return path if path.is_absolute() else output_root() / path
+    return path if path.is_absolute() else output_location(str(path))
 
 
 def projects_root() -> Path:

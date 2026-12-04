@@ -23,7 +23,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day03")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day03")
 ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))

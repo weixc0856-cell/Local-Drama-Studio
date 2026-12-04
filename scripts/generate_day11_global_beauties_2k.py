@@ -29,7 +29,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day11")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day11")
 ARTIFACTS_DIR = artifact_directory()
 
 TARGET_W = 1152
@@ -398,7 +398,7 @@ def update_master_index():
             new_lines = []
             for l in lines:
                 if "Day 11" in l:
-                    new_lines.append("| **Day 11** | **《象牙塔的微光 · 全球顶尖名校校花封面特辑 (6张全集 · 2K)》**<br>古都百年图书馆学霸白月光、剑桥石柱长廊英伦古典、早稻田红砖初恋文学少女、延世常春藤财阀名媛、博洛尼亚古老拱廊法学女神、耶鲁哥特回廊极光精灵 | [`experiments/global_beauties_day11/`](experiments/global_beauties_day11/) | [`PATREON_POST.md`](experiments/global_beauties_day11/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties_day11/day11_campus_muses_6grid.png) | 6 张超清原图 |")
+                    new_lines.append("| **Day 11** | **《象牙塔的微光 · 全球顶尖名校校花封面特辑 (6张全集 · 2K)》**<br>古都百年图书馆学霸白月光、剑桥石柱长廊英伦古典、早稻田红砖初恋文学少女、延世常春藤财阀名媛、博洛尼亚古老拱廊法学女神、耶鲁哥特回廊极光精灵 | [`experiments/global_beauties/day11/`](experiments/global_beauties/day11/) | [`PATREON_POST.md`](experiments/global_beauties/day11/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties/day11/day11_campus_muses_6grid.png) | 6 张超清原图 |")
                 else:
                     new_lines.append(l)
             table_part = "\n".join(new_lines)

@@ -24,6 +24,8 @@ scripts\cosyvoice_server.ps1 -Action start     # VoxCPM2（脚本名保留历史
 .venv\Scripts\drama.exe serve --port 8765
 ```
 
+启动后从侧栏打开「作品档案」，也可访问 [作品档案](http://127.0.0.1:8765/#/archive)。它读取产出目录下的 SQLite 目录库。新批次或新图片入库后，可运行 `python scripts/studio_catalog.py rebuild` 刷新。
+
 ```powershell
 scripts\stop.ps1
 scripts\llm_server.ps1 -Action stop

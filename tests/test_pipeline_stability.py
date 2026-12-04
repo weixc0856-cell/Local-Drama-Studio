@@ -70,6 +70,7 @@ def test_explicit_dry_run_is_validated_without_rendering(image_task, monkeypatch
 
 
 def test_two_wan_runs_isolate_inputs_frames_and_exports(tmp_path, monkeypatch):
+    monkeypatch.setenv("DRAMA_OUTPUT_ROOT", str(tmp_path))
     for field in ("COMFY_INPUT", "BUILD_DIR", "DELIVER_DIR"):
         monkeypatch.setattr(produce, field, tmp_path / field.lower())
     anchors = [tmp_path / "red.png", tmp_path / "blue.png"]
@@ -103,13 +104,12 @@ def test_two_wan_runs_isolate_inputs_frames_and_exports(tmp_path, monkeypatch):
             assert image.getpixel((0, 0)) == ((255, 0, 0) if color == "red" else (0, 0, 255))
     raw = [argv for argv in encodes if "-framerate" in argv]
     assert len({argv[argv.index("-i") + 1] for argv in raw}) == 2
-    outputs = list(produce.DELIVER_DIR.glob("same/*/*.mp4"))
-    jobs = {path.parent for path in outputs}
-    assert len(jobs) == 2
-    for job in jobs:
-        assert {path.name for path in outputs if path.parent == job} == {
-            "same_32fps_2k.mp4", "same_audiovisual_master.mp4",
-        }
+    assert all(not Path(argv[argv.index("-i") + 1]).parent.exists() for argv in raw)
+    outputs = list((tmp_path / "deliver" / "videos").glob("*-same/*.mp4"))
+    post = {path.stem.removesuffix("_32fps_2k") for path in outputs if path.stem.endswith("_32fps_2k")}
+    master = {path.stem.removesuffix("_audiovisual_master") for path in outputs if path.stem.endswith("_audiovisual_master")}
+    assert len(outputs) == 4
+    assert len(post) == 2 and post == master
 
 
 @pytest.mark.parametrize("change", ["positive_prompt", "negative_prompt", "seed", "model", "workflow_version"])

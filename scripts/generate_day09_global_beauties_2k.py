@@ -20,7 +20,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day09")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day09")
 ARTIFACTS_DIR = artifact_directory()
 
 TARGET_W = 1152
@@ -388,7 +388,7 @@ def update_master_index():
             new_lines = []
             for l in lines:
                 if "Day 09" in l:
-                    new_lines.append("| **Day 09** | **《秋意浓郁 · 金叶长廊与经典风衣 (20岁巅峰神颜 · 2K)》**<br>古都红墙银杏天仙、塞纳河畔法式甜欲少女、京都岚山20岁初恋神颜、三清洞温润千金、西西里21岁明艳少女、维也纳20岁极光瓷娃娃 | [`experiments/global_beauties_day09/`](experiments/global_beauties_day09/) | [`PATREON_POST.md`](experiments/global_beauties_day09/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties_day09/day09_autumn_trench_6grid.png) | 6 张超清原图 |")
+                    new_lines.append("| **Day 09** | **《秋意浓郁 · 金叶长廊与经典风衣 (20岁巅峰神颜 · 2K)》**<br>古都红墙银杏天仙、塞纳河畔法式甜欲少女、京都岚山20岁初恋神颜、三清洞温润千金、西西里21岁明艳少女、维也纳20岁极光瓷娃娃 | [`experiments/global_beauties/day09/`](experiments/global_beauties/day09/) | [`PATREON_POST.md`](experiments/global_beauties/day09/PATREON_POST.md) | [6 宫格母版大图](experiments/global_beauties/day09/day09_autumn_trench_6grid.png) | 6 张超清原图 |")
                 else:
                     new_lines.append(l)
             table_part = "\n".join(new_lines)

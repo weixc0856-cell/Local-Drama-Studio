@@ -23,7 +23,7 @@ WF_LORA = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_lora
 WF_BASE = str(Path(__file__).resolve().parent.parent / "workflows" / "flux3_t2i_api.json")
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT_DIR = output_location("experiments", "global_beauties_day08")
+OUTPUT_DIR = output_location("experiments", "global_beauties", "day08")
 ARTIFACTS_DIR = artifact_directory()
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -322,7 +322,7 @@ def update_master_index():
     with open(index_file, "r", encoding="utf-8") as f:
         content = f.read()
     if "Day 08" not in content:
-        day08_row = "| **Day 08** | **《夏夜微醺 · 露天酒吧与城市天际线》**<br>上海外滩香槟(刘亦菲)、巴黎蒙马特烛光(赫本+苏菲玛索)、东京六本木微醺(中森明菜+松隆子)、首尔江南无边水景(全智贤+宋慧乔) | [`experiments/global_beauties_day08/`](experiments/global_beauties_day08/) | [`PATREON_POST.md`](experiments/global_beauties_day08/PATREON_POST.md) | [4 联排大图](experiments/global_beauties_day08/day08_rooftop_cocktails_4grid.png) | 4 张超清原图 |\n"
+        day08_row = "| **Day 08** | **《夏夜微醺 · 露天酒吧与城市天际线》**<br>上海外滩香槟(刘亦菲)、巴黎蒙马特烛光(赫本+苏菲玛索)、东京六本木微醺(中森明菜+松隆子)、首尔江南无边水景(全智贤+宋慧乔) | [`experiments/global_beauties/day08/`](experiments/global_beauties/day08/) | [`PATREON_POST.md`](experiments/global_beauties/day08/PATREON_POST.md) | [4 联排大图](experiments/global_beauties/day08/day08_rooftop_cocktails_4grid.png) | 4 张超清原图 |\n"
         content = content.replace("## 🚀 每次发帖 3 步操作指引", day08_row + "\n---\n\n## 🚀 每次发帖 3 步操作指引")
         with open(index_file, "w", encoding="utf-8") as f:
             f.write(content)

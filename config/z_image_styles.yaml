@@ -886,3 +886,172 @@ styles:
       light fills the shadows, and the polished terrace mirrors the whole scene. Distant floating peaks surface
       through fine atmospheric haze. Restrained deep blue, vermilion and white marble palette, historically
       plausible Tang-dynasty timber architecture, anamorphic widescreen, clean frame without lettering.
+
+  rain_long_exposure:
+    id: rain_long_exposure
+    code: "40"
+    category: A
+    name: 雨夜长曝光
+    name_en: Rainy Night Long Exposure
+    application: 城市空镜、纪实摄影
+    dimensions:
+      subject: a cyclist stopped beside a curb while a tram passes
+      scene: a rainy urban intersection at blue hour
+      composition: 35 mm street-level framing, fixed camera, foreground cyclist separated from the tram
+      lighting: cool ambient sky with warm station lamps reflected in puddles
+      medium_style: tripod-mounted long-exposure night photography
+      color_texture: cool asphalt, amber lateral light trails, wet fabric
+      constraints: stationary cyclist and building edges remain sharp, without duplicated bodies
+    positive_prompt: >-
+      A cyclist stopped beside a curb while a tram passes.
+      A rainy urban intersection at blue hour.
+      35 mm street-level framing, fixed camera, foreground cyclist separated from the tram.
+      Cool ambient sky with warm station lamps reflected in puddles.
+      Tripod-mounted long-exposure night photography.
+      Cool asphalt, amber lateral light trails, wet fabric.
+      Stationary cyclist and building edges remain sharp, without duplicated bodies.
+
+  aerial_terrain:
+    id: aerial_terrain
+    code: "41"
+    category: B
+    name: 航拍地貌
+    name_en: Aerial Terrain
+    application: 外景勘景、环境过场
+    dimensions:
+      subject: a winding river cutting through basalt terraces
+      scene: a misty valley beyond a coastal estuary at dawn
+      composition: high oblique aerial view with a readable river course and foreground cliffs
+      lighting: soft low sun through thin mist, distance visible through fading contrast
+      medium_style: documentary drone photography
+      color_texture: cool slate rock, silver water and muted ochre grass
+      constraints: continuous river banks, stable horizon and believable distance haze
+    positive_prompt: >-
+      A winding river cutting through basalt terraces.
+      A misty valley beyond a coastal estuary at dawn.
+      High oblique aerial view with a readable river course and foreground cliffs.
+      Soft low sun through thin mist, distance visible through fading contrast.
+      Documentary drone photography.
+      Cool slate rock, silver water and muted ochre grass.
+      Continuous river banks, stable horizon and believable distance haze.
+
+  macro_focus_stack:
+    id: macro_focus_stack
+    code: "42"
+    category: E
+    name: 微距焦点堆栈
+    name_en: Focus-stacked Macro
+    application: 材质微距、自然观察、产品特写
+    dimensions:
+      subject: a single dew bead on a fern frond with visible veins
+      scene: a shaded woodland floor with a quiet distant background
+      composition: extreme macro crop with just the bead and adjacent leaflets in the sharp plane
+      lighting: diffused daylight with one coherent specular highlight per light source
+      medium_style: focus-stacked 100 mm macro photography
+      color_texture: natural leaf green, crisp veins and transparent water
+      constraints: connected leaf structure and realistic refraction through one bead
+    positive_prompt: >-
+      A single dew bead on a fern frond with visible veins.
+      A shaded woodland floor with a quiet distant background.
+      Extreme macro crop with just the bead and adjacent leaflets in the sharp plane.
+      Diffused daylight with one coherent specular highlight per light source.
+      Focus-stacked 100 mm macro photography.
+      Natural leaf green, crisp veins and transparent water.
+      Connected leaf structure and realistic refraction through one bead.
+
+  manga_halftone:
+    id: manga_halftone
+    code: "43"
+    category: D
+    name: 黑白网点漫画
+    name_en: Monochrome Halftone Manga
+    application: 漫画分镜、黑白印刷画格
+    dimensions:
+      subject: a courier in a raincoat looking back beneath a station clock
+      scene: a railway platform in the rain
+      composition: one readable manga panel with clear space near the upper right
+      lighting: ink shadows beneath the canopy and clean reflected highlights
+      medium_style: black ink linework and printed halftone screentones
+      color_texture: black, paper white and a single consistent dot screen
+      constraints: clear contour hierarchy with empty space for typeset dialogue
+    positive_prompt: >-
+      A courier in a raincoat looking back beneath a station clock.
+      A railway platform in the rain.
+      One readable manga panel with clear space near the upper right.
+      Ink shadows beneath the canopy and clean reflected highlights.
+      Black ink linework and printed halftone screentones.
+      Black, paper white and a single consistent dot screen.
+      Clear contour hierarchy with empty space for typeset dialogue.
+
+  cyanotype_botanical:
+    id: cyanotype_botanical
+    code: "44"
+    category: H
+    name: 蓝晒植物影像
+    name_en: Botanical Cyanotype
+    application: 纸本实验插画、海报底图
+    dimensions:
+      subject: fern silhouettes and fragments of fern stem
+      scene: a flat sheet of coated cotton paper
+      composition: flat overhead view with generous margins and several overlapping specimens
+      lighting: contact-print exposure with pale silhouettes against exposed paper
+      medium_style: botanical cyanotype photogram
+      color_texture: Prussian blue with uneven coating edges and off-white fibers
+      constraints: botanical outlines remain legible through overlaps and there is no lettering
+    positive_prompt: >-
+      Fern silhouettes and fragments of fern stem.
+      A flat sheet of coated cotton paper.
+      Flat overhead view with generous margins and several overlapping specimens.
+      Contact-print exposure with pale silhouettes against exposed paper.
+      Botanical cyanotype photogram.
+      Prussian blue with uneven coating edges and off-white fibers.
+      Botanical outlines remain legible through overlaps and there is no lettering.
+
+  architectural_axonometric:
+    id: architectural_axonometric
+    code: "45"
+    category: F
+    name: 建筑轴测剖视
+    name_en: Architectural Axonometric Cutaway
+    application: 美术场景设定、技术图示草稿
+    dimensions:
+      subject: a small glass greenhouse with one roof bay removed to show the interior
+      scene: a clean drawing sheet with a single building
+      composition: consistent parallel axonometric axes and a cutaway showing the aisle and benches
+      lighting: neutral even light with limited shadow so outlines remain readable
+      medium_style: architectural concept drawing with line weights and muted material fill
+      color_texture: warm-white paper, dark fine lines and muted green glazing
+      constraints: columns align with roof supports and there are no fabricated dimension labels
+    positive_prompt: >-
+      A small glass greenhouse with one roof bay removed to show the interior.
+      A clean drawing sheet with a single building.
+      Consistent parallel axonometric axes and a cutaway showing the aisle and benches.
+      Neutral even light with limited shadow so outlines remain readable.
+      Architectural concept drawing with line weights and muted material fill.
+      Warm-white paper, dark fine lines and muted green glazing.
+      Columns align with roof supports and there are no fabricated dimension labels.
+
+  ink_halftone_wash:
+    id: ink_halftone_wash
+    code: "46"
+    category: D
+    name: 钢笔网点淡彩
+    name_en: Ink Halftone Wash
+    application: 手帐分屏特辑、日式插画叙事、图文首图
+    dimensions:
+      subject: a young woman in a raincoat pausing on a wet city sidewalk
+      scene: a quiet street just after light rain, brick walls and leafy hedges
+      composition: the figure held slightly off centre while the scene dissolves into open paper around the edges
+      lighting: soft overcast daylight with flat even modelling and no photographic specular highlights
+      medium_style: Japanese pen-and-ink illustration with printed halftone screentones and light transparent colour washes
+      color_texture: muted dusty blue, brick red, sage green and cream at low saturation, even dot screens grading into bare paper
+      constraints: clean confident ink contours with a clear line hierarchy, the face redrawn as illustration with drawn eyes and soft blush strokes on the cheeks, background dots fading out into warm cream paper
+    positive_prompt: >-
+      A young woman in a raincoat pausing on a wet city sidewalk.
+      A quiet street just after light rain, brick walls and leafy hedges.
+      The figure held slightly off centre while the scene dissolves into open paper around the edges.
+      Soft overcast daylight with flat even modelling and no photographic specular highlights.
+      Japanese pen-and-ink illustration with printed halftone screentones and light transparent colour washes.
+      Muted dusty blue, brick red, sage green and cream at low saturation, even dot screens grading into bare paper.
+      Clean confident ink contours with a clear line hierarchy, the face redrawn as illustration with drawn eyes
+      and soft blush strokes on the cheeks, background dots fading out into warm cream paper.
