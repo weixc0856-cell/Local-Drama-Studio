@@ -134,10 +134,6 @@ def serve(
     uvicorn.run("drama_studio.interfaces.http.api:app", host=host, port=port, reload=reload)
 
 
-if __name__ == "__main__":
-    app()
-
-
 # --------------------------------------------------------------------------
 # Script-to-Film production layer (docs/FILM_PRODUCTION_GUIDE.md)
 # --------------------------------------------------------------------------
@@ -230,3 +226,7 @@ def style_check_image(
         "issues": [{"level": i.level, "code": i.code, "message": i.message} for i in issues],
     }, ensure_ascii=False))
     raise typer.Exit(0 if not any(item.level == "error" for item in issues) else 1)
+
+
+if __name__ == "__main__":
+    app()

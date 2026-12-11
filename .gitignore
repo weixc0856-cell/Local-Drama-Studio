@@ -119,14 +119,23 @@ config/style_packs/*/*/reference_board/candidates/jobs_manifest.json
 
 # Local environment (machine paths). Track .env.example instead.
 .env
+.env.*
+!.env.example
 config/local-paths.yaml
 
-# Claude Code per-machine overrides (project settings.json is tracked)
+# IDE & local editor workspace tasks (may contain machine-specific paths)
+.vscode/
+
+# Claude Code per-machine overrides and transient state (project settings.json is tracked)
 .claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/worktrees/
+.claude/checkpoints/
 
 # Legacy Windows directory junction or checkout-local output directory
 /studio_data
 
 # Additional binary formats
 *.bin
+
 

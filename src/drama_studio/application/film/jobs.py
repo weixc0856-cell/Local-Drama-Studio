@@ -143,8 +143,9 @@ def build_wan_jobs(
         shot_frames = frames or (121 if shot.duration_seconds > 3.5 else 73)
         if width % 32 or height % 32:
             raise ValueError(f"Wan width/height must be divisible by 32, got {width}x{height}")
+        from drama_studio.application.film.prompts import FILM_NEGATIVE
         if pack is not None:
-            from drama_studio.application.film.prompts import FILM_NEGATIVE, cinematic_video_prefix, physical_motion_for, motion_phrase
+            from drama_studio.application.film.prompts import cinematic_video_prefix, physical_motion_for, motion_phrase
 
             layers = {"foreground": shot.layers.foreground, "background": shot.layers.background}
             video_prompt = compile_video_prompt(
@@ -163,8 +164,7 @@ def build_wan_jobs(
                 video_prompt = video_prompt + ". physical motion: " + physical
         else:
             video_prompt = compile_shot_prompts(shot, project.bible)["video_prompt"]
-            from drama_studio.application.film.prompts import FILM_NEGATIVE as _FILM_NEGATIVE
-        negative = _FILM_NEGATIVE
+        negative = FILM_NEGATIVE
         if pack is not None:
             avoid = getattr(getattr(pack, "video", None), "avoid", None) or []
             if avoid:

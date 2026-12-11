@@ -175,11 +175,22 @@ class OpenAICompatibleLLMClient:
         self.api_key = api_key
         self.max_tokens = max_tokens
         self.temperature = temperature
+        self._owns_client = http_client is None
         self._client = http_client or httpx.Client(
             base_url=self.base_url,
             timeout=httpx.Timeout(timeout_s),
             trust_env=False,
         )
+
+    def close(self) -> None:
+        if self._owns_client:
+            self._client.close()
+
+    def __enter__(self) -> "OpenAICompatibleLLMClient":
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        self.close()
 
     def complete(self, pass_name: PassName, context: dict) -> LLMPassOutput:
         headers = {}

@@ -1,5 +1,5 @@
 schema_version: "1.0"
-default_profile: narrator_blend_my80_sun20
+default_profile: narrator_self_v2
 
 # Reference WAVs are local-only (ignored by Git): restore assets/audio/prompts/*.wav
 # or re-record before using a zero-shot profile on a fresh clone.
@@ -10,7 +10,7 @@ default_profile: narrator_blend_my80_sun20
 # Only APPROVED profiles may enter a production TTS run. A candidate may be
 # used for auditions only with an explicit non-production command.
 profiles:
-  - profile_id: narrator_blend_my80_sun20
+  - profile_id: narrator_self_v2
     display_name: "默认旁白（my_voice_clean_v2）"
     tts_mode: zero_shot
     prompt_audio: "assets/audio/prompts/my_voice_clean_v2.wav"
@@ -18,9 +18,9 @@ profiles:
     speed: 1.0
     status: APPROVED
     commercial_allowed: true
-    license_evidence: "assets/audio/prompts/VOICE_RIGHTS.md（2026-11-07 用户确认可用）"
-    asset_id: prompt_blend_my80_sun20
-    notes: "2026-11-07 用户指定为默认音色，并确认已检索、可正常使用。"
+    license_evidence: "assets/audio/prompts/VOICE_RIGHTS.md（2026-11-07 项目所有者本人干声确认可用）"
+    asset_id: prompt_my_voice_clean_v2
+    notes: "2026-11-07 项目所有者指定为默认本人参考音（原 profile_id 误沿用混音名，已更正并与 BLOCKED 混音资产解耦）。"
 
   - profile_id: narrator_self
     display_name: "旁白（本人参考音）"

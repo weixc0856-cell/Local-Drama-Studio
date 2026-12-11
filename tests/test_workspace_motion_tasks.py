@@ -42,7 +42,7 @@ def test_motion_and_audio_tasks_wire_the_production_cli(workspace) -> None:
 
     aesthetic = workspace.tasks.AestheticPlanParams(episode_id=episode_id, style="ink_wash")
     aesthetic_argv = workspace.tasks._aesthetic_plan_argv(aesthetic, "task_test")
-    assert aesthetic_argv[1] == "scripts/aesthetic_plan.py"
+    assert aesthetic_argv[1].endswith("scripts/aesthetic_plan.py")
     assert "--snapshot-root" in aesthetic_argv
     assert "artifacts/ep1/aesthetic/aesthetic_plan.json" in aesthetic_argv
 

@@ -397,11 +397,14 @@
   "distribution": {
     "selected_otf_bytes": 60860580,
     "selected_otf_mib": 58.04,
-    "recommended": "ordinary Git; include selected OTF + LICENSE.txt + font_manifest.json + README.md",
+    "recommended": "manifest-only in Git (font_manifest.json + LICENSE.txt + README.md); fetch OTF/TTF binaries into DRAMA_OUTPUT_ROOT via scripts/fetch_fonts.py",
     "git_lfs": false,
     "exclude_from_git": [
+      "*.otf",
+      "*.ttf",
+      "*.ttc",
       "CN source archives under logs/s3b_download/"
     ],
-    "note": "Revisit LFS only if font assets grow beyond roughly 200-300 MiB or the remote imposes binary limits."
+    "note": "Font binaries never enter Git; scripts/fetch_fonts.py rebuilds and SHA-256 verifies them locally."
   }
 }

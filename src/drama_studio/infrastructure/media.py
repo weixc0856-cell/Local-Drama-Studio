@@ -58,12 +58,20 @@ def safe_path(rel_path: str, *, must_exist: bool = True) -> Path:
     shared_asset = paths.is_shared_asset(pure)
     allowed = False
     for name in ALLOWED_ROOTS:
-        root = REPO_ROOT if name in ("assets", "workflows") else ROOT
-        if name == "assets" and shared_asset:
-            root = ROOT
-        allowed_base = (root / name).resolve()
-        if resolved == allowed_base or resolved.is_relative_to(allowed_base):
-            allowed = True
+        if name == "workflows":
+            candidate_roots = (REPO_ROOT,)
+        elif name == "assets":
+            candidate_roots = (ROOT,) if shared_asset else (REPO_ROOT,)
+        elif name == "literary_intelligence":
+            candidate_roots = (REPO_ROOT, ROOT) if paths.is_repo_path(pure) else (ROOT,)
+        else:
+            candidate_roots = (ROOT,)
+        for root in candidate_roots:
+            allowed_base = (root / name).resolve()
+            if resolved == allowed_base or resolved.is_relative_to(allowed_base):
+                allowed = True
+                break
+        if allowed:
             break
     if not allowed:
         raise MediaError("forbidden_path", "该路径不在允许的媒体目录内")

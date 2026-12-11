@@ -1,6 +1,6 @@
 # Local-Drama-Studio · YouTube Shorts 9:16 视听生产与工程交付 SOP
 
-> **配合顶层策略**：[`D:/EngineeringTransition/YOUTUBE_SHORTS_VIRAL_PERSONA_STRATEGY.md`](file:///D:/EngineeringTransition/YOUTUBE_SHORTS_VIRAL_PERSONA_STRATEGY.md)  
+> **配合顶层策略**：外部战略工作区 `YOUTUBE_SHORTS_VIRAL_PERSONA_STRATEGY.md`（不随本工程仓库分发）  
 > **适用硬件**：Intel Core i7-13700K · 64GB DDR5 · Intel Arc A750 (8GB VRAM) · 纯本地离线生产
 
 ---

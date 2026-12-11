@@ -98,7 +98,7 @@ class ZeroShotSettings(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    prompt_audio: str = "assets/audio/prompts/my_voice_clean_v1.wav"
+    prompt_audio: str = "assets/audio/prompts/my_voice_clean_v2.wav"
     prompt_text: str = ""
     speed: float | None = None
     runtime: str = "voxcpm2"      # which runtime must be up on 50000
@@ -169,6 +169,7 @@ class ModelSpec(BaseModel):
     files: dict[str, Path]
     sizes: dict[str, int] = Field(default_factory=dict)
     loader_node: str | None = None
+    optional: bool = False
     notes: str | None = None
 
 

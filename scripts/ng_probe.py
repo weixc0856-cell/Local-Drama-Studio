@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             healed = position >= 0
             hits.append({"word": word, "expected": expected, "transcribed": healed})
         report["voices"][name] = {
-            "audio": str(path.relative_to(ROOT)),
+            "audio": str(path.relative_to(output_root().resolve())),
             "transcript": text,
             "kept": sum(1 for item in hits if item["transcribed"]),
             "of": len(PAIRS),

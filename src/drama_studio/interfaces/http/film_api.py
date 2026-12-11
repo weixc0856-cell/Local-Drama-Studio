@@ -227,8 +227,10 @@ def patch_shot(project_id: str, shot_id: str, patch: ShotPatch) -> dict[str, Any
     except Exception as exc:  # validation errors surface as 422 for the UI
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    path.write_text(json.dumps(storyboard.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8")
+    payload = json.dumps(storyboard.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
+    tmp_path = path.with_name(f".{path.name}.tmp")
+    tmp_path.write_text(payload, encoding="utf-8")
+    tmp_path.replace(path)
     return {"shot": validated.model_dump(mode="json"), "storyboard": storyboard.model_dump(mode="json")}
 
 
@@ -245,8 +247,9 @@ def get_film_status(project_id: str) -> dict[str, Any]:
 def style_packs() -> dict[str, Any]:
     root = _root()
     packs = []
-    for pack in list_packs(config_root(root)):
-        board = root / "config" / "style_packs" / pack.identity.group / pack.identity.id.split(".")[1] / "reference_board"
+    cfg_root = config_root(root)
+    for pack in list_packs(cfg_root):
+        board = cfg_root / "config" / "style_packs" / pack.identity.group / pack.identity.id.split(".")[1] / "reference_board"
         manifest = board / "manifest.json"
         board_status = "NONE"
         board_count = 0

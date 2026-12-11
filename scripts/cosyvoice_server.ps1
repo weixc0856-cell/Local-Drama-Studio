@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 <#
 .SYNOPSIS
     Start / stop / inspect the local TTS runtime on port 50000 (VoxCPM2).
@@ -34,16 +34,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-
-$EnvFile = Join-Path $ProjectRoot '.env'
-if (Test-Path $EnvFile) {
-  Get-Content -LiteralPath $EnvFile | ForEach-Object {
-    if ($_ -match '^\s*([A-Za-z0-9_]+)\s*=\s*(.+?)\s*$') {
-      $k = $matches[1]; $v = $matches[2].Trim('"').Trim("'")
-      if (-not [Environment]::GetEnvironmentVariable($k)) { [Environment]::SetEnvironmentVariable($k, $v) }
-    }
-  }
-}
+. (Join-Path $PSScriptRoot "runtime_paths.ps1")
+Import-DramaDotEnv $ProjectRoot
 $Runtime = $env:VOXCPM_RUNTIME
 if (-not $Runtime -and $env:DRAMA_AI_HOME) { $Runtime = Join-Path $env:DRAMA_AI_HOME 'VoxCPM-Runtime' }
 if (-not $Runtime) { throw 'Set VOXCPM_RUNTIME or DRAMA_AI_HOME in .env (see .env.example)' }
@@ -120,8 +112,8 @@ switch ($Action) {
             Write-Error "Launcher not found: $Launcher"
             exit 1
         }
-        Start-Process -FilePath $Launcher -WindowStyle Hidden | Out-Null
-        Write-Host "Starting VoxCPM2 from $Launcher"
+        $proc = Start-Process -FilePath $Launcher -WindowStyle Hidden -PassThru
+        Write-Host "Starting VoxCPM2 from $Launcher (launcher PID $($proc.Id))"
 
         $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
         while ((Get-Date) -lt $deadline) {
@@ -131,6 +123,14 @@ switch ($Action) {
                 Write-Host ("Ready: model_class={0} sample_rate={1} load_seconds={2}" -f `
                     $health.model_class, $health.sample_rate, $health.load_seconds)
                 exit 0
+            }
+            if ($proc.HasExited) {
+                $stillUp = Get-Process -Name python -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Path -like "$Runtime*" }
+                if (-not $stillUp) {
+                    Write-Error "VoxCPM2 launcher exited early (code $($proc.ExitCode)). Check $Runtime\logs\server.log."
+                    exit 1
+                }
             }
         }
         Write-Warning "VoxCPM2 did not become ready within $TimeoutSeconds s. Check $Runtime\logs\server.log."

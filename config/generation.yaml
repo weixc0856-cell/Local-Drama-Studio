@@ -7,7 +7,7 @@ profiles:
     height: 512
     steps: 16
     cfg: 1.0
-    sampler: er_sde
+    sampler: euler
     scheduler: simple
     seed: 42
     batch_size: 1
@@ -19,8 +19,8 @@ profiles:
     width: 480
     height: 832
     frames: 49          # Wan requires 4n+1
-    fps: 16             # raw Wan output; post-process interpolates to 32 fps
-    steps: 6            # LightX2V distilled LoRA
+    fps: 16             # fast draft raw fps; production quality (wan_D) uses 20->32 fps
+    steps: 6            # fast LightX2V preset (strength 1.0); quality preset uses 8 steps / 0.70
     cfg: 1.0
     shift: 5.0
     seed: 42
@@ -30,14 +30,13 @@ limits:
   max_retries: 2
   retry_backoff_seconds: 30
   image_timeout_seconds: 600
-  video_timeout_seconds: 1800
+  video_timeout_seconds: 3600
 
 # Production constraints for Wan 2.1 I2V: width/height divisible by 32, frame count
-# 4n+1. FLUX.2 klein: 4 steps, CFG 1.0, euler/simple, no negative prompt.
+# 4n+1. FLUX.3 Klein: 16 steps, CFG 1.0, euler/simple (ADR-033), empty negative prompt.
 
-# Production defaults (decision 2026-11-12: 16:9 landscape is the default
-# delivery aspect for all content). 1344x768 is exact 16:9 and divisible by 32,
-# so the same size is valid for FLUX keyframes and, at lower cost, for Wan.
+# Production defaults: 16:9 landscape keyframes (1344x768) + Wan 14B 480p (832x480)
+# with wan_D sealed sweet spot (8 steps / LightX2V 0.70 / CFG 1.0 / 20->32fps).
 production:
   aspect_ratio: "16:9"
   image:
@@ -45,12 +44,12 @@ production:
     height: 768
     steps: 16
     cfg: 1.0
-  # Wan landscape at exact 16:9 with /32 dimensions. VRAM on the 8 GB A750 is
-  # NOT measured yet at this size — treat as UNVERIFIED until a run is logged.
   video:
-    width: 1024
-    height: 576
+    width: 832
+    height: 480
     frames: 49
-    fps: 24
-    steps: 20
-    cfg: 5.0
+    fps: 20
+    steps: 8
+    lora_strength: 0.70
+    cfg: 1.0
+    shift: 5.0

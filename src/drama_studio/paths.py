@@ -112,9 +112,13 @@ def artifact_directory() -> Path:
     if not configured:
         return output_location("artifacts")
     path = Path(configured).expanduser()
-    if not path.is_absolute():
-        path = repo_root() / path
-    return output_location(str(path))
+    if path.is_absolute():
+        root = output_root()
+        resolved = path.resolve()
+        if not resolved.is_relative_to(root) or resolved.is_relative_to(repo_root().resolve()):
+            raise ValueError(f"Output path must stay under the external output root: {resolved}")
+        return resolved
+    return output_location(*path.parts)
 
 
 def comfy_directories() -> dict[str, Path]:

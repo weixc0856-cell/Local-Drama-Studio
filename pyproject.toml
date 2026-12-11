@@ -1,7 +1,7 @@
 [project]
 name = "local-drama-studio"
 version = "0.1.0"
-description = "Local AI Drama & Film Production Studio · Dual-engine imaging, Wan 2.2-14B video, and compliant audio pipelines"
+description = "Local AI Drama & Film Production Studio · Multi-engine imaging, Wan 2.1 I2V 14B video, and compliant audio pipelines"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"

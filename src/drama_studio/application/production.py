@@ -25,6 +25,18 @@ class ProductionError(RuntimeError):
     pass
 
 
+def _workflow_file(root: Path, workflow: str) -> Path:
+    candidate = root / workflow
+    if candidate.is_file():
+        return candidate
+    from drama_studio.paths import repo_root
+
+    repo_candidate = repo_root() / workflow
+    if repo_candidate.is_file():
+        return repo_candidate
+    return candidate
+
+
 def _rel(path: Path, root: Path) -> str:
     try:
         return path.resolve().relative_to(root.resolve()).as_posix()
@@ -94,7 +106,7 @@ def build_jobs(
         "jobs": _rel(jobs_path, root),
         "job_count": len(jobs),
         "workflow": workflow,
-        "workflow_sha256": _sha256(root / workflow),
+        "workflow_sha256": _sha256(_workflow_file(root, workflow)),
     }
 
 
@@ -178,7 +190,7 @@ def build_video_jobs(
         "jobs": _rel(jobs_path, root),
         "job_count": len(jobs),
         "workflow": workflow,
-        "workflow_sha256": _sha256(root / workflow),
+        "workflow_sha256": _sha256(_workflow_file(root, workflow)),
         "frames": frames,
         "only": sorted(only) if only else None,
     }
@@ -215,7 +227,7 @@ def build_aesthetic_jobs(
     (snapshot_dir.parent / "images").mkdir(parents=True, exist_ok=True)
 
     preset = load_style_presets(root).get(plan.style_id)
-    workflow_path = root / workflow
+    workflow_path = _workflow_file(root, workflow)
     workflow_text = workflow_path.read_text(encoding="utf-8")
     negative_supported = "{{negative_prompt}}" in workflow_text
     jobs = []

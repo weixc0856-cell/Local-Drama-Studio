@@ -42,7 +42,7 @@
       "seed": "{{seed}}",
       "steps": "{{steps}}",
       "cfg": "{{cfg}}",
-      "sampler_name": "er_sde",
+      "sampler_name": "euler",
       "scheduler": "simple",
       "positive": ["4", 0],
       "negative": ["5", 0],
