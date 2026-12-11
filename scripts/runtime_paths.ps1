@@ -1,3 +1,31 @@
+# Shared helpers for Windows PowerShell 5.1 runtime scripts.
+function Import-DramaDotEnv([string]$RepoRoot) {
+    $EnvFile = Join-Path $RepoRoot '.env'
+    if (-not (Test-Path -LiteralPath $EnvFile)) { return }
+    Get-Content -LiteralPath $EnvFile | ForEach-Object {
+        $line = $_.Trim()
+        if (-not $line -or $line.StartsWith('#')) { return }
+        if ($line -match '^([A-Za-z0-9_]+)\s*=\s*(.+?)\s*$') {
+            $k = $matches[1]
+            $v = $matches[2].Trim()
+            if ($v.StartsWith('"') -and $v.EndsWith('"') -and $v.Length -ge 2) {
+                $v = $v.Substring(1, $v.Length - 2)
+            } elseif ($v.StartsWith("'") -and $v.EndsWith("'") -and $v.Length -ge 2) {
+                $v = $v.Substring(1, $v.Length - 2)
+            } else {
+                $v = ($v -replace '\s+#.*$', '').Trim()
+            }
+            if (-not [Environment]::GetEnvironmentVariable($k)) {
+                [Environment]::SetEnvironmentVariable($k, $v)
+            }
+        }
+    }
+}
+
+function Write-Utf8NoBom([string]$Path, [string]$Content) {
+    [IO.File]::WriteAllText($Path, $Content, [Text.UTF8Encoding]::new($false))
+}
+
 # Resolve paths through the same Python module as the production CLI.
 function Get-DramaRuntimePaths([string]$RepoRoot, [switch]$ComfyUI) {
     $ProjectPython = Join-Path $RepoRoot '.venv\Scripts\python.exe'

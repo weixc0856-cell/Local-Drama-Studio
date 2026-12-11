@@ -52,7 +52,7 @@ bindings:
 sampler_defaults:
   steps: 16
   cfg: 1.0
-  sampler_name: er_sde
+  sampler_name: euler
   scheduler: simple
 model_sha256:
   unet_gguf: a0fe17e27da7660832a3ae3fe35b9c5cd0d81566a4ea5ec7bb4a26421d4f8542

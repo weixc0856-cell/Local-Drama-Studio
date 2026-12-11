@@ -13,7 +13,7 @@
         0
       ],
       "lora_name": "wan\\lightx2v_I2V_14B_480p_cfg_step_distill_rank32_bf16.safetensors",
-      "strength_model": 1.0
+      "strength_model": "{{lora_strength}}"
     }
   },
   "3": {

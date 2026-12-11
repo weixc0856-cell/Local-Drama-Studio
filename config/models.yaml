@@ -16,6 +16,11 @@ models:
       unet_gguf: 4294967296
       text_encoder: 2707514144
       vae: 336211292
+    defaults:
+      steps: 8
+      cfg: 1.0
+      sampler: "euler"
+      scheduler: "simple"
     notes: "Z-Image Turbo 6B distilled DiT: 8 steps, CFG 1.0, euler/simple. Qwen3-4B on CPU. Primary engine for portrait and cinematic realism. Zero LoRA required."
 
   flux_3_klein:
@@ -30,7 +35,36 @@ models:
       unet_gguf: 3666908064
       text_encoder: 4858559240
       vae: 336211292
-    notes: "FLUX.3 Klein distilled: 16 steps, CFG 1.0, er_sde/simple. Qwen3-VL-4B on CPU. Best for industrial mechanics, aerodynamics, typography AB comparison."
+    defaults:
+      steps: 16
+      cfg: 1.0
+      sampler: "euler"
+      scheduler: "simple"
+    notes: "FLUX.3 Klein distilled: 16 steps, CFG 1.0, euler/simple (ADR-033 bans *_sde on Intel XPU), empty negative prompt. Qwen3-VL-4B on CPU. Best for industrial mechanics, aerodynamics, pure landscape, and English typography."
+
+  qwen_image_2_1:
+    role: image
+    family: qwen-image-2.1
+    loader_node: UnetLoaderGGUF
+    optional: true
+    files:
+      unet_gguf: "diffusion_models/qwen_image_2.1/qwen_image_2.1_Q4_K_M.gguf"
+      text_encoder: "text_encoders/qwen3vl_8b_w4a8.safetensors"
+      vae: "vae/qwen_image_2.1_vae_bf16.safetensors"
+    defaults:
+      steps: 20
+      cfg: 3.5
+      sampler: "euler"
+      scheduler: "simple"
+      easycache:
+        enabled_default: true
+        disable_for_architecture: true
+        reuse_threshold: 0.2
+        start_percent: 0.15
+        end_percent: 0.95
+      lora_name: "Qwen\\lenovo_qwen21.safetensors"
+      lora_strength: 0.85
+    notes: "Qwen-Image-2.1 Q4_K_M (optional flagship cinema/portrait engine): 20 steps, CFG 3.5 (use 5.0 for neutral contrast), euler/simple. Native EasyCache (0.2, 0.15-0.95) cuts 1360x768 to 826.2s (-31.1%) on soft portrait scenes, but MUST be disabled for complex architecture/perspective (s01-t2i-ab). Dual-track face detailer: normal close/mid portraits use FD-Q (Qwen + lenovo_qwen21 0.85, 12 steps, denoise=0.35-0.46); tiny <5% extreme-wide faces use 4K-V2 (4x-UltraSharp 4K first -> tight crop -> Z-Image Turbo 8 steps CFG 1.0 denoise=0.52, ~63s warm)."
 
   wan_2_2_14b_i2v:
     role: video
@@ -46,7 +80,16 @@ models:
       text_encoder: 6735906897
       vae: 253815318
       lora: 373424368
-    notes: "Wan 2.1 I2V 14B 480p: 6 steps with LightX2V LoRA. ComfyUI-GGUF Block Swap to 64GB DDR5 memory. Standard video pipeline engine."
+    defaults:
+      steps: 8
+      cfg: 1.0
+      lora_strength: 0.70
+      shift: 5.0
+      frames: 49
+      landscape_size: [832, 480]
+      portrait_size: [480, 832]
+      export_fps: "20->32"
+    notes: "Wan 2.1 I2V 14B 480p: ComfyUI-GGUF Block Swap to 64GB DDR5 memory. Sealed sweet spot (wan_D): 8 steps / LightX2V 0.70 / CFG 1.0 + brisk-motion prompt + 20->32fps optical flow (832x480 landscape or 480x832 portrait, ~34.5-36.1m, full motion drift 20.69-45.11, zero flicker)."
 
   stable_audio_open_1_0:
     role: audio
@@ -63,3 +106,16 @@ models:
     files:
       transformer: "audio/acestep-v15-xl-turbo-diffusers/transformer"
     notes: "5B guidance-distilled flow-matching DiT. 8 steps on CPU. Commercial permissive orchestral soundtrack."
+
+wallpaper_pipeline:
+  upscaler_2k: "RealESRGAN_x4plus.safetensors"
+  upscaler_4k: "4x-UltraSharp.pth"
+  allow_4k_s2: false
+  allow_12tile_2k: false
+  face_detail_normal:
+    fd_q: {steps: 12, cfg: 4.5, denoise: 0.46, size: 768}
+    fd_z: {steps: 8, cfg: 1.0, denoise: 0.28, size: 768}
+  face_detail_tiny:
+    v2_fdz: {steps: 8, cfg: 1.0, denoise: 0.52, size: 768}
+    relay_q: {steps: 12, cfg: 4.5, denoise: 0.58, size: 768}
+    relay_z: {steps: 8, cfg: 1.0, denoise: 0.22, size: 768}

@@ -1,6 +1,6 @@
 # Local-Drama-Studio · 业务上游战略对齐指南：Business · Technology · Economics (BTE)
 
-> **全局上游战略文献**：[`D:/EngineeringTransition/BUSINESS_TECHNOLOGY_ECONOMICS_STRATEGY.md`](file:///D:/EngineeringTransition/BUSINESS_TECHNOLOGY_ECONOMICS_STRATEGY.md)  
+> **全局上游战略文献**：外部战略工作区 `BUSINESS_TECHNOLOGY_ECONOMICS_STRATEGY.md`（不随本工程仓库分发）  
 > **仓库定位升级**：从“泛 AI 短剧制作系统”正式升级为**“商业·技术·经济 (BTE) 工业级视听生产引擎”**。
 
 ---

@@ -331,7 +331,7 @@ projects/<project_id>/
 | 硬切像 PPT | `r3_build.py --crossfade`：同景别、反推向、换场使用 0.5 s `xfade=fade`；所有片段加 handle，总时长与音频不变 | `renders/build-20261107-193612/video_raw.mp4` = 47.000 s；4 个 dissolve 切点 |
 | 切镜声音突变 | `application/film/segments.py` 增加持续 ambience 轨（`sfx_wind_soft_30s`，-26 dB，1 s 淡入淡出）；BGM 仍可叠加并 ducking | `audio_timeline.json`：narration + ambience；quality PASS，峰值 -1.5 dB |
 
-默认音色（2026-11-07 用户指定）：`config/voices.yaml` 的 `narrator_blend_my80_sun20`，参考音 `assets/audio/prompts/my_voice_clean_v2.wav`（7.52 s，参考文本「清晨的山谷里，风穿过竹林，远处传来水声。」），状态 `APPROVED`，用户已确认可正常使用。
+默认音色（2026-11-07 用户指定）：`config/voices.yaml` 的 `narrator_self_v2`，参考音 `assets/audio/prompts/my_voice_clean_v2.wav`（7.52 s，参考文本「清晨的山谷里，风穿过竹林，远处传来水声。」），状态 `APPROVED`，用户已确认可正常使用。
 
 最终稳定版（S01 Wan + 其余镜头确定性运镜/局部大气运动）：`<DRAMA_OUTPUT_ROOT>/projects/deng_guan_que_lou/renders/build-20261107-225921/`。注意：这不是全 Wan 生成动画；S02–S08 仍是静帧运动。S02/S03/S04 的 Wan 尝试分别出现塔楼墨团、白色块状伪影、第 2 段仅 4 干净帧，已确认 A750 8 GB + Wan 5B 无法稳定覆盖 5 s 级多镜头。，47.0 s / 1080×1920 / 24 fps / 6 字幕事件，起点与 6 句旁白完全一致；S01 为 3 段 Wan 续接（137 干净帧，截掉 10 帧污染帧，接缝 3.31/2.80 均 PASS），其余镜头为确定性运镜；`quality.check_build` PASS，`film_acceptance` 技术检查 PASS。
 

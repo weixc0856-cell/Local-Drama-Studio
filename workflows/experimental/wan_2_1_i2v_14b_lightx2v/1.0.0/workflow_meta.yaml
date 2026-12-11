@@ -52,6 +52,9 @@ bindings:
   steps:
   - node: '10'
     input: steps
+  lora_strength:
+  - node: '2'
+    input: strength_model
   cfg:
   - node: '10'
     input: cfg
@@ -59,7 +62,8 @@ bindings:
   - node: '12'
     input: filename_prefix
 sampler_defaults:
-  steps: 6
+  steps: 8
+  lora_strength: 0.7
   cfg: 1.0
   shift: 5.0
 samples: []

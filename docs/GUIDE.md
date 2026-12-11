@@ -85,7 +85,7 @@ config.py        设置加载
 
 ## 4. 任务注册表
 
-定义在 `application/operations/tasks.py` 的 `TASK_KINDS`（23 种）。新增任务：
+定义在 `application/operations/tasks.py` 的 `TASK_KINDS`（35 种）。新增任务：
 
 1. 定义 `*Params(BaseModel)`（`extra="forbid"`）。
 2. 写 `_kind_paths / _prereqs / _argv / _after`。

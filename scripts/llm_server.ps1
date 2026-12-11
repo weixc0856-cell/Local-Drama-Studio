@@ -1,4 +1,4 @@
-﻿param(
+param(
   [ValidateSet('start','stop','status')]
   [string]$Action = 'status',
   [int]$Port = 8080,
@@ -6,30 +6,24 @@
 )
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$EnvFile = Join-Path $ProjectRoot '.env'
-if (Test-Path $EnvFile) {
-  Get-Content -LiteralPath $EnvFile | ForEach-Object {
-    if ($_ -match '^\s*([A-Za-z0-9_]+)\s*=\s*(.+?)\s*$') {
-      $k = $matches[1]; $v = $matches[2].Trim('"').Trim("'")
-      if (-not [Environment]::GetEnvironmentVariable($k)) { [Environment]::SetEnvironmentVariable($k, $v) }
-    }
-  }
-}
+. (Join-Path $PSScriptRoot 'runtime_paths.ps1')
+Import-DramaDotEnv $ProjectRoot
 $AiHome = $env:DRAMA_AI_HOME
 $ModelsRoot = $env:DRAMA_MODELS_ROOT
 if (-not $AiHome -or -not $ModelsRoot) { throw 'Set DRAMA_AI_HOME and DRAMA_MODELS_ROOT in .env (see .env.example)' }
 $ServerExe = Join-Path $AiHome 'bin-sycl\llama-server.exe'
 $ModelPath = Join-Path $ModelsRoot 'Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf'
 $Alias = 'Qwen3-30B-A3B-Instruct-2507'
-. (Join-Path $PSScriptRoot 'runtime_paths.ps1')
 $LogDir = (Get-DramaRuntimePaths $ProjectRoot).logs
-$PidFile = Join-Path $LogDir 'llm-8080.pid'
-$OutLog = Join-Path $LogDir 'llm-8080.out.log'
-$ErrLog = Join-Path $LogDir 'llm-8080.err.log'
+$PidFile = Join-Path $LogDir "llm-$Port.pid"
+$OutLog = Join-Path $LogDir "llm-$Port.out.log"
+$ErrLog = Join-Path $LogDir "llm-$Port.err.log"
 
 function Test-Health {
   try {
-    $r = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/health" -TimeoutSec 2
+    $raw = & curl.exe -s -f --max-time 2 "http://127.0.0.1:$Port/health"
+    if ($LASTEXITCODE -ne 0 -or -not $raw) { return $false }
+    $r = $raw | ConvertFrom-Json
     return ($r.status -eq 'ok')
   } catch { return $false }
 }
@@ -50,13 +44,14 @@ function Get-CmdLine([int]$procId) {
 
 function Test-ProjectServer([string]$cmd) {
   if (-not $cmd) { return $false }
-  return ($cmd -like "*$ModelPath*") -and ($cmd -like "*--port $Port*") -and ($cmd -notlike '*--api-key*')
+  $hasModel = $cmd.IndexOf($ModelPath, [StringComparison]::OrdinalIgnoreCase) -ge 0
+  return $hasModel -and ($cmd -like "*--port $Port*") -and ($cmd -notlike '*--api-key*')
 }
 
 function Get-Inflight {
   try {
-    $m = Invoke-WebRequest -Uri "http://127.0.0.1:$Port/metrics" -UseBasicParsing -TimeoutSec 2
-    $text = [string]$m.Content
+    $text = (& curl.exe -s -f --max-time 2 "http://127.0.0.1:$Port/metrics") -join "`n"
+    if ($LASTEXITCODE -ne 0 -or -not $text) { return 'metrics unavailable' }
     $p = [regex]::Match($text, '(?m)^llamacpp:requests_processing\s+(\d+)')
     $q = [regex]::Match($text, '(?m)^llamacpp:requests_deferred\s+(\d+)')
     if ($p.Success) {
@@ -87,7 +82,8 @@ function Show-Status {
 function Stop-ProjectServer {
   $stopped = $false
   if (Test-Path $PidFile) {
-    $raw = (Get-Content $PidFile -Raw).Trim()
+    $rawText = Get-Content $PidFile -Raw -ErrorAction SilentlyContinue
+    $raw = if ($null -ne $rawText) { $rawText.Trim() } else { '' }
     $procId = 0
     [void][int]::TryParse($raw, [ref]$procId)
     $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
@@ -120,8 +116,9 @@ function Start-ProjectServer {
   if (-not (Test-Path $ServerExe)) { throw "llama-server not found: $ServerExe" }
   if (-not (Test-Path $ModelPath)) { throw "model not found: $ModelPath" }
   New-Item -ItemType Directory -Force $LogDir | Out-Null
+  $quotedModel = '"{0}"' -f $ModelPath
   $serverArgs = @(
-    '-m', $ModelPath,
+    '-m', $quotedModel,
     '--host', '127.0.0.1',
     '--port', "$Port",
     '-ngl', '0',

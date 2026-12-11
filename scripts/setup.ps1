@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 [CmdletBinding()]
 param(
     [switch]$WithComfyUI,
@@ -9,16 +9,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-
-$EnvFile = Join-Path $Root '.env'
-if (Test-Path $EnvFile) {
-  Get-Content -LiteralPath $EnvFile | ForEach-Object {
-    if ($_ -match '^\s*([A-Za-z0-9_]+)\s*=\s*(.+?)\s*$') {
-      $k = $matches[1]; $v = $matches[2].Trim('"').Trim("'")
-      if (-not [Environment]::GetEnvironmentVariable($k)) { [Environment]::SetEnvironmentVariable($k, $v) }
-    }
-  }
-}
+. (Join-Path $PSScriptRoot "runtime_paths.ps1")
+Import-DramaDotEnv $Root
 Set-Location $Root
 
 Write-Host "[1/4] Sync orchestration environment (.venv)"
@@ -60,11 +52,15 @@ if ($LASTEXITCODE -ne 0) { throw "PyTorch XPU install failed" }
 
 Write-Host "  - ComfyUI requirements (torch lines filtered out to keep the XPU build)"
 $Req = Join-Path $ComfyDir "requirements.txt"
-$Filtered = Join-Path $env:TEMP "comfyui-requirements-no-torch.txt"
-Get-Content $Req | Where-Object { $_ -notmatch '^\s*(torch|torchvision|torchaudio)\b' } |
-    Set-Content -Encoding utf8 $Filtered
-uv pip install --python $ComfyPy -r $Filtered
-if ($LASTEXITCODE -ne 0) { throw "ComfyUI requirements install failed" }
+$Filtered = New-TemporaryFile
+try {
+    $filteredLines = (Get-Content $Req | Where-Object { $_ -notmatch '^\s*(torch|torchvision|torchaudio)\b' }) -join "`n"
+    Write-Utf8NoBom $Filtered.FullName ($filteredLines + "`n")
+    uv pip install --python $ComfyPy -r $Filtered.FullName
+    if ($LASTEXITCODE -ne 0) { throw "ComfyUI requirements install failed" }
+} finally {
+    Remove-Item -LiteralPath $Filtered.FullName -Force -ErrorAction SilentlyContinue
+}
 
 Write-Host "  - ComfyUI-GGUF custom node"
 $GgufDir = Join-Path $ComfyDir "custom_nodes\ComfyUI-GGUF"
@@ -80,10 +76,10 @@ if (Test-Path $GgufReq) {
 
 $ModelsRoot = $env:DRAMA_MODELS_ROOT
 if (-not $ModelsRoot) { throw "Set DRAMA_MODELS_ROOT in .env (see .env.example)" }
-Write-Host "  - extra_model_paths.yaml -> $ModelsRoot"
+$ModelsRootPosix = $ModelsRoot.Replace('\', '/')
+Write-Host "  - extra_model_paths.yaml -> $ModelsRootPosix"
 $template = Get-Content -LiteralPath (Join-Path $Root "config\comfyui_extra_model_paths.yaml") -Raw
-$template.Replace('${DRAMA_MODELS_ROOT}', $ModelsRoot) |
-  Set-Content -LiteralPath (Join-Path $ComfyDir "extra_model_paths.yaml") -Encoding utf8
+Write-Utf8NoBom (Join-Path $ComfyDir "extra_model_paths.yaml") $template.Replace('${DRAMA_MODELS_ROOT}', $ModelsRootPosix)
 
 if ($WithControlNetAux) {
     $AuxDir = Join-Path $ComfyDir "custom_nodes\comfyui_controlnet_aux"

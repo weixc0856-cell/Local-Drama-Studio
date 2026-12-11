@@ -5,7 +5,8 @@ Token-economy port plan and execution boundaries: `docs/TOKEN_ECONOMY_PORT.md` (
 
 ## Path invariants
 - Never write drive letters or usernames into git-tracked files. Resolve paths via
-  `config/local-paths.yaml` / `drama_studio.paths`; content output lives under `studio_data/`.
+  `config/local-paths.yaml` / `drama_studio.paths`; content output lives strictly
+  outside the checkout under `$DRAMA_OUTPUT_ROOT`.
 - Media binaries and generated outputs never enter git.
 - Reserve `deliver/` for final deliverables. Store intermediate renders in `build/`
   and test batches, casting, review boards and working notes in `experiments/`.
@@ -41,5 +42,5 @@ Deliverables live on disk; context is only working memory. Keep it small:
 ## Enforcement status
 - Claude: `.claude/settings.json` PreToolUse guard, all three guards (guard 1 accepts `--async` or `run_in_background`).
 - Codex: `.codex/hooks.json` → `scripts/hooks/codex_token_guard.py`, all three guards active (guard 1 enforces `--async`).
-  Hooks must be trusted via `/hooks` after any script change, or they silently fail open.
+  Hooks must be trusted via `/hooks` after changes to `.codex/hooks.json`, or they silently fail open.
 - Antigravity: no script hooks; rules enforce `--async` submit-and-return and board-first review (port doc §3 & §5).

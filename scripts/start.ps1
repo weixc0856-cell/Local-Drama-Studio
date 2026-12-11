@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 [CmdletBinding()]
 param(
     [int]$Port = 8188,
@@ -28,8 +28,13 @@ $PidFile = Join-Path $LogDir "comfyui-$Port.pid"
 $existing = $null
 try { $existing = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue } catch { }
 if ($existing) {
-    Write-Host "Port $Port is already listening (PID $($existing[0].OwningProcess)). Not starting another instance."
-    exit 0
+    $probe = & curl.exe -s -f --max-time 2 "http://127.0.0.1:$Port/system_stats"
+    if ($LASTEXITCODE -eq 0 -and $probe) {
+        Write-Host "ComfyUI is already healthy on port $Port (PID $($existing[0].OwningProcess)). Not starting another instance."
+        exit 0
+    }
+    Write-Error "Port $Port is occupied by PID $($existing[0].OwningProcess) but /system_stats did not respond as ComfyUI."
+    exit 2
 }
 
 New-Item -ItemType Directory -Force -Path $LogDir, $Paths.comfy_user | Out-Null
@@ -61,7 +66,7 @@ while ((Get-Date) -lt $deadline) {
         $listener = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
         if ($listener) { $listener[0].OwningProcess | Set-Content -Encoding ascii $PidFile }
         Write-Host "ComfyUI is ready at http://127.0.0.1:$Port"
-        $probe | Set-Content -Encoding utf8 (Join-Path $LogDir "comfyui-system-stats.json")
+        Write-Utf8NoBom (Join-Path $LogDir "comfyui-system-stats.json") (($probe -join "`n") + "`n")
         exit 0
     }
 }

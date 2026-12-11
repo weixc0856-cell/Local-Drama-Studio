@@ -96,3 +96,29 @@
 - **单 LoRA 基础工作流**：[workflows/flux3_lora_t2i_api.json](workflows/flux3_lora_t2i_api.json)
 - **双 LoRA 组合工作流**：[workflows/flux3_dual_lora_t2i_api.json](workflows/flux3_dual_lora_t2i_api.json)
 - **排版合成引擎**：[scripts/r4_poster_typeset.py](scripts/r4_poster_typeset.py)
+
+---
+
+## 6. 真实电影感与去“AI 假感（Anti-Gloss）”生图铁律（2026-12-08 实测封板）
+
+> **实测对照结论**：结合 ComfyUI 官方模板与社区 Anti-Gloss 实践，已在 `s01` 实测验证通过（`20261208-s01-cinema-antigloss`）：**一旦把“多源补光 + 发光天宫 + 磨皮瓷肌”换成“单一物理光源 + 真实器材光学参数 + 克制实景局部”，`FLUX.3 Klein` 与 `Qwen 2.1` 都能立刻脱掉廉价 AI/CG 假感**。
+
+### 1. 提示词 4 条反假感铁律
+1. **严禁无源补光与乱发光（Single Physical Light Source）**
+   - 每张图只定义**一个真实物理主光源方向**，并明确要求暗部压黑（`deep unfilled shadows, zero artificial fill light, no glowing windows`）。
+   - 禁止在白天/黄昏外景里让远景建筑窗户像 LED 一样自发光，禁止硬铺青绿/荧光雾气与无源放射状丁达尔圣光。
+2. **去“云顶天宫”模板化构图**
+   - 禁止“孤峰顶上孤立对称大殿 + 悬空长天梯 + 万丈青雾深渊 + 角落红花 + 漫天火星”的油管 AI 奇观套路。
+   - 优先使用**真实接地气的局部空间**（如斑驳红墙与飞檐一角、真实雪松石阶、竹林石桥），保持可信的人景空间尺度与物理重力感。
+3. **用真实摄影器材代替空洞画质词**
+   - 禁用 `masterpiece, 8k, hyperdetailed, ultra-clean, smooth tonal gradation, porcelain face` 等导致“塑料假面/数码渲染感”的词。
+   - 改写具体器材与光学语言：`Shot on Arri Alexa LF, 35mm anamorphic lens at f/2.0, shallow depth of field, subtle lens halation around highlights, authentic 35mm cinema color grading`。
+4. **保留真实人体微瑕与“主次分明”的高饱和**
+   - 写实人物必须包含物理细节：`natural human skin texture with subtle cold-air flush, unstyled stray hairs catching rim light, authentic fabric weight and wrinkles`。
+   - **高级的艳丽**：大面积环境保持深沉克制（Obsidian / Indigo shadows），只让主角高饱和丝绸织金服饰或单一方向暖阳高光成为视觉焦点。
+
+### 2. ComfyUI 官方推荐采样参数（防几何错位与过饱和）
+| 模型 | Sampler / Scheduler | Steps | CFG | 关键约束 |
+|---|---|---|---|---|
+| **FLUX.3 Klein** | `euler` / `simple` | `16` | `1.0` | `CLIPLoader` 必须设 `type="flux3"`；**Negative Prompt 留空**；**严禁用于东方美女/人像主体**（仅限纯无人实景与工业奇观）。 |
+| **Qwen-Image-2.1** | `euler` / `simple` | `20–24` | `3.5`（或模板 `1.0`） | **旗舰电影人像 / 复杂逆光主力**（日常高速出片与 Style Atlas 仍用 `Z-Image Turbo`）；涉及建筑/复杂透视时**关闭 `EasyCache`**（避免跳过 40% 步数导致飞檐柱梁错位）；避免“苦相/垂眼”及容易拉歪嘴角的“刻意半笑/露齿叠加词”，改用 `relaxed natural lips, soft gentle expression`。 |

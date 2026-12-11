@@ -7,11 +7,13 @@ output_root: "../DramaStudio"
 
 # Standard subdirectories inside output_root
 subdirs:
-  projects: "projects"   # Project scripts, scene breakdown and prompt files
-  build: "build"         # Intermediate anchor keyframes, raw 480P videos, temp audio
-  deliver: "deliver"     # Final 2K upscaled 32fps videos, SBS comparison boards, mixed master clips
+  projects: "projects"       # Project scripts, scene breakdown and prompt files
+  build: "build"             # Intermediate anchor keyframes, raw 480P videos, temp audio
+  deliver: "deliver"         # Final 2K/4K images, 32fps videos, SBS comparison boards, mixed master clips
+  experiments: "experiments" # Test batches, review boards, prompt/workflow records and findings
 
-# Model root directories (configure your local model repository)
+# Model root directory (or set DRAMA_MODELS_ROOT env var)
+models_root: "../AI/models"
 models:
   diffusion_models: "models/diffusion_models"
   audio_models: "models/audio"

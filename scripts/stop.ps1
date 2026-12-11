@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 [CmdletBinding()]
 param([int]$Port = 8188)
 
@@ -35,9 +35,12 @@ function Stop-ComfyTree([int]$ProcessId, [string]$Reason) {
 
 if (Test-Path $PidFile) {
     $savedPid = 0
-    [void][int]::TryParse((Get-Content $PidFile -Raw).Trim(), [ref]$savedPid)
+    $rawPid = Get-Content $PidFile -Raw -ErrorAction SilentlyContinue
+    if ($null -ne $rawPid) {
+        [void][int]::TryParse($rawPid.Trim(), [ref]$savedPid)
+    }
     if ($savedPid -gt 0) { Stop-ComfyTree $savedPid "pid file" | Out-Null }
-    Remove-Item $PidFile -Force
+    Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
 }
 
 $connections = @()

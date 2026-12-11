@@ -47,13 +47,33 @@ from drama_studio.application.operations.cli_task import (
     submit_async_cli,
 )
 
+from drama_studio.application.operations.gpu_guard import gpu_exclusive_lock
 from drama_studio.paths import comfy_directories, dated_output, output_location, output_root, repo_root
 
 REPO_ROOT = repo_root()
-OUTPUT_ROOT = output_root()
-PROJECTS_DIR = output_location("projects")
-BUILD_DIR = output_location("build")
-DELIVER_DIR = output_location("deliver")
+
+_LAZY_PATH_LOADERS = {
+    "OUTPUT_ROOT": output_root,
+    "PROJECTS_DIR": lambda: output_location("projects"),
+    "BUILD_DIR": lambda: output_location("build"),
+    "DELIVER_DIR": lambda: output_location("deliver"),
+    "COMFY_DIRS": comfy_directories,
+    "COMFY_INPUT": lambda: comfy_directories()["input"],
+    "COMFY_OUTPUT": lambda: comfy_directories()["output"],
+}
+
+
+def __getattr__(name: str):
+    if name in _LAZY_PATH_LOADERS:
+        return _LAZY_PATH_LOADERS[name]()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def _lazy_path(name: str) -> Path:
+    override = globals().get(name)
+    if override is not None:
+        return override
+    return _LAZY_PATH_LOADERS[name]()
 
 
 def load_comfy_url() -> str:
@@ -68,11 +88,25 @@ def load_comfy_url() -> str:
 
 
 COMFY_URL = load_comfy_url()
-COMFY_DIRS = comfy_directories()
-COMFY_INPUT = COMFY_DIRS["input"]
-COMFY_OUTPUT = COMFY_DIRS["output"]
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+WAN_PRESETS = {
+    "quality": {"steps": 8, "lora_strength": 0.70, "fps_raw": 20, "label": "wan_D (8-step / LoRA 0.70 / 20->32fps)"},
+    "fast": {"steps": 6, "lora_strength": 1.00, "fps_raw": 16, "label": "fast (6-step / LoRA 1.00 / 16->32fps)"},
+}
+
+
+def _run_ffmpeg(cmd: list[str], label: str) -> None:
+    """Run an FFmpeg command and surface trailing stderr lines on failure."""
+    try:
+        proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as exc:
+        tail = "\n".join((exc.stderr or "").splitlines()[-12:]).strip()
+        raise RuntimeError(f"FFmpeg {label} failed (exit {exc.returncode})" + (f":\n{tail}" if tail else "")) from exc
+    if proc is not None and getattr(proc, "returncode", 0) not in (0, None):
+        tail = "\n".join((getattr(proc, "stderr", "") or "").splitlines()[-12:]).strip()
+        raise RuntimeError(f"FFmpeg {label} failed (exit {proc.returncode})" + (f":\n{tail}" if tail else ""))
 
 
 def check_comfy_live() -> bool:
@@ -150,12 +184,13 @@ def retrieve_output_images(history_data: dict) -> list[Path]:
     """Retrieve output images from history data."""
     images = []
     outputs = history_data.get("outputs", {})
+    comfy_output = _lazy_path("COMFY_OUTPUT")
     for node_id, node_out in outputs.items():
         if "images" in node_out:
             for item in node_out["images"]:
                 fname = item["filename"]
                 subfolder = item.get("subfolder", "")
-                fpath = COMFY_OUTPUT / subfolder / fname
+                fpath = comfy_output / subfolder / fname
                 if fpath.exists():
                     images.append(fpath)
     return sorted(images)
@@ -219,13 +254,13 @@ def produce_flux3_klein(
     raw_str = wf_template.read_text(encoding="utf-8")
     subs = {
         "{{positive_prompt}}": prompt,
-        "{{negative_prompt}}": "low quality, blurry, distorted",
+        "{{negative_prompt}}": "",
         "{{width}}": str(width),
         "{{height}}": str(height),
         "{{seed}}": str(seed),
         "{{steps}}": "16",
         "{{cfg}}": "1.0",
-        "{{sampler_name}}": "er_sde",
+        "{{sampler_name}}": "euler",
         "{{scheduler}}": "simple",
         "{{filename_prefix}}": prefix,
     }
@@ -309,8 +344,11 @@ def _run_journal_split(args, task_id, seed: int, style_tag: str,
     print(f"[Platform] feed screen area {geo['feed_area']:.0%} of a 3:4 vertical card")
 
     photo = crop_source(src, geo)
+    comfy_input = _lazy_path("COMFY_INPUT")
+    comfy_input.mkdir(parents=True, exist_ok=True)
     staged_name = f"jsplit_{args.project}_{seed}_{uuid4().hex}.png"
-    photo.save(COMFY_INPUT / staged_name)
+    staged_path = comfy_input / staged_name
+    photo.save(staged_path)
 
     # The frame is part of the identity: two layouts of the same photo/style/seed are two
     # different deliverables and must never overwrite each other.
@@ -320,9 +358,12 @@ def _run_journal_split(args, task_id, seed: int, style_tag: str,
     stem = (f"{args.project}_journal_split{style_tag}"
             f"_{_tag(args.aspect)}_{args.layout}_{_tag(args.target)}_{seed}")
     prefix = f"{stem}_styled"
-    img_path = produce_flux3_style_transfer(
-        prompt, gw, gh, seed, prefix, staged_name, task_id=task_id,
-        workflow_path=workflows_dir / f"{stem}_workflow.json")
+    try:
+        img_path = produce_flux3_style_transfer(
+            prompt, gw, gh, seed, prefix, staged_name, task_id=task_id,
+            workflow_path=workflows_dir / f"{stem}_workflow.json")
+    finally:
+        staged_path.unlink(missing_ok=True)
     (prompts_dir / f"{stem}_prompt.txt").write_text(prompt + "\n", encoding="utf-8")
     styled = Image.open(img_path).convert("RGB")
     card = compose_card(photo, styled, geo, title_pos="paper",
@@ -493,12 +534,13 @@ def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
     if not prompt:
         raise ValueError("Either --prompt or --style must be provided")
 
-    proj_dir = PROJECTS_DIR / project_id
+    proj_dir = _lazy_path("PROJECTS_DIR") / project_id
     draft = getattr(args, "draft", False)
     draft_run = getattr(args, "draft_run", None)
-    build_proj = BUILD_DIR / project_id
+    build_dir = _lazy_path("BUILD_DIR")
+    build_proj = build_dir / project_id
     if draft_run:
-        build_proj = BUILD_DIR / "runs" / draft_run / project_id
+        build_proj = build_dir / "runs" / draft_run / project_id
     review_root = (
         dated_output("experiments", _draft_label(project_id, draft_run)) if draft
         else dated_output("deliver", project_id, "images")
@@ -540,92 +582,94 @@ def _run_image_production(args, task_id: Optional[str] = None) -> Path | None:
     print(f" Production Image Task · Project: {project_id} | Type: {task_type.upper()}")
     print("=" * 70)
 
-    # 0. Journal split -> FLUX.3 Klein single-reference repaint + composed card
-    if task_type == "journal_split":
-        print("[Route] Journal split: FLUX.3 Klein reference-latent repaint (single reference)")
-        return _run_journal_split(
-            args, task_id, seed, style_tag, build_proj, deliver_proj, prompt, prompts_dir, workflows_dir,
-        )
+    with gpu_exclusive_lock(f"produce:image:{project_id}"):
+        # 0. Journal split -> FLUX.3 Klein single-reference repaint + composed card
+        if task_type == "journal_split":
+            print("[Route] Journal split: FLUX.3 Klein reference-latent repaint (single reference)")
+            return _run_journal_split(
+                args, task_id, seed, style_tag, build_proj, deliver_proj, prompt, prompts_dir, workflows_dir,
+            )
 
-    # 1. Portrait / Cinematic / Editorial -> Single Engine Z-Image Turbo
-    if task_type in ("portrait", "cinematic", "editorial"):
-        print(f"[Route] Single-Engine Selected: Z-Image Turbo (6B DiT Native Realism)")
-        prefix = f"{project_id}_{task_type}{style_tag}_z_image"
-        comfy_prefix = f"runs/{draft_run}/{prefix}" if draft_run else prefix
-        review_stem = f"{prefix}_{seed}" if draft else f"{prefix}_deliver"
-        workflow_path = workflows_dir / f"{review_stem}_workflow.json"
-        img_path = produce_z_image_turbo(
-            prompt, width, height, seed, comfy_prefix, task_id=task_id,
-            workflow_path=workflow_path,
-        )
+        # 1. Portrait / Cinematic / Editorial -> Single Engine Z-Image Turbo
+        if task_type in ("portrait", "cinematic", "editorial"):
+            print(f"[Route] Single-Engine Selected: Z-Image Turbo (6B DiT Native Realism)")
+            prefix = f"{project_id}_{task_type}{style_tag}_z_image"
+            comfy_prefix = f"runs/{draft_run}/{prefix}" if draft_run else prefix
+            review_stem = f"{prefix}_{seed}" if draft else f"{prefix}_deliver"
+            workflow_path = workflows_dir / f"{review_stem}_workflow.json"
+            img_path = produce_z_image_turbo(
+                prompt, width, height, seed, comfy_prefix, task_id=task_id,
+                workflow_path=workflow_path,
+            )
 
-        # Deliverable
-        dest_deliver = deliver_proj / f"{review_stem}.png"
-        prompt_path = prompts_dir / f"{review_stem}_prompt.txt"
-        prompt_path.write_text(prompt + "\n", encoding="utf-8")
-        _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
-        print(f"\n[+] Production Completed!")
-        print(f"    Deliver Artifact: {dest_deliver}")
-        return dest_deliver
+            # Deliverable
+            dest_deliver = deliver_proj / f"{review_stem}.png"
+            prompt_path = prompts_dir / f"{review_stem}_prompt.txt"
+            prompt_path.write_text(prompt + "\n", encoding="utf-8")
+            _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
+            print(f"\n[+] Production Completed!")
+            print(f"    Deliver Artifact: {dest_deliver}")
+            return dest_deliver
 
-    # 2. Industrial / Aero / Typography / Poster -> Dual Engine AB Compare
-    elif task_type in ("industrial", "aero", "typography", "poster"):
-        print(f"[Route] Dual-Engine Compare Selected: Z-Image Turbo vs FLUX.3 Klein")
-        compare_build = build_proj / "compare"
-        compare_build.mkdir(parents=True, exist_ok=True)
+        # 2. Industrial / Aero / Typography / Poster -> Dual Engine AB Compare
+        elif task_type in ("industrial", "aero", "typography", "poster"):
+            print(f"[Route] Dual-Engine Compare Selected: Z-Image Turbo vs FLUX.3 Klein")
+            compare_build = build_proj / "compare"
+            compare_build.mkdir(parents=True, exist_ok=True)
 
-        prefix_z = f"{project_id}_{task_type}_zimage"
-        prefix_f = f"{project_id}_{task_type}_flux3"
+            prefix_z = f"{project_id}_{task_type}_zimage"
+            prefix_f = f"{project_id}_{task_type}_flux3"
+            seed_suffix = f"_{seed}"
 
-        print("\n[*] Engine 1/2: Generating Z-Image Turbo native...")
-        img_z = produce_z_image_turbo(
-            prompt, width, height, seed, prefix_z, task_id=task_id,
-            workflow_path=workflows_dir / f"{prefix_z}_{seed}_workflow.json",
-        )
-        saved_z = compare_build / f"{prefix_z}.png"
-        shutil.copy(img_z, saved_z)
+            print("\n[*] Engine 1/2: Generating Z-Image Turbo native...")
+            img_z = produce_z_image_turbo(
+                prompt, width, height, seed, f"{prefix_z}{seed_suffix}", task_id=task_id,
+                workflow_path=workflows_dir / f"{prefix_z}{seed_suffix}_workflow.json",
+            )
+            saved_z = compare_build / f"{prefix_z}{seed_suffix}.png"
+            shutil.copy(img_z, saved_z)
 
-        print("\n[*] Engine 2/2: Generating FLUX.3 Klein (distilled)...")
-        # Ensure semantic expansion for FLUX.3 to avoid short prompt drop
-        flux_prompt = prompt
-        if len(prompt.split()) < 15:
-            flux_prompt += ", professional studio lighting, highly detailed, masterwork, sharp focus"
-        img_f = produce_flux3_klein(
-            flux_prompt, width, height, seed, prefix_f, task_id=task_id,
-            workflow_path=workflows_dir / f"{prefix_f}_{seed}_workflow.json",
-        )
-        saved_f = compare_build / f"{prefix_f}.png"
-        shutil.copy(img_f, saved_f)
+            print("\n[*] Engine 2/2: Generating FLUX.3 Klein (distilled)...")
+            # Ensure semantic expansion for FLUX.3 to avoid short prompt drop
+            flux_prompt = prompt
+            if len(prompt.split()) < 15:
+                flux_prompt += ", professional studio lighting, highly detailed, sharp focus"
+            img_f = produce_flux3_klein(
+                flux_prompt, width, height, seed, f"{prefix_f}{seed_suffix}", task_id=task_id,
+                workflow_path=workflows_dir / f"{prefix_f}{seed_suffix}_workflow.json",
+            )
+            saved_f = compare_build / f"{prefix_f}{seed_suffix}.png"
+            shutil.copy(img_f, saved_f)
 
-        sbs_path = deliver_proj / f"{project_id}_{task_type}_sbs_comparison.png"
-        (prompts_dir / f"{sbs_path.stem}_prompt.txt").write_text(
-            f"Z-Image Turbo\n{prompt}\n\nFLUX.3 Klein\n{flux_prompt}\n", encoding="utf-8",
-        )
-        _publish_image(sbs_path, lambda path: create_sbs_comparison_board(
-            saved_z, saved_f, path,
-            title_left="Z-Image Turbo (Native 6B DiT)",
-            title_right="FLUX.3 Klein (16-step Distilled)",
-            prompt_text=prompt
-        ))
-        print(f"\n[+] Dual Engine AB Comparison Completed!")
-        print(f"    Engine A:    {saved_z}")
-        print(f"    Engine B:    {saved_f}")
-        print(f"    Deliver SBS: {sbs_path}")
-        return sbs_path
+            sbs_path = deliver_proj / f"{project_id}_{task_type}{seed_suffix}_sbs_comparison.png"
+            (prompts_dir / f"{sbs_path.stem}_prompt.txt").write_text(
+                f"Z-Image Turbo\n{prompt}\n\nFLUX.3 Klein\n{flux_prompt}\n", encoding="utf-8",
+            )
+            _publish_image(sbs_path, lambda path: create_sbs_comparison_board(
+                saved_z, saved_f, path,
+                title_left="Z-Image Turbo (Native 6B DiT)",
+                title_right="FLUX.3 Klein (16-step Distilled)",
+                prompt_text=prompt
+            ))
+            print(f"\n[+] Dual Engine AB Comparison Completed!")
+            print(f"    Engine A:    {saved_z}")
+            print(f"    Engine B:    {saved_f}")
+            print(f"    Deliver SBS: {sbs_path}")
+            return sbs_path
 
-    else:
-        print(f"[Route] Default fallback to Z-Image Turbo for {task_type}")
-        prefix = f"{project_id}_{task_type}"
-        stem = f"{prefix}_{seed}" if draft else f"{prefix}_deliver"
-        img_path = produce_z_image_turbo(
-            prompt, width, height, seed, prefix, task_id=task_id,
-            workflow_path=workflows_dir / f"{stem}_workflow.json",
-        )
-        dest_deliver = deliver_proj / f"{stem}.png"
-        (prompts_dir / f"{stem}_prompt.txt").write_text(prompt + "\n", encoding="utf-8")
-        _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
-        print(f"[+] Delivered: {dest_deliver}")
-        return dest_deliver
+        else:
+            print(f"[Route] Default fallback to Z-Image Turbo for {task_type}")
+            prefix = f"{project_id}_{task_type}"
+            stem = f"{prefix}_{seed}" if draft else f"{prefix}_deliver"
+            img_path = produce_z_image_turbo(
+                prompt, width, height, seed, prefix, task_id=task_id,
+                workflow_path=workflows_dir / f"{stem}_workflow.json",
+            )
+            dest_deliver = deliver_proj / f"{stem}.png"
+            (prompts_dir / f"{stem}_prompt.txt").write_text(prompt + "\n", encoding="utf-8")
+            _publish_image(dest_deliver, lambda path: shutil.copyfile(img_path, path))
+            print(f"[+] Delivered: {dest_deliver}")
+            return dest_deliver
 
 
 # ==============================================================================
@@ -652,7 +696,10 @@ def handle_video_production(args):
         return
 
     try:
-        _run_video_production(args, task_id)
+        if not check_comfy_live():
+            raise RuntimeError(f"ComfyUI is offline at {COMFY_URL}")
+        with gpu_exclusive_lock(f"produce:video:{args.project}"):
+            _run_video_production(args, task_id)
         if task_id:
             record_task_completion(task_id, success=True)
     except Exception as e:
@@ -708,9 +755,13 @@ def _run_video_production(args, task_id: Optional[str] = None):
 
     # ComfyUI queues resolve LoadImage paths at execution time.
     job_id = uuid4().hex
-    build_proj = BUILD_DIR / project_id / job_id
+    build_proj = _lazy_path("BUILD_DIR") / project_id / job_id
     draft_run = getattr(args, "draft_run", None)
     draft = getattr(args, "draft", False)
+    preset_name = getattr(args, "preset", None) or ("fast" if draft else "quality")
+    if preset_name not in WAN_PRESETS:
+        raise ValueError(f"Unknown Wan video preset: {preset_name!r} (expected one of {sorted(WAN_PRESETS)})")
+    wan_preset = WAN_PRESETS[preset_name]
     review_root = (
         dated_output("experiments", _draft_label(project_id, draft_run))
         if draft else dated_output("deliver", project_id, "videos")
@@ -744,12 +795,14 @@ def _run_video_production(args, task_id: Optional[str] = None):
         print("[Aspect] 9:16 vertical portrait mode selected: 480x832 (Upscaled to 960x1664 2K)")
 
     # Prepare anchor keyframe inside ComfyUI input
-    input_dir = COMFY_INPUT / "wan" / job_id
-    input_dir.mkdir(parents=True)
+    comfy_input = _lazy_path("COMFY_INPUT")
+    input_dir = comfy_input / "wan" / job_id
+    input_dir.mkdir(parents=True, exist_ok=True)
     comfy_anchor = input_dir / "anchor.png"
     with Image.open(anchor_image_path) as im:
         im.resize((raw_w, raw_h), Image.Resampling.LANCZOS).save(comfy_anchor)
     print(f"[Anchor] Keyframe prepared -> {comfy_anchor.name} ({raw_w}x{raw_h})")
+    print(f"[Preset] {preset_name}: {wan_preset['label']}")
     comfy_end = None
     if end_image_path is not None:
         comfy_end = input_dir / "end.png"
@@ -765,12 +818,13 @@ def _run_video_production(args, task_id: Optional[str] = None):
     subs = {
         "{{positive_prompt}}": prompt,
         "{{negative_prompt}}": "blur, distort, low quality, erratic jerking",
-        "{{input_image}}": comfy_anchor.relative_to(COMFY_INPUT).as_posix(),
+        "{{input_image}}": comfy_anchor.relative_to(comfy_input).as_posix(),
         "{{width}}": str(raw_w),
         "{{height}}": str(raw_h),
         "{{frames}}": str(frame_count),
         "{{seed}}": str(seed),
-        "{{steps}}": "6",
+        "{{steps}}": str(wan_preset["steps"]),
+        "{{lora_strength}}": str(wan_preset["lora_strength"]),
         "{{cfg}}": "1.0",
         "{{shift}}": "5.0",
         "{{filename_prefix}}": f"wan/{job_id}/{project_id}_wan14b",
@@ -779,7 +833,10 @@ def _run_video_production(args, task_id: Optional[str] = None):
         raw_str = raw_str.replace(k, _json_escape(v))
 
     wf = json.loads(raw_str)
-    end_input = comfy_end.relative_to(COMFY_INPUT).as_posix() if comfy_end else None
+    # Coerce numeric lora_strength when templated inside JSON quotes
+    if "2" in wf and isinstance(wf["2"].get("inputs", {}).get("strength_model"), str):
+        wf["2"]["inputs"]["strength_model"] = float(wf["2"]["inputs"]["strength_model"])
+    end_input = comfy_end.relative_to(comfy_input).as_posix() if comfy_end else None
     _apply_wan_conditioning(wf, getattr(args, "clip_vision", ""), end_input)
     metadata_stem = f"{project_id}_{job_id[:8]}"
     (workflows_dir / f"{metadata_stem}_workflow.json").write_text(
@@ -797,36 +854,38 @@ def _run_video_production(args, task_id: Optional[str] = None):
     # Assembly & Super-Resolution with FFmpeg
     post_mp4 = deliver_proj / f"{project_id}_{job_id[:8]}_32fps_2k.mp4"
 
+    fps_raw = int(wan_preset["fps_raw"])
     with tempfile.TemporaryDirectory(prefix="wan-", dir=build_proj) as temp:
         temp_seq = Path(temp)
-        raw_mp4 = temp_seq / f"{project_id}_raw_16fps.mp4"
+        raw_mp4 = temp_seq / f"{project_id}_raw_{fps_raw}fps.mp4"
 
         for idx, f in enumerate(frames):
             shutil.copy(f, temp_seq / f"frame_{idx:05d}.png")
 
-        # 1. Raw 16fps
+        # 1. Raw source fps
         cmd_raw = [
-            "ffmpeg", "-y", "-framerate", "16",
+            "ffmpeg", "-y", "-framerate", str(fps_raw),
             "-i", str(temp_seq / "frame_%05d.png"),
             "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
             str(raw_mp4)
         ]
-        subprocess.run(cmd_raw, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        print(f"[FFmpeg] 16fps raw video assembled -> {raw_mp4.name}")
+        _run_ffmpeg(cmd_raw, f"raw {fps_raw}fps assembly")
+        print(f"[FFmpeg] {fps_raw}fps raw video assembled -> {raw_mp4.name}")
 
         # 2. 2x Lanczos Super-Res + 32fps Optical Flow Interpolation
         vf = (
             f"scale={post_w}:{post_h}:flags=lanczos,tpad=stop_mode=clone:stop=2,"
             "minterpolate=fps=32:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
         )
+        target_frames = int(round(len(frames) * (32.0 / fps_raw)))
         cmd_post = [
             "ffmpeg", "-y", "-i", str(raw_mp4),
-            "-vf", vf, "-frames:v", str(len(frames) * 2), "-video_track_timescale", "32",
+            "-vf", vf, "-frames:v", str(target_frames), "-video_track_timescale", "32",
             "-c:v", "libx264", "-crf", "17", "-preset", "slow", "-pix_fmt", "yuv420p",
             str(post_mp4)
         ]
         print(f"[FFmpeg] Processing 2x Lanczos Super-Res + 32fps optical flow interpolation...")
-        subprocess.run(cmd_post, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        _run_ffmpeg(cmd_post, "2x Lanczos + 32fps minterpolate")
         print(f"[FFmpeg] Postprocessed 2K 32fps video delivered -> {post_mp4.name}")
 
     # 3. Audio Muxing (Commercial Permissive Dual Track)
@@ -850,7 +909,7 @@ def _run_video_production(args, task_id: Optional[str] = None):
             "-shortest", "-video_track_timescale", "32",
             str(master_mp4)
         ]
-        subprocess.run(cmd_mux, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        _run_ffmpeg(cmd_mux, "audio mux")
         print(f"[+] Final Audiovisual Master Video Created: {master_mp4.name}")
     else:
         master_mp4 = post_mp4
@@ -864,18 +923,18 @@ def _run_video_production(args, task_id: Optional[str] = None):
 # ==============================================================================
 def handle_status():
     """Report repository architecture, paths and service status."""
+    out_root = _lazy_path("OUTPUT_ROOT")
+    projects_dir = _lazy_path("PROJECTS_DIR")
+    build_dir = _lazy_path("BUILD_DIR")
+    deliver_dir = _lazy_path("DELIVER_DIR")
     print("=" * 70)
     print(" Local Drama Studio · Standard Architecture Status")
     print("=" * 70)
     print(f"  Repository Root:     {REPO_ROOT}")
-    print(f"  Physical Output Root:{OUTPUT_ROOT}")
-    print(f"    - Projects:        {PROJECTS_DIR} (exists: {PROJECTS_DIR.exists()})")
-    print(f"    - Build:           {BUILD_DIR} (exists: {BUILD_DIR.exists()})")
-    print(f"    - Deliver:         {DELIVER_DIR} (exists: {DELIVER_DIR.exists()})")
-
-    # Junction check
-    junction = REPO_ROOT / "studio_data"
-    print(f"  Junction Link:       {junction} (is_dir: {junction.exists()})")
+    print(f"  External Output Root:{out_root}")
+    print(f"    - Projects:        {projects_dir} (exists: {projects_dir.exists()})")
+    print(f"    - Build:           {build_dir} (exists: {build_dir.exists()})")
+    print(f"    - Deliver:         {deliver_dir} (exists: {deliver_dir.exists()})")
 
     # ComfyUI check
     live = check_comfy_live()
@@ -1012,6 +1071,8 @@ def main():
     p_vid.add_argument("--clip-vision", nargs="?", const="clip_vision_h.safetensors", default="",
                        help="Enable optional Wan image embedding, with an optional model filename")
     p_vid.add_argument("--frames", type=_wan_frame_count, default=49, help="Frame count (4n+1)")
+    p_vid.add_argument("--preset", choices=["quality", "fast"], default=None,
+                       help="Wan preset: quality=wan_D (8-step/LoRA 0.70/20->32fps, default), fast=(6-step/LoRA 1.0/16->32fps, default with --draft)")
     p_vid.add_argument("--seed", type=int, help="Fixed seed for repeatable comparisons")
     p_vid.add_argument("--aspect", required=True, choices=["9:16", "16:9"], help="Video aspect ratio")
     p_vid.add_argument("--prompt", default="", help="Optional video motion prompt")
