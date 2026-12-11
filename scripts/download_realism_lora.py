@@ -1,8 +1,11 @@
+import os
 import urllib.request
 from pathlib import Path
 
 url = "https://huggingface.co/XLabs-AI/flux-RealismLora/resolve/main/lora.safetensors"
-dst = Path(Path(__file__).resolve().parent.parent / "runtime" / "ComfyUI" / "models" / "loras" / "flux_realism_xlabs.safetensors")
+models_root = Path(os.environ.get("DRAMA_MODELS_ROOT") or (Path(__file__).resolve().parent.parent / "models"))
+dst = models_root / "loras" / "flux_realism_xlabs.safetensors"
+dst.parent.mkdir(parents=True, exist_ok=True)
 
 print(f"Downloading {url} to {dst}...", flush=True)
 

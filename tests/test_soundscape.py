@@ -112,9 +112,19 @@ def write_tone(path: Path, seconds: float = 1.0) -> Path:
     return path
 
 
+def _ensure_test_ir(tmp_path: Path, monkeypatch) -> None:
+    """Create a self-contained synthetic hall IR inside an isolated output root."""
+    out_root = tmp_path / "drama_out"
+    ir_path = out_root / "assets" / "audio" / "ir" / "synthetic_hall_0.9s.wav"
+    ir_path.parent.mkdir(parents=True, exist_ok=True)
+    write_tone(ir_path, seconds=0.5)
+    monkeypatch.setenv("DRAMA_OUTPUT_ROOT", str(out_root))
+
+
 @pytest.mark.skipif(subprocess.run(["ffmpeg", "-version"], capture_output=True).returncode != 0,
                     reason="ffmpeg unavailable")
-def test_master_runs_end_to_end(tmp_path):
+def test_master_runs_end_to_end(tmp_path, monkeypatch):
+    _ensure_test_ir(tmp_path, monkeypatch)
     settings = SoundscapeSettings.from_config(SECTION, LOUDNESS)
     source = write_tone(tmp_path / "voice.wav", seconds=1.5)
     report_path = tmp_path / "out.wav"
@@ -158,8 +168,9 @@ def test_repository_uses_the_agreed_style():
 
 @pytest.mark.skipif(subprocess.run(["ffmpeg", "-version"], capture_output=True).returncode != 0,
                     reason="ffmpeg unavailable")
-def test_master_hits_target_loudness_after_processing(tmp_path):
+def test_master_hits_target_loudness_after_processing(tmp_path, monkeypatch):
     """EQ/echo move the level, so the master must correct the processed file."""
+    _ensure_test_ir(tmp_path, monkeypatch)
     settings = SoundscapeSettings.from_config(SECTION, LOUDNESS)
     source = write_tone(tmp_path / "voice.wav", seconds=3.0)
     out = tmp_path / "out.wav"

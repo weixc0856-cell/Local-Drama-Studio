@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Literal
+from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
@@ -428,7 +429,7 @@ def _film_batch_argv(params: FilmGenParams, store: WorkspaceStore, kind: str) ->
     jobs = directory / "jobs" / ("keyframes" if kind == "keyframes" else "shots") / "jobs.json"
     if not jobs.is_file():
         raise TaskError("not_found", f"缺少任务文件：{_rel(jobs)}")
-    argv = [sys.executable, "scripts/r1_batch.py", "--jobs", _rel(jobs), "--timeout", "21600"]
+    argv = [sys.executable, _repo_script("scripts/r1_batch.py"), "--jobs", _rel(jobs), "--timeout", "21600"]
     if params.only:
         argv += ["--only", params.only]
     if params.force:
@@ -483,7 +484,7 @@ def _film_qc_prereqs(params: FilmQcParams, store: WorkspaceStore) -> list[str]:
     except TaskError as exc:
         return [exc.message]
     if params.build:
-        target = (ROOT / params.build).resolve()
+        target = _resolve_workspace_path(ROOT, params.build)
         if target.is_dir():
             target = target / "build_manifest.json"
         if not target.is_file():
@@ -509,13 +510,44 @@ def _locked_style(episode: dict[str, Any] | None, requested: str | None = None) 
         raise TaskError("style_locked", str(exc)) from exc
 
 
-def _resolve_under(raw: str, allowed: tuple[str, ...], *, must_exist: bool = True) -> Path:
-    path = (ROOT / raw).resolve()
-    if not any(path == (ROOT / name).resolve() or path.is_relative_to((ROOT / name).resolve()) for name in allowed):
+def _resolve_under(
+    raw: str,
+    allowed: tuple[str, ...],
+    *,
+    must_exist: bool = True,
+    base: Path | None = None,
+) -> Path:
+    root = (base or ROOT).resolve()
+    path = (root / raw).resolve()
+    if not any(path == (root / name).resolve() or path.is_relative_to((root / name).resolve()) for name in allowed):
         raise TaskError("forbidden_path", f"路径必须位于 {', '.join(allowed)} 之下")
     if must_exist and not path.exists():
         raise TaskError("not_found", f"路径不存在：{raw}")
     return path
+
+
+def _resolve_workspace_path(base: Path, raw: str, *, allow_repo: bool = False) -> Path:
+    root = base.resolve()
+    path = (root / raw).resolve()
+    if path.is_relative_to(root):
+        return path
+    if allow_repo:
+        repo = REPO_ROOT.resolve()
+        repo_path = (repo / raw).resolve()
+        if repo_path.is_relative_to(repo):
+            return repo_path
+    raise TaskError("forbidden_path", f"路径越界，必须位于工作区根目录内：{raw}")
+
+
+def _validate_local_base_url(url: str) -> str:
+    parsed = urlparse(url.strip())
+    if parsed.scheme not in {"http", "https"} or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise TaskError("forbidden_url", f"仅允许本机服务地址（127.0.0.1/localhost）：{url}")
+    return url.strip()
+
+
+def _repo_script(rel: str) -> str:
+    return (REPO_ROOT / rel).as_posix()
 
 
 def _rel(path: Path) -> str:
@@ -580,13 +612,21 @@ def _build_prereqs(params: BuildParams, store: WorkspaceStore) -> list[str]:
         except (OSError, json.JSONDecodeError) as exc:
             missing.append(f"audio_manifest.json 无法解析：{exc}")
     if params.audio_timeline:
-        path = (ROOT / params.audio_timeline).resolve()
-        if not path.is_file():
-            missing.append(f"缺少 audio_timeline：{params.audio_timeline}")
+        try:
+            path = _resolve_workspace_path(ROOT, params.audio_timeline)
+        except TaskError as exc:
+            missing.append(exc.message)
+        else:
+            if not path.is_file():
+                missing.append(f"缺少 audio_timeline：{params.audio_timeline}")
     if params.audio_assets:
-        path = (ROOT / params.audio_assets).resolve()
-        if not path.is_file():
-            missing.append(f"缺少 audio_assets：{params.audio_assets}")
+        try:
+            path = _resolve_workspace_path(ROOT, params.audio_assets, allow_repo=True)
+        except TaskError as exc:
+            missing.append(exc.message)
+        else:
+            if not path.is_file():
+                missing.append(f"缺少 audio_assets：{params.audio_assets}")
     return missing
 
 
@@ -600,7 +640,7 @@ def _build_argv(params: BuildParams, task_id: str) -> list[str]:
         raise TaskError("output_exists", f"构建目录已存在，拒绝覆盖：{_rel(out_dir)}")
     argv = [
         sys.executable,
-        "scripts/r3_build.py",
+        _repo_script("scripts/r3_build.py"),
         "--segments",
         _rel(art_root / "segments.json"),
         "--audio",
@@ -613,9 +653,9 @@ def _build_argv(params: BuildParams, task_id: str) -> list[str]:
     if params.leading_ms is not None:
         argv += ["--leading-ms", str(params.leading_ms)]
     if params.audio_timeline:
-        argv += ["--audio-timeline", params.audio_timeline]
+        argv += ["--audio-timeline", _rel(_resolve_workspace_path(ROOT, params.audio_timeline))]
     if params.audio_assets:
-        argv += ["--audio-assets", params.audio_assets]
+        argv += ["--audio-assets", _rel(_resolve_workspace_path(ROOT, params.audio_assets, allow_repo=True))]
     return argv
 
 
@@ -698,9 +738,16 @@ def _comfy_after(params: ComfyParams, task_id: str, store: WorkspaceStore) -> di
     return {"manifest": None}
 
 
+def _li_corpus(raw: str) -> Path:
+    try:
+        return _resolve_under(raw, ("literary_intelligence",), base=ROOT)
+    except TaskError:
+        return _resolve_under(raw, ("literary_intelligence",), base=REPO_ROOT)
+
+
 def _li_prereqs(params: LIParams, store: WorkspaceStore) -> list[str]:
     try:
-        corpus = _resolve_under(params.corpus, ("literary_intelligence",))
+        corpus = _li_corpus(params.corpus)
     except TaskError as exc:
         return [exc.message]
     missing = []
@@ -711,7 +758,7 @@ def _li_prereqs(params: LIParams, store: WorkspaceStore) -> list[str]:
 
 
 def _li_argv(params: LIParams, task_id: str) -> list[str]:
-    corpus = _resolve_under(params.corpus, ("literary_intelligence",))
+    corpus = _li_corpus(params.corpus)
     if params.out:
         out = _resolve_under(params.out, ("literary_intelligence",), must_exist=False)
     else:
@@ -724,9 +771,9 @@ def _li_argv(params: LIParams, task_id: str) -> list[str]:
         "-m",
         "literary_intelligence.run_li15",
         "--corpus",
-        _rel(corpus),
+        str(corpus),
         "--out",
-        _rel(out),
+        str(out),
         "--max-tokens",
         str(params.max_tokens),
         "--timeout",
@@ -865,7 +912,7 @@ def _tts_argv(params: TTSParams, task_id: str) -> list[str]:
     narration, out_dir, manifest, _ = _tts_paths(params, _STORE_REF[0])
     argv = [
         sys.executable,
-        "scripts/r3_tts.py",
+        _repo_script("scripts/r3_tts.py"),
         "--narration", _rel(narration),
         "--out", _rel(out_dir),
         "--manifest", _rel(manifest),
@@ -882,13 +929,13 @@ def _tts_argv(params: TTSParams, task_id: str) -> list[str]:
     if params.voice_profile:
         argv += ["--voice-profile", params.voice_profile]
     if params.voices:
-        argv += ["--voices", _rel((_STORE_REF[0].root / params.voices).resolve())]
+        argv += ["--voices", _rel(_resolve_workspace_path(_STORE_REF[0].root, params.voices, allow_repo=True))]
     if params.voice_cast:
-        argv += ["--voice-cast", _rel((_STORE_REF[0].root / params.voice_cast).resolve())]
+        argv += ["--voice-cast", _rel(_resolve_workspace_path(_STORE_REF[0].root, params.voice_cast))]
     if params.allow_unapproved_voices:
         argv += ["--allow-unapproved-voices"]
     if params.base_url:
-        argv += ["--base-url", params.base_url]
+        argv += ["--base-url", _validate_local_base_url(params.base_url)]
     if params.force:
         argv += ["--force"]
     return argv
@@ -932,8 +979,8 @@ def _style_consistency_paths(
                            if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"))
             if files:
                 shots.append((directory.name, files[0]))
-    review = (store.root / params.review).resolve() if params.review else None
-    out = (store.root / params.out).resolve() if params.out else base / "style_consistency_report.json"
+    review = _resolve_workspace_path(store.root, params.review) if params.review else None
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "style_consistency_report.json"
     return style, shots, review, out
 
 
@@ -980,7 +1027,7 @@ def _static_paths(
     params: StaticCheckParams, store: WorkspaceStore
 ) -> tuple[Path, str, Path, Path | None, Path | None]:
     base = _episode_root(params.episode_id, store)
-    image = (store.root / params.image).resolve() if params.image else None
+    image = _resolve_workspace_path(store.root, params.image) if params.image else None
     if image is None:
         directory = base / "assets" / "images" / params.shot_id
         candidates = sorted(p for p in directory.glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")) if directory.is_dir() else []
@@ -991,9 +1038,9 @@ def _static_paths(
     style = _locked_style(episode, params.style) or (episode.get("style_snapshot") or {}).get("id")
     if not style:
         raise TaskError("no_style", "该期未绑定风格；static.check 需要 style")
-    out = (store.root / params.out).resolve() if params.out else base / "work" / "static" / params.shot_id / "static_quality.json"
-    manual = (store.root / params.manual).resolve() if params.manual else None
-    aesthetic = (store.root / params.aesthetic).resolve() if params.aesthetic else None
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "work" / "static" / params.shot_id / "static_quality.json"
+    manual = _resolve_workspace_path(store.root, params.manual) if params.manual else None
+    aesthetic = _resolve_workspace_path(store.root, params.aesthetic) if params.aesthetic else None
     return image, str(style), out, manual, aesthetic
 
 
@@ -1013,7 +1060,7 @@ def _static_prereqs(params: StaticCheckParams, store: WorkspaceStore) -> list[st
 def _static_argv(params: StaticCheckParams, task_id: str) -> list[str]:
     image, style, out, manual, aesthetic = _static_paths(params, _STORE_REF[0])
     argv = [
-        sys.executable, "scripts/static_quality.py",
+        sys.executable, _repo_script("scripts/static_quality.py"),
         "--image", _rel(image), "--style", style, "--out", _rel(out),
     ]
     if manual is not None:
@@ -1039,12 +1086,12 @@ def _story_paths(
     params: StoryCheckParams, store: WorkspaceStore
 ) -> tuple[Path, Path, Path, Path | None, Path]:
     base = _episode_root(params.episode_id, store)
-    script = (store.root / params.script).resolve() if params.script else base / "production_script.json"
-    characters = ((store.root / params.characters).resolve()
+    script = _resolve_workspace_path(store.root, params.script) if params.script else base / "production_script.json"
+    characters = (_resolve_workspace_path(store.root, params.characters)
                   if params.characters else base / "character_bible.yaml")
-    shots = (store.root / params.shots).resolve() if params.shots else base / "shot_bible.yaml"
-    voices = (store.root / params.voices).resolve() if params.voices else None
-    out = (store.root / params.out).resolve() if params.out else base / "story_bible_report.json"
+    shots = _resolve_workspace_path(store.root, params.shots) if params.shots else base / "shot_bible.yaml"
+    voices = _resolve_workspace_path(store.root, params.voices, allow_repo=True) if params.voices else None
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "story_bible_report.json"
     return script, characters, shots, voices, out
 
 
@@ -1116,10 +1163,10 @@ def _episode_root(episode_id: str, store: WorkspaceStore) -> Path:
 
 def _package_paths(params: PackageParams, store: WorkspaceStore) -> tuple[Path, Path]:
     base = _episode_root(params.episode_id, store)
-    corpus = (store.root / params.corpus).resolve() if params.corpus else (base / "source")
+    corpus = _resolve_workspace_path(store.root, params.corpus, allow_repo=True) if params.corpus else (base / "source")
     if not corpus.is_dir():
         corpus = base
-    out = (store.root / params.out).resolve() if params.out else base / "content_package.json"
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "content_package.json"
     return corpus, out
 
 
@@ -1156,8 +1203,8 @@ def _package_after(params: PackageParams, task_id: str, store: WorkspaceStore) -
 
 def _script_paths(params: ScriptParams, store: WorkspaceStore) -> tuple[Path, Path, Path]:
     base = _episode_root(params.episode_id, store)
-    package = (store.root / params.package).resolve() if params.package else base / "content_package.json"
-    out = (store.root / params.out).resolve() if params.out else base / "production_script.json"
+    package = _resolve_workspace_path(store.root, params.package) if params.package else base / "content_package.json"
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "production_script.json"
     return package, out, base / "style_snapshot.json"
 
 
@@ -1228,11 +1275,11 @@ def _video_jobs_paths(
     params: VideoJobsParams, store: WorkspaceStore
 ) -> tuple[Path, Path, Path, Path]:
     base = _episode_root(params.episode_id, store)
-    script = (store.root / params.script).resolve() if params.script else base / "production_script.json"
+    script = _resolve_workspace_path(store.root, params.script) if params.script else base / "production_script.json"
     if not script.is_file():
         script = base / "work" / "production_script.json"
-    keyframes = (store.root / params.keyframes).resolve() if params.keyframes else base / "assets" / "images"
-    out = (store.root / params.out).resolve() if params.out else base / "comfy" / "jobs_video.json"
+    keyframes = _resolve_workspace_path(store.root, params.keyframes) if params.keyframes else base / "assets" / "images"
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "comfy" / "jobs_video.json"
     return script, keyframes, out, base
 
 
@@ -1250,7 +1297,7 @@ def _video_jobs_prereqs(params: VideoJobsParams, store: WorkspaceStore) -> list[
 def _video_jobs_argv(params: VideoJobsParams, task_id: str) -> list[str]:
     script, keyframes, out, _ = _video_jobs_paths(params, _STORE_REF[0])
     argv = [
-        sys.executable, "scripts/video_jobs.py",
+        sys.executable, _repo_script("scripts/video_jobs.py"),
         "--script", _rel(script), "--keyframes", _rel(keyframes), "--out", _rel(out),
         "--frames", str(params.frames), "--width", str(params.width), "--height", str(params.height),
     ]
@@ -1268,10 +1315,10 @@ def _video_jobs_after(params: VideoJobsParams, task_id: str, store: WorkspaceSto
 def _segments_paths(
 params: SegmentsParams, store: WorkspaceStore) -> tuple[Path, Path, Path, Path]:
     base = _episode_root(params.episode_id, store)
-    script = (store.root / params.script).resolve() if params.script else base / "production_script.json"
-    images = (store.root / params.images).resolve() if params.images else base / "assets" / "images"
-    audio = (store.root / params.audio).resolve() if params.audio else base / "audio_manifest.json"
-    out = (store.root / params.out).resolve() if params.out else base / "segments.json"
+    script = _resolve_workspace_path(store.root, params.script) if params.script else base / "production_script.json"
+    images = _resolve_workspace_path(store.root, params.images) if params.images else base / "assets" / "images"
+    audio = _resolve_workspace_path(store.root, params.audio) if params.audio else base / "audio_manifest.json"
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "segments.json"
     return script, images, audio, out
 
 
@@ -1288,13 +1335,21 @@ def _segments_prereqs(params: SegmentsParams, store: WorkspaceStore) -> list[str
     if not audio.is_file():
         missing.append(f"缺少 {_rel(audio)}")
     if params.clips_dir:
-        clips = (store.root / params.clips_dir).resolve()
-        if not clips.is_dir():
-            missing.append(f"缺少动态片段目录 {_rel(clips)}")
+        try:
+            clips = _resolve_workspace_path(store.root, params.clips_dir)
+        except TaskError as exc:
+            missing.append(exc.message)
+        else:
+            if not clips.is_dir():
+                missing.append(f"缺少动态片段目录 {_rel(clips)}")
     if params.sequence:
-        sequence = (store.root / params.sequence).resolve()
-        if not sequence.is_file():
-            missing.append(f"缺少动态序列 {_rel(sequence)}")
+        try:
+            sequence = _resolve_workspace_path(store.root, params.sequence)
+        except TaskError as exc:
+            missing.append(exc.message)
+        else:
+            if not sequence.is_file():
+                missing.append(f"缺少动态序列 {_rel(sequence)}")
     return missing
 
 
@@ -1308,11 +1363,11 @@ def _segments_argv(params: SegmentsParams, task_id: str) -> list[str]:
         "--out", _rel(out),
     ]
     if params.clips_dir:
-        argv += ["--clips", _rel((_STORE_REF[0].root / params.clips_dir).resolve())]
+        argv += ["--clips", _rel(_resolve_workspace_path(_STORE_REF[0].root, params.clips_dir))]
         if params.allow_partial_clips:
             argv += ["--allow-partial-clips"]
     if params.sequence:
-        argv += ["--sequence", _rel((_STORE_REF[0].root / params.sequence).resolve())]
+        argv += ["--sequence", _rel(_resolve_workspace_path(_STORE_REF[0].root, params.sequence))]
     argv += ["--leading-ms", str(params.leading_ms), "--gap-ms", str(params.gap_ms)]
     if params.align_audio:
         argv += ["--align-audio"]
@@ -1329,9 +1384,9 @@ def _segments_after(params: SegmentsParams, task_id: str, store: WorkspaceStore)
 
 def _quality_paths(params: QualityParams, store: WorkspaceStore) -> Path:
     if params.motion_manifest:
-        return (store.root / params.motion_manifest).resolve()
+        return _resolve_workspace_path(store.root, params.motion_manifest)
     if params.manifest:
-        return (store.root / params.manifest).resolve()
+        return _resolve_workspace_path(store.root, params.manifest)
     _episode_root(params.episode_id, store)
     episode = store.get_episode(params.episode_id) or {}
     renders = store.root / "projects" / str(episode["project_id"]) / "episodes" / params.episode_id / "renders"
@@ -1373,14 +1428,14 @@ def _motion_plan_paths(params: MotionPlanParams, store: WorkspaceStore) -> tuple
     base = _episode_root(params.episode_id, store)
 
     def pick(value: str | None, default: Path) -> Path:
-        return (store.root / value).resolve() if value else default
+        return _resolve_workspace_path(store.root, value) if value else default
 
     script = pick(params.script, base / "production_script.json")
     images = pick(params.images, base / "assets" / "images")
     audio = pick(params.audio, base / "audio_manifest.json")
     out = pick(params.out, base / "motion_shots.json")
     if params.regions:
-        regions: Path | None = (store.root / params.regions).resolve()
+        regions: Path | None = _resolve_workspace_path(store.root, params.regions)
     else:
         candidate = base / "motion_regions.json"
         regions = candidate if candidate.is_file() else None
@@ -1449,8 +1504,8 @@ def _motion_plan_after(params: MotionPlanParams, task_id: str, store: WorkspaceS
 
 def _motion_render_paths(params: MotionRenderParams, store: WorkspaceStore) -> tuple[Path, Path]:
     base = _episode_root(params.episode_id, store)
-    plan = (store.root / params.plan).resolve() if params.plan else base / "motion_shots.json"
-    out = (store.root / params.out).resolve() if params.out else base / "motion"
+    plan = _resolve_workspace_path(store.root, params.plan) if params.plan else base / "motion_shots.json"
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "motion"
     return plan, out
 
 
@@ -1464,7 +1519,7 @@ def _motion_render_prereqs(params: MotionRenderParams, store: WorkspaceStore) ->
 
 def _motion_render_argv(params: MotionRenderParams, task_id: str) -> list[str]:
     plan, out = _motion_render_paths(params, _STORE_REF[0])
-    argv = [sys.executable, "scripts/motion_build.py", "--plan", _rel(plan), "--out", _rel(out)]
+    argv = [sys.executable, _repo_script("scripts/motion_build.py"), "--plan", _rel(plan), "--out", _rel(out)]
     if not params.sequence:
         argv += ["--no-sequence"]
     return argv
@@ -1490,7 +1545,8 @@ def _motion_render_after(params: MotionRenderParams, task_id: str, store: Worksp
     if not params.quality:
         result["quality_status"] = "SKIPPED"
         return result
-        from drama_studio.application.quality import check_motion_quality
+
+    from drama_studio.application.quality import check_motion_quality
 
     quality = check_motion_quality(manifest, root=store.root)
     result["quality_report"] = _rel(Path(quality["report"]))
@@ -1506,9 +1562,9 @@ def _motion_render_after(params: MotionRenderParams, task_id: str, store: Worksp
 
 def _audio_qa_paths(params: AudioQAParams, store: WorkspaceStore) -> tuple[Path, Path | None]:
     base = _episode_root(params.episode_id, store)
-    manifest = (store.root / params.manifest).resolve() if params.manifest else base / "audio_manifest.json"
+    manifest = _resolve_workspace_path(store.root, params.manifest) if params.manifest else base / "audio_manifest.json"
     if params.timeline:
-        timeline: Path | None = (store.root / params.timeline).resolve()
+        timeline: Path | None = _resolve_workspace_path(store.root, params.timeline)
     else:
         renders = base.parent / "renders"
         candidates = sorted(renders.glob("*/timeline.json"), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -1518,12 +1574,19 @@ def _audio_qa_paths(params: AudioQAParams, store: WorkspaceStore) -> tuple[Path,
 
 def _audio_qa_prereqs(params: AudioQAParams, store: WorkspaceStore) -> list[str]:
     if params.audio_timeline:
-        path = (store.root / params.audio_timeline).resolve()
+        try:
+            path = _resolve_workspace_path(store.root, params.audio_timeline)
+        except TaskError as exc:
+            return [exc.message]
         missing = [] if path.is_file() else [f"缺少 {_rel(path)}"]
         if params.audio_assets:
-            assets = (store.root / params.audio_assets).resolve()
-            if not assets.is_file():
-                missing.append(f"缺少 {_rel(assets)}")
+            try:
+                assets = _resolve_workspace_path(store.root, params.audio_assets, allow_repo=True)
+            except TaskError as exc:
+                missing.append(exc.message)
+            else:
+                if not assets.is_file():
+                    missing.append(f"缺少 {_rel(assets)}")
         return missing
     try:
         manifest, timeline = _audio_qa_paths(params, store)
@@ -1538,10 +1601,10 @@ def _audio_qa_prereqs(params: AudioQAParams, store: WorkspaceStore) -> list[str]
 def _audio_qa_argv(params: AudioQAParams, task_id: str) -> list[str]:
     if params.audio_timeline:
         argv = [sys.executable, "-m", "drama_studio.application.quality",
-                "--audio-timeline", _rel((_STORE_REF[0].root / params.audio_timeline).resolve())]
+                "--audio-timeline", _rel(_resolve_workspace_path(_STORE_REF[0].root, params.audio_timeline))]
         if params.audio_assets:
             argv += ["--audio-assets",
-                     _rel((_STORE_REF[0].root / params.audio_assets).resolve())]
+                     _rel(_resolve_workspace_path(_STORE_REF[0].root, params.audio_assets, allow_repo=True))]
         return argv
     manifest, timeline = _audio_qa_paths(params, _STORE_REF[0])
     argv = [sys.executable, "-m", "drama_studio.application.quality", "--audio-manifest", _rel(manifest)]
@@ -1552,7 +1615,7 @@ def _audio_qa_argv(params: AudioQAParams, task_id: str) -> list[str]:
 
 def _audio_qa_after(params: AudioQAParams, task_id: str, store: WorkspaceStore) -> dict[str, Any]:
     if params.audio_timeline:
-        base = (store.root / params.audio_timeline).resolve().parent
+        base = _resolve_workspace_path(store.root, params.audio_timeline).parent
         report = base / "audio_timeline_report.json"
     else:
         manifest, _ = _audio_qa_paths(params, store)
@@ -1578,20 +1641,20 @@ def _aesthetic_plan_paths(
     params: AestheticPlanParams, store: WorkspaceStore
 ) -> tuple[Path, Path | None, Path | None, Path, Path]:
     base = _episode_root(params.episode_id, store)
-    script = (store.root / params.script).resolve() if params.script else base / "production_script.json"
+    script = _resolve_workspace_path(store.root, params.script) if params.script else base / "production_script.json"
     if params.designs:
-        designs: Path | None = (store.root / params.designs).resolve()
+        designs: Path | None = _resolve_workspace_path(store.root, params.designs)
     else:
         candidate = base / "designs.json"
         designs = candidate if candidate.is_file() else None
     if params.axes:
-        axes: Path | None = (store.root / params.axes).resolve()
+        axes: Path | None = _resolve_workspace_path(store.root, params.axes)
     else:
         candidate = base / "axes.json"
         axes = candidate if candidate.is_file() else None
-    out = (store.root / params.out).resolve() if params.out else base / "aesthetic" / "aesthetic_plan.json"
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "aesthetic" / "aesthetic_plan.json"
     snapshot_root = (
-        (store.root / params.snapshot_root).resolve()
+        _resolve_workspace_path(store.root, params.snapshot_root)
         if params.snapshot_root else base / "aesthetic" / "snapshots"
     )
     return script, designs, axes, out, snapshot_root
@@ -1616,7 +1679,7 @@ def _aesthetic_plan_argv(params: AestheticPlanParams, task_id: str) -> list[str]
     episode = store.get_episode(params.episode_id) or {}
     style = _locked_style(episode, params.style)
     argv = [
-        sys.executable, "scripts/aesthetic_plan.py",
+        sys.executable, _repo_script("scripts/aesthetic_plan.py"),
         "--script", _rel(script), "--out", _rel(out),
         "--snapshot-root", _rel(snapshot_root),
         "--seed-base", str(params.seed_base),
@@ -1654,9 +1717,9 @@ def _aesthetic_compare_paths(
     params: AestheticCompareParams, store: WorkspaceStore
 ) -> tuple[Path, Path, Path]:
     base = _episode_root(params.episode_id, store)
-    plan = (store.root / params.plan).resolve() if params.plan else base / "aesthetic" / "aesthetic_plan.json"
+    plan = _resolve_workspace_path(store.root, params.plan) if params.plan else base / "aesthetic" / "aesthetic_plan.json"
     if params.images:
-        images = (store.root / params.images).resolve()
+        images = _resolve_workspace_path(store.root, params.images)
     else:
         runs = sorted(
             (base / "aesthetic" / "snapshots").glob("snapshot-*"),
@@ -1664,7 +1727,7 @@ def _aesthetic_compare_paths(
             reverse=True,
         )
         images = (runs[0] / "images") if runs else base / "aesthetic" / "snapshots" / "images"
-    out = (store.root / params.out).resolve() if params.out else base / "aesthetic" / "compare"
+    out = _resolve_workspace_path(store.root, params.out) if params.out else base / "aesthetic" / "compare"
     return plan, images, out
 
 
@@ -1682,7 +1745,7 @@ def _aesthetic_compare_prereqs(params: AestheticCompareParams, store: WorkspaceS
 def _aesthetic_compare_argv(params: AestheticCompareParams, task_id: str) -> list[str]:
     plan, images, out = _aesthetic_compare_paths(params, _STORE_REF[0])
     return [
-        sys.executable, "scripts/aesthetic_compare.py",
+        sys.executable, _repo_script("scripts/aesthetic_compare.py"),
         "--plan", _rel(plan), "--images", _rel(images), "--out", _rel(out),
     ]
 
@@ -1704,7 +1767,7 @@ def _aesthetic_review_paths(
 ) -> tuple[Path, Path]:
     base = _episode_root(params.episode_id, store)
     report = (
-        (store.root / params.report).resolve() if params.report
+        _resolve_workspace_path(store.root, params.report) if params.report
         else base / "aesthetic" / "compare" / "comparison.json"
     )
     return report, report.parent
@@ -1940,7 +2003,7 @@ TASK_KINDS: dict[str, TaskKind] = {
         lock_key=lambda params: "gpu:comfy",
         build_argv=lambda params, task_id: [
             sys.executable,
-            "scripts/r1_batch.py",
+            _repo_script("scripts/r1_batch.py"),
             "--jobs",
             params.jobs,
             *(["--only", params.only] if params.only else []),
@@ -1975,11 +2038,9 @@ TASK_KINDS: dict[str, TaskKind] = {
         lock_key=lambda params: "service:comfy",
         build_argv=lambda params, task_id: [
             "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-            "-File", "scripts/start.ps1",
+            "-File", _repo_script("scripts/start.ps1"),
         ],
-        prerequisites=lambda params, store: (
-            [] if _port_open("127.0.0.1", 8188) else []
-        ),
+        prerequisites=lambda params, store: [],
         danger=True,
     ),
     "service.comfy.stop": TaskKind(
@@ -1992,7 +2053,7 @@ TASK_KINDS: dict[str, TaskKind] = {
         lock_key=lambda params: "service:comfy",
         build_argv=lambda params, task_id: [
             "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
-            "-File", "scripts/stop.ps1",
+            "-File", _repo_script("scripts/stop.ps1"),
         ],
         danger=True,
     ),
@@ -2346,8 +2407,7 @@ class TaskRunner:
     async def _execute(self, task_id: str, kind: TaskKind, params: BaseModel) -> None:
         try:
             pool = kind.key
-            if kind.key in {"comfy.batch", "film.keyframes", "film.wan", "film.enhance",
-                            "film.static", "film.clips", "film.motion", "motion.render"}:
+            if kind.key in {"comfy.batch", "film.keyframes", "film.wan", "film.enhance"}:
                 pool = "media.comfyui_local"
             slot = self._media_slots.get(pool)
             if slot is None:
@@ -2386,7 +2446,7 @@ class TaskRunner:
             if current and current["status"] == PENDING:
                 self.store.update_task(
                     task_id, status=BLOCKED, finished_at=now_iso(),
-                    error="?????????",
+                    error="任务状态切换失败（未能标记为运行中）",
                 )
             return
 
@@ -2447,20 +2507,25 @@ class TaskRunner:
         log_path.write_text(header, encoding="utf-8")
 
         try:
-            env = None
+            module_entries = (str(REPO_ROOT / "src"), str(REPO_ROOT), os.environ.get("PYTHONPATH"))
+            module_path = os.pathsep.join(filter(None, module_entries))
+            env = {**os.environ, "PYTHONPATH": module_path}
             if kind.key == "media.local_cpu_audio":
                 maximum = trial_entry(params).meta.audio_runtime.omp_threads
                 threads = str(min(maximum, max(1, (os.cpu_count() or 2) - 1)))
-                module_path = os.pathsep.join(filter(None, (str(REPO_ROOT / "src"), os.environ.get("PYTHONPATH"))))
-                env = {**os.environ, "CUDA_VISIBLE_DEVICES": "", "OMP_NUM_THREADS": threads,
-                       "MKL_NUM_THREADS": threads, "OPENBLAS_NUM_THREADS": threads, "PYTHONPATH": module_path}
+                env.update({
+                    "CUDA_VISIBLE_DEVICES": "",
+                    "OMP_NUM_THREADS": threads,
+                    "MKL_NUM_THREADS": threads,
+                    "OPENBLAS_NUM_THREADS": threads,
+                })
             proc = await asyncio.create_subprocess_exec(
                 *argv,
                 cwd=str(ROOT),
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
                 creationflags=CREATE_NO_WINDOW,
-                **({"env": env} if env is not None else {}),
+                env=env,
             )
         except (OSError, ValueError) as exc:
             self.store.update_task(task_id, status=FAILED, error=f"无法启动进程：{exc}", finished_at=now_iso())

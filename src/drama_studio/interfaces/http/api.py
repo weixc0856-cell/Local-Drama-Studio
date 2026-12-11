@@ -514,6 +514,8 @@ async def serve_media(path: str, request: Request):
         "Accept-Ranges": "bytes",
         "Cache-Control": "private, max-age=60",
         "Content-Type": media.content_type(target),
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "sandbox",
     }
     if not range_header:
         return StreamingResponse(

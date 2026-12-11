@@ -5,6 +5,10 @@ on:
     branches: ["**"]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,11 +23,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e . pytest
+      - name: Syntax check (src & scripts)
+        run: python -m compileall -q src scripts
       - name: Generate test assets
         env:
           DRAMA_OUTPUT_ROOT: ${{ runner.temp }}/drama-output
         run: python scripts/make_ir.py --out assets/audio/ir/synthetic_hall_0.9s.wav
-      - name: Repo hygiene (no artifacts in the checkout)
+      - name: Repo hygiene (no artifacts or machine paths in checkout)
         env:
           DRAMA_OUTPUT_ROOT: ${{ runner.temp }}/drama-output
         run: python scripts/check_repo_hygiene.py

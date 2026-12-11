@@ -64,7 +64,8 @@ def download_audio_models():
                 local_dir=str(ace_dir)
             )
 
-    print("\n[SUCCESS] Audio foundation models are ready in os.environ.get("DRAMA_MODELS_ROOT", "./models") + "/audio/"!")
+    models_root = os.environ.get("DRAMA_MODELS_ROOT", "./models")
+    print(f"\n[SUCCESS] Audio foundation models are ready in {models_root}/audio/!")
 
 if __name__ == "__main__":
     download_audio_models()

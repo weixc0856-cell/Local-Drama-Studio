@@ -5,6 +5,7 @@ pixel-perfect, vector-sharp typography, grids, barcodes, and metadata blocks
 without any AI hallucination or text garbling.
 """
 
+import os
 from pathlib import Path
 from typing import Optional
 from PIL import Image, ImageDraw, ImageFont
@@ -12,12 +13,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 def load_font(font_name: str, size: int) -> ImageFont.FreeTypeFont:
     """Load system font or fallback to basic font."""
+    fonts_dir = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
     font_paths = [
-        Path(fstr(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "{font_name}")),
-        Path(fstr(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "{font_name.lower()}")),
-        Path(fstr(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "Deng.ttf")),
-        Path(fstr(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "msyh.ttc")),
-        Path(fstr(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "arial.ttf")),
+        fonts_dir / font_name,
+        fonts_dir / font_name.lower(),
+        fonts_dir / "Deng.ttf",
+        fonts_dir / "msyh.ttc",
+        fonts_dir / "arial.ttf",
     ]
     for p in font_paths:
         if p.exists():

@@ -85,11 +85,12 @@ class RetrievalIndex:
             params.append(edition)
         where = (" AND " + " AND ".join(filters)) if filters else ""
         if len(q) >= 3:
+            fts_query = '"' + q.replace('"', '""') + '"'
             sql = (
                 "SELECT source_id, work, edition, locator, raw_text, normalized_text "
                 "FROM documents_fts WHERE documents_fts MATCH ?" + where
             )
-            params = [q, *params]
+            params = [fts_query, *params]
         else:
             escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             sql = (

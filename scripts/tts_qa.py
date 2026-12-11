@@ -77,10 +77,11 @@ def main() -> int:
     try:
         import whisper
     except ImportError:
+        python_bin = os.environ.get("VOXCPM_PYTHON", "python")
         print(json.dumps({
             "ok": False,
             "error": "openai-whisper 未安装。请在 VoxCPM 运行时 venv 中安装后再执行本脚本：\n"
-                     "os.environ.get("VOXCPM_PYTHON", "python") -m pip install openai-whisper",
+                     f"{python_bin} -m pip install openai-whisper",
         }, ensure_ascii=False))
         return 2
 

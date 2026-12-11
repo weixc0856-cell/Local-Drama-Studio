@@ -29,13 +29,14 @@ from drama_studio.infrastructure.locks import FileLock, LockHeld, _pid_alive
 REPO_ROOT = repo_root()
 
 
-def get_tasks_dir() -> Path:
-    """Fail before a worker can launch when external task storage is unavailable."""
+def get_tasks_dir(*, require_writable: bool = False) -> Path:
+    """Resolve and create external task storage; probe writability on worker launch."""
     tasks_dir = output_location("tasks")
     try:
         tasks_dir.mkdir(parents=True, exist_ok=True)
-        with NamedTemporaryFile(dir=tasks_dir):
-            pass
+        if require_writable:
+            with NamedTemporaryFile(dir=tasks_dir):
+                pass
     except OSError as exc:
         raise OSError(f"Task storage is not writable: {tasks_dir}") from exc
     return tasks_dir
@@ -77,23 +78,27 @@ def submit_async_cli(
     project_id: str,
 ) -> dict[str, Any]:
     """Launch the command in a detached, independent background process."""
-    tasks_dir = get_tasks_dir()
+    tasks_dir = get_tasks_dir(require_writable=True)
     task_id = generate_task_id(task_type)
     log_path = tasks_dir / f"{task_id}.log"
     json_path = tasks_dir / f"{task_id}.json"
 
-    # Clean cmd_args: remove --async and add --task-id
+    # Clean cmd_args: remove --async/-a flags without touching values of value-taking flags
     worker_argv = [sys.executable]
     if cmd_args and not cmd_args[0].endswith(".py"):
         worker_argv.append(str(REPO_ROOT / "src" / "produce.py"))
-    skip_next = False
+    boolean_flags = {"--async", "-a", "--dry-run", "--draft"}
+    expect_value = False
     for arg in cmd_args:
-        if skip_next:
-            skip_next = False
+        if expect_value:
+            worker_argv.append(arg)
+            expect_value = False
             continue
         if arg in ("--async", "-a"):
             continue
         worker_argv.append(arg)
+        if arg.startswith("-") and "=" not in arg and arg not in boolean_flags:
+            expect_value = True
 
     worker_argv.extend(["--task-id", task_id])
 

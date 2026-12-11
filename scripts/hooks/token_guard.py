@@ -18,39 +18,61 @@ Escape hatches: `# token-guard: allow-foreground` in a command,
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
 import sys
 import tempfile
 from pathlib import Path
 
-CONTEXT_NUDGE_TOKENS = 150_000
+CONTEXT_NUDGE_TOKENS = int(os.environ.get("DRAMA_TOKEN_NUDGE_TOKENS", "150000"))
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 GENERATION_PATTERNS = [
-    re.compile(r"produce\.py\s+(image|video)\b"),
-    re.compile(r"atlas\s+benchmark\b"),
-    re.compile(r"run_z_image_style_atlas\.py[^\n]*\bbenchmark\b"),
+    (re.compile(r"produce\.py\s+(image|video)\b"), False),
+    (re.compile(r"atlas\s+benchmark\b"), True),
+    (re.compile(r"run_z_image_style_atlas\.py[^\n]*\bbenchmark\b"), True),
 ]
+_CMD_SPLIT_RE = re.compile(r"(?:&&|\|\||;|\r?\n)")
+
+
+def _segment_tokens(segment: str) -> list[str]:
+    try:
+        return shlex.split(segment, posix=False)
+    except ValueError:
+        return segment.split()
 
 
 def is_foreground_generation(tool_input: dict) -> bool:
     command = tool_input.get("command", "") or ""
     if tool_input.get("run_in_background"):
         return False
-    cmd_tokens = set(command.split())
-    if "--async" in cmd_tokens or "-a" in cmd_tokens:
-        return False
-    if "--dry-run" in cmd_tokens:
-        return False
     if "token-guard: allow-foreground" in command:
         return False
-    for pattern in GENERATION_PATTERNS:
-        if pattern.search(command):
-            # Offline benchmark planning (no --live) is fast; allow it.
-            if "benchmark" in command and "--live" not in command:
+    for segment in _CMD_SPLIT_RE.split(command):
+        seg = segment.strip()
+        if not seg:
+            continue
+        tokens = _segment_tokens(seg)
+        token_set = set(tokens)
+        if "--dry-run" in token_set:
+            continue
+        for pattern, is_benchmark in GENERATION_PATTERNS:
+            if not pattern.search(seg):
+                continue
+            if is_benchmark and "--live" not in token_set:
+                continue
+            if not is_benchmark and ("--async" in token_set or "-a" in token_set):
                 continue
             return True
     return False
+
+
+def _board_files(boards: Path) -> list[Path]:
+    return sorted(
+        p for p in boards.iterdir()
+        if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES
+    )
 
 
 def find_boards(image_path: Path) -> Path | None:
@@ -61,7 +83,7 @@ def find_boards(image_path: Path) -> Path | None:
         return None
     for parent in image_path.parents:
         boards = parent / "boards"
-        if boards.is_dir() and any(boards.glob("*.png")):
+        if boards.is_dir() and _board_files(boards):
             return boards
         if parent.name.lower() == "experiments":
             break
@@ -136,11 +158,11 @@ def decide(payload: dict) -> dict | None:
 
     if tool in ("Bash", "PowerShell") and is_foreground_generation(tool_input):
         return deny(
-            "Token Economy rule (CLAUDE.md): long generation jobs must run in "
-            "background. Re-issue this call with run_in_background=true and end "
-            "the turn; resume on the completion notification. No foreground "
-            "blocking waits or polling loops. Override for a deliberate "
-            "one-off: append `# token-guard: allow-foreground` to the command."
+            "Token Economy rule (CLAUDE.md): long generation jobs must not block in "
+            "foreground. Pass `--async` to produce.py image/video (or re-issue with "
+            "run_in_background=true) and end the turn. No foreground blocking waits "
+            "or polling loops. Override for a deliberate one-off: append "
+            "`# token-guard: allow-foreground` to the command."
         )
 
     if tool == "Read":
@@ -149,7 +171,7 @@ def decide(payload: dict) -> dict | None:
         if path.suffix.lower() in IMAGE_SUFFIXES:
             boards = find_boards(path)
             if boards is not None:
-                names = sorted(p.name for p in boards.glob("*.png"))[:6]
+                names = [p.name for p in _board_files(boards)][:6]
                 return deny(
                     "Token Economy rule (CLAUDE.md): board-first image review. "
                     f"Read the run's contact board instead: {boards} "

@@ -8,8 +8,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import os
+import tempfile
 
 _ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("DRAMA_OUTPUT_ROOT", str(Path(tempfile.gettempdir()) / f"lds-pytest-{os.getpid()}"))
 os.environ.setdefault("DRAMA_MODELS_ROOT", str(_ROOT / "runtime" / "models"))
 os.environ.setdefault("DRAMA_AI_HOME", str(_ROOT / "runtime"))
 os.environ.setdefault("VOXCPM_RUNTIME", str(_ROOT / "runtime" / "VoxCPM-Runtime"))

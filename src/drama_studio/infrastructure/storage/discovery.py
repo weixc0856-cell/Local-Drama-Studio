@@ -1273,15 +1273,20 @@ _SCAN_ROOTS: tuple[tuple[str, int], ...] = (
 
 
 def _iter_files(root: Path, max_depth: int) -> Iterable[Path]:
-    root_depth = len(root.parts)
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        if len(path.parts) - root_depth > max_depth:
-            continue
-        if "__pycache__" in path.parts or ".venv" in path.parts:
-            continue
-        yield path
+    import os
+
+    root_resolved = root.resolve()
+    root_depth = len(root_resolved.parts)
+    skip_dirs = {"__pycache__", ".venv", ".git", "node_modules"}
+    for dirpath, dirnames, filenames in os.walk(root_resolved):
+        current = Path(dirpath)
+        depth = len(current.parts) - root_depth
+        if depth >= max_depth:
+            dirnames[:] = []
+        else:
+            dirnames[:] = [d for d in dirnames if d not in skip_dirs]
+        for fname in filenames:
+            yield current / fname
 
 
 def _referenced_paths(*, production_only: bool = False) -> set[str]:

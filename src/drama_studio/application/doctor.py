@@ -311,23 +311,29 @@ def _model_checks(registry: ModelRegistry) -> list[Check]:
         total = 0
         for name, path in spec.files.items():
             expected = spec.sizes.get(name)
-            actual = path.stat().st_size if path.is_file() else 0
+            if path.is_file():
+                actual = path.stat().st_size
+            elif path.is_dir():
+                actual = sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
+            else:
+                actual = 0
             if actual <= 0:
                 missing.append(f"{name}={path} (缺失)")
-            elif expected is not None and actual != expected:
+            elif expected is not None and path.is_file() and actual != expected:
                 missing.append(f"{name}={path} (大小 {actual} != 预期 {expected}，可能未下载完)")
             else:
                 present.append(name)
                 total += actual
+        required = not spec.optional
         if missing:
             checks.append(
                 Check(
                     f"model.{key}",
                     f"模型 / {key}",
-                    FAIL,
-                    "不可用: " + "; ".join(missing),
-                    True,
-                    {"present": present, "missing": missing},
+                    NOT_RUN if spec.optional else FAIL,
+                    ("可选模型未安装: " if spec.optional else "不可用: ") + "; ".join(missing),
+                    required,
+                    {"present": present, "missing": missing, "optional": spec.optional},
                 )
             )
         else:
@@ -337,8 +343,8 @@ def _model_checks(registry: ModelRegistry) -> list[Check]:
                     f"模型 / {key}",
                     PASS_VERIFIED,
                     f"{len(present)} 个文件, {round(total / 1024**3, 2)} GiB",
-                    True,
-                    {"files": {n: str(p) for n, p in spec.files.items()}},
+                    required,
+                    {"files": {n: str(p) for n, p in spec.files.items()}, "optional": spec.optional},
                 )
             )
     return checks
